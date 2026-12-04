@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2030 愿景三层战略蓝图</title>
+<script>
+const CONFIG = {
+  "year": "2030",
+  "title": "愿景计划",
+  "visionArabic": "رؤية السعودية ٢٠٣٠",
+  "colors": {
+    "terrain": "#1e1c1b"
+  },
+  "crownMark": "MBS",
+  "crown": "穆罕默德 · 本 · 萨勒曼",
+  "offices": [
+    [
+      "钱",
+      "PIF",
+      "沙特阿拉伯公共投资基金"
+    ],
+    [
+      "权",
+      "CEDA",
+      "经济与发展事务委员会"
+    ]
+  ],
+  "tiers": [
+    "先修路",
+    "再筑底",
+    "后孵化"
+  ],
+  "arabic": [
+    "أولاً: بناء البنية التحتية",
+    "ثانياً: إرساء الأساس",
+    "أخيراً: احتضان الصناعات"
+  ],
+  "manufacture": [
+    "Made in Saudi",
+    "沙特制造"
+  ],
+  "partner": [
+    "沙特阿美",
+    "Saudi Aramco",
+    "本地化采购",
+    "iktva",
+    "SPARK",
+    "“超级技术园区”"
+  ],
+  "subzones": [
+    "云计算和信息",
+    "利雅得综合",
+    "阿卜杜拉国王",
+    "拉斯海尔",
+    "吉赞"
+  ],
+  "zoneType": "经济特区",
+  "zoneCaptions": [
+    [
+      "数字服务与数据",
+      "云计算服务"
+    ],
+    [
+      "航空运输与物流",
+      "分拨与再出口"
+    ],
+    [
+      "汽车与先进制造",
+      "消费品与工业"
+    ],
+    [
+      "海洋工程与维护",
+      "船舶工业"
+    ],
+    [
+      "食品与仓储",
+      "港口物流"
+    ]
+  ],
+  "badge": {
+    "wall": "#cbc6c7",
+    "shelf": "#858895",
+    "rim": "#dfc789",
+    "hair": "#38323c",
+    "shirt": "#eceaf0",
+    "skin": "#e3bda9"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0;background:#16191b;isolation:isolate}
+.layer {position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;pointer-events:none}
+.layer svg {overflow:visible;display:block;font-family:"PingFang SC","Helvetica Neue",sans-serif}
+#strategy,#partner {will-change:transform;backface-visibility:hidden}
+.layer text {text-rendering:geometricPrecision}
+.numeric {font-family:"Avenir Next",Arial,sans-serif;font-weight:650}
+#speaker {filter:drop-shadow(0 0 4px #aa986c88)}
+#paperPlane {filter:drop-shadow(1px 2px 4px #0006)}
+</style></head><body><main id="stage" aria-label="2030 愿景三层战略蓝图"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script><script>
+const stage = document.getElementById('stage');
+const byId = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x));
+const ramp = (f,a,b) => clamp((f-a)/(b-a));
+const ease = p => p*p*(3-2*p);
+const mix = (a,b,p) => a+(b-a)*p;
+const safe = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rect(x,y,w,h,fill,rx=0,attrs='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${attrs}/>`;
+}
+function label(x,y,content,size,color,attrs='') {
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" ${attrs}>${safe(content)}</text>`;
+}
+function path(d,fill,attrs='') { return `<path d="${d}" fill="${fill}" ${attrs}/>`; }
+function group(id,content,attrs='') {return `<g id="${id}" ${attrs}>${content}</g>`;}
+function svg(content) {return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">${content}</svg>`;}
+function gradient(id,stops,attrs='') {
+  return `<linearGradient id="${id}" ${attrs}>${stops.map(([p,c])=>`<stop offset="${p}%" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+function set(id,attrs) {const el=byId(id);for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);}
+function alpha(id,a) {byId(id).style.opacity=clamp(a);}
+function layer(id,markup) {
+  const el=document.createElement('div');el.className='layer';el.id=id;el.innerHTML=svg(markup);stage.append(el);return el;
+}
+function interpolate(keys,frame) {
+  let i=1;while(i<keys.length&&frame>keys[i][0]) i++;
+  if(i===keys.length) return keys.at(-1).slice(1);
+  const a=keys[i-1],b=keys[i],p=ramp(frame,a[0],b[0]);
+  return a.slice(1).map((v,j)=>mix(v,b[j+1],p));
+}
+// Project a local rectangle onto its four measured corners (TL, TR, BR, BL).
+function project(el,q,w,h) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q, dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2;
+  const sx=x0-x1+x2-x3, sy=y0-y1+y2-y3, det=dx1*dy2-dx2*dy1;
+  const g=(sx*dy2-dx2*sy)/det, k=(dx1*sy-sx*dy1)/det;
+  const m=[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w,(x3-x0+k*x3)/h,(y3-y0+k*y3)/h,0,k/h,0,0,1,0,x0,y0,0,1];
+  el.style.transform='matrix3d('+m.join(',')+')';
+}
+function portrait() {
+  const c=CONFIG.badge;
+  return `<defs><linearGradient id="portraitBg" x2="1" y2="1"><stop stop-color="${c.wall}"/><stop offset="1" stop-color="${c.shelf}"/></linearGradient><clipPath id="badgeCrop"><rect width="140" height="140" rx="70"/></clipPath></defs>`+
+    `<g clip-path="url(#badgeCrop)">${portraitArt()}</g><circle cx="70" cy="70" r="68" fill="none" stroke="${c.rim}" stroke-width="1.4"/>`;
+}
+function portraitArt() {
+  const c=CONFIG.badge;
+  return rect(0,0,140,140,'url(#portraitBg)')+
+    Array.from({length:8},(_,i)=>rect(i*20+1,0,4,140,c.shelf,0,'opacity=".7"')).join('')+
+    rect(0,49,140,4,c.wall)+rect(0,101,140,4,c.wall)+
+    path('M32 111 Q34 82 35 55 Q36 20 68 19 Q100 18 105 55 L111 117Z',c.hair)+
+    path('M14 148 Q13 118 39 112 L59 106 L62 91 H80 L83 106 L102 112 Q127 118 128 148Z',c.shirt)+
+    path('M58 103 L61 85 H81 L84 104 Q70 120 58 103Z',c.skin)+
+    path('M43 54 Q47 31 70 32 Q94 33 99 57 L95 78 Q87 98 71 100 Q55 99 46 80Z',c.skin)+
+    path('M40 61 Q39 21 69 24 Q100 22 103 60 Q87 49 77 39 Q61 52 40 61Z',c.hair);
+}
+function attachBadge() {layer('speaker',portrait());}
+function badgeAt(x,y,size,visible=true) {
+  const el=byId('speaker');el.hidden=!visible;el.style.transform=`translate(${x}px,${y}px) scale(${size/140})`;
+}
+function register(duration,draw) {
+  window.renderAt = seconds => {
+    const frame=clamp(Number(seconds)||0,0,duration)*15;
+    const nearest=Math.round(frame);
+    draw(Math.abs(frame-nearest)<.0001?nearest:frame);
+  };
+  DemoShell.register(({speed})=>{
+    const playhead={s:0};window.renderAt(0);
+    return gsap.timeline().to(playhead,{s:duration,duration,ease:'none',onUpdate:()=>window.renderAt(playhead.s)}).timeScale(speed);
+  });
+}
+
+const C=CONFIG.colors, intro=new URLSearchParams(location.search).get('mode')==='intro';
+const country="M245,113 241,124 242,125 240,129 240,134 238,139 234,144 235,145 236,143 239,144 242,141 249,139 253,141 254,144 256,145 256,151 254,153 253,157 256,164 260,168 261,173 269,184 275,199 280,202 279,208 280,209 289,208 294,212 294,220 291,223 292,230 291,233 289,234 295,243 294,245 296,248 299,247 318,262 318,265 322,270 322,273 325,279 325,283 329,286 328,288 330,289 329,290 331,293 332,301 330,303 330,307 327,310 334,309 340,314 340,321 337,324 330,327 334,336 338,340 341,347 346,353 353,354 364,364 366,368 370,369 371,371 370,373 374,376 374,380 376,382 376,385 379,387 379,392 381,394 380,397 384,401 386,408 391,415 391,417 407,431 407,437 412,442 412,446 417,450 426,450 427,449 425,445 425,439 428,435 427,433 434,428 439,430 440,432 446,434 456,431 461,432 463,431 479,431 483,434 489,435 499,435 500,436 517,435 523,443 528,443 533,440 535,437 535,433 537,431 537,429 540,427 541,424 545,420 545,418 553,410 576,398 581,398 587,396 645,386 717,355 717,352 719,349 719,344 721,340 721,334 723,332 723,328 725,323 725,317 727,315 727,309 729,306 729,302 718,286 716,288 708,288 707,287 655,284 629,255 629,251 627,249 624,250 622,249 622,246 625,243 625,241 623,244 621,241 619,243 614,243 608,237 608,235 603,229 602,222 595,216 595,213 593,211 592,207 589,205 590,204 589,202 591,200 593,203 594,197 593,196 587,202 582,202 577,199 577,195 575,194 575,192 577,191 577,189 580,186 587,185 591,187 588,184 585,184 582,182 578,176 577,177 574,176 572,172 569,170 571,167 567,167 561,163 560,161 561,158 555,152 555,148 553,146 552,142 535,142 531,139 531,135 528,130 514,129 513,128 501,129 489,127 467,126 429,95 406,74 398,70 371,52 343,46 337,50 294,60 315,86 314,88 307,92 303,100 285,103 281,110 270,119 266,119Z",middle='text-anchor="middle"';
+const bgDefs='<defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">'+path('M0 4L4 0','none','stroke="#807a6f" stroke-width=".6" opacity=".22"')+'</pattern><filter id="terrain"><feTurbulence baseFrequency=".009 .014" numOctaves="4" seed="32"/><feColorMatrix type="saturate" values="0"/></filter></defs>';
+layer('terrainBase',bgDefs+rect(0,0,960,540,C.terrain)+rect(0,0,960,540,'#fff',0,'filter="url(#terrain)" opacity=".14"')+path(country,'#514c48','opacity=".18" transform="translate(-236 -70) scale(1.65)"')+rect(0,0,960,540,'url(#hatch)'));
+const defs='<defs>'+gradient('blueprint',[[0,'#443653'],[50,'#2d253c'],[100,'#17171d']],'x2=".2" y2="1"')+
+  gradient('tealTier',[[0,'#173d4d'],[60,'#203043'],[100,'#26202c']])+gradient('goldTier',[[0,'#edf096'],[100,'#faf9bf']])+
+  gradient('subTile',[[0,'#203e49'],[100,'#040d1c']])+gradient('greenTile',[[0,'#042a22'],[53,'#105940'],[100,'#033426']])+
+  '<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.05" fill="#b19bdc" opacity=".33"/></pattern></defs>';
+function visionTitle(){
+  const ring=Array.from({length:40},(_,i)=>{const a=i*Math.PI/20, r=i%2?14:19;
+    return rect(132+Math.cos(a)*r,-58+Math.sin(a)*r,3,3,['#6aa7ad','#cfbc66','#7681c9','#93ab72'][i%4]);}).join('');
+  return label(220,-86,CONFIG.visionArabic,11,'#b5a9c6',middle)+label(90,-41,CONFIG.year.slice(0,1),48,'#e0d4ef','font-weight="800"')+ring+
+    label(152,-40,CONFIG.year.slice(2),48,'#e0d4ef','font-weight="800"')+label(230,-41,CONFIG.title,37,'#dcd1ec','font-weight="750" font-style="italic"')+
+    path('M-24 -18H458','none','stroke="#c3b6ce" stroke-dasharray="2 8" stroke-width="1"');
+}
+function topRail(){
+  let s=rect(69,-510,300,145,'url(#greenTile)',4)+label(280,-403,CONFIG.crownMark.split('').join(' '),30,'#e7e9dd',middle)+
+    label(120,-402,CONFIG.crown,11,'#dfebe7',middle)+
+    path('M144 -360Q111 -346 106 -288 M276 -360Q312 -344 314 -288','none','stroke="#e6e7db" stroke-width="2"');
+  s+=group('crownEmblem','<circle cx="0" cy="0" r="40" fill="#7f4848" stroke="#cbaa85" stroke-width="2"/>'+label(0,10,CONFIG.crownMark,27,'#f6e8d3',middle+' font-weight="600"'),'transform="translate(212 -436)"');
+  CONFIG.offices.forEach(([role,abbr,caption],i)=>{
+    const x=14+i*224;
+    s+=label(x+99,-279,role,54,'#53b59d',middle+' font-weight="900"')+
+      rect(x-9,-280,200,89,'url(#greenTile)',4,'stroke="#376452" stroke-width=".8"')+
+      `<circle cx="${x+38}" cy="-236" r="23" fill="#dddfbf" stroke="#79aa93" stroke-width="3"/>`+
+      path(`M${x+38} -219v-22m0 3q-12-22-17-5q10-7 17 5q5-22 18-9q-10-2-18 9m-11 12 22 3m-22 1 22-7`,'none','stroke="#4a846b" stroke-width="2"')+
+      label(x+116,-233,abbr,29,'#e4eee7',middle+' letter-spacing="3" font-weight="700"')+label(x+115,-217,caption,8,'#b3cbbb',middle)+
+      path(`M${x+73} -182l11 6 11-6v8l-11 6-11-6z m0 10 11 6 11-6v7l-11 6-11-6z`,'#d6e9e0');
+  });return s;
+}
+function smallTiles(hot) {
+  return CONFIG.subzones.map((s,i)=>{
+    const x=202+i*49;
+    return rect(x,16,43,37,hot?'#e4c575':'#27252c',2)+label(x+21.5,32,s,5.6,hot?'#7e6940':'#777078',middle)+label(x+21.5,40,CONFIG.zoneType,4.6,hot?'#917540':'#706876',middle)+
+      rect(x,64,43,12,hot?'#f3e4a0':'#3d3a40',1)+rect(x,81,43,12,hot?'#f3e4a0':'#39363d',1)+
+      label(x+21,71,CONFIG.zoneCaptions[i][0],3.9,hot?'#927946':'#797179',middle)+label(x+21,89,CONFIG.zoneCaptions[i][1],3.9,hot?'#927946':'#797179',middle);
+  }).join('');
+}
+function tier(i,kind) {
+  const hot=kind==='hot',dark=kind==='dim',fg=hot?'#806737':dark?'#48444e':'#c2d9e3';
+  const sub=i===0?smallTiles(hot):i===1?rect(199,13,229,87,hot?'#d1bf80':dark?'#101017':'url(#subTile)',5,'stroke="#53667a" stroke-opacity=".6"')+
+    label(313,52,CONFIG.manufacture[0],22,hot?'#826d3d':dark?'#434045':'#acc4bc',middle+' letter-spacing="2"')+label(313,78,CONFIG.manufacture[1],14,fg,middle+' letter-spacing="3"'):'';
+  return rect(0,0,440,112,hot?'url(#goldTier)':dark?'#15141a':'url(#tealTier)',3,'stroke="'+(hot?'#fcf3a9':dark?'#302d36':'#53637a')+'" stroke-width=".8"')+
+    label(-2,108,i+1,132,hot?'#ffe182':dark?'#222127':'#31596a','font-family="Avenir Next Condensed, sans-serif" font-weight="900"')+
+    label(42,66,CONFIG.tiers[i],38,fg,'font-weight="600"')+label(43,86,CONFIG.arabic[i],9,fg,'letter-spacing="1"')+
+    path('M184 20V94','none','stroke="'+fg+'" stroke-dasharray="1 3" stroke-width=".8"')+(intro?'':sub);
+}
+const rows=CONFIG.tiers.map((_,i)=>group('tier'+i,group('dim'+i,tier(i,'dim'))+group('base'+i,tier(i,'blue'))+group('hot'+i,tier(i,'hot')),`transform="translate(0 ${150*i})"`)).join('');
+const fading='<defs><linearGradient id="panelEdge" x2="0" y2="1"><stop offset=".25" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="fadePanel" x="-44" y="-136" width="528" height="648" maskUnits="userSpaceOnUse">'+rect(-44,-136,528,648,'url(#panelEdge)')+'</mask></defs>';
+const board=layer('strategy',defs+fading+'<g mask="url(#fadePanel)">'+rect(-44,-136,528,648,'url(#blueprint)',3)+
+  path(country,'#776091','transform="translate(-241 -184) scale(.98 .93)" opacity=".14"')+
+  rect(-44,-136,528,378,'url(#dots)',2,'opacity=".43"')+'</g>'+visionTitle()+(intro?'':topRail())+rows);
+function sidePanel() {
+  const A=CONFIG.partner;
+  return rect(0,0,200,330,'#0c172a',5)+group('partnerBrand',rect(20,22,160,82,'url(#greenTile)',3,'stroke="#49727a"')+
+    rect(31,39,43,43,'#218e9e',1)+path('M31 81L54 46L75 81Z','#66ba5b')+
+    path('M32 40L66 61L45 45L68 65L50 42L68 70','none','stroke="white"')+label(123,63,A[0],21,'#d1e8e8',middle+' font-weight="750"')+label(123,78,A[1],6.5,'#d7e6e4',middle+' letter-spacing="1"'))+
+    rect(20,119,160,186,'#081a37',3,'stroke="#2c4866"')+label(100,148,A[2],10,'#b5d3e3',middle+' letter-spacing="2"')+
+    label(100,187,A[3],38,'#a3e1f8',middle+' letter-spacing="3" font-weight="800"')+
+    rect(35,204,130,77,'#263e53',4,'stroke="#5a697d" stroke-width=".8"')+
+    label(100,245,A[4],24,'#a4e3fb',middle+' letter-spacing="2" font-weight="800"')+label(100,262,A[5],8,'#c6dae6',middle+' letter-spacing="1"');
+}
+const side=layer('partner',sidePanel());layer('connector',path('M0 0','none','id="wire" stroke="#d8d1e5" stroke-dasharray="3 3" stroke-width=".8"'));
+if(intro){
+  layer('studio',rect(0,0,960,540,'#b9b7bd')+group('fullFigure',portraitArt(),'transform="translate(195 -5) scale(4.2)"'));
+  layer('inset',rect(41,49,266,402,'#938e94',5)+'<defs><clipPath id="insetCrop"><rect x="41" y="49" width="266" height="402" rx="5"/></clipPath></defs>'+group('insetCropGroup',group('frameFigure',portraitArt(),'transform="translate(41 49) scale(1.91 2.88)"'),'clip-path="url(#insetCrop)"')+rect(41,49,266,402,'none',5,'stroke="#e1c991" stroke-width="1.4"'));
+}
+attachBadge();
+function renderBlueprint(f) {
+  if(intro){
+    const shift=38*(1-(1-ramp(f,18,21))**2.5);
+    project(board,[396,156-shift,825,127-shift,825,413-shift,396,396-shift],440,262);
+    alpha('studio',Number(f<4));alpha('inset',Number(f>=4));alpha('partner',0);alpha('connector',0);badgeAt(0,0,1,false);
+    [0,1,2].forEach((i)=>{alpha('tier'+i,i===2?0:1-(1-ramp(f,i?18:4,i?21:6))**2);alpha('base'+i,.91);alpha('hot'+i,0);});
+    return;
+  }
+  let q,sideQ,wire;
+  if(f<54){
+    const p=f/52; q=[166-49*p,260,592-49*p,260,603-54*p,445,120-54*p,445];
+    sideQ=[696-46*p,216,945-46*p,216,1038-54*p,476,741-54*p,476];
+    wire=[588-54*p,403,754-50*p,374];
+  }else if(f<125){
+    const dy=interpolate([[54,8],[64,3],[81,0],[124,-2]],f)[0];
+    q=[176,100+dy,628,133+dy,628,396+dy,176,428+dy];
+    sideQ=[722,69+dy,903,87+dy,903,409+dy,722,425+dy];wire=[617,343+dy,743,300+dy];
+  }else{
+    // The last camera is anchored to the lower corners of tier 3.
+    const tail=[310,65,768,74,683,438,148,388],p=ease(ramp(f,124,126));
+    const before=[176,98,628,131,628,534,176,612];
+    q=before.map((v,i)=>mix(v,tail[i],p));sideQ=[927,4,1116,5,1106,322,909,322];wire=[710,231,944,203];
+  }
+  project(board,q,440,f<125?262:412);
+  board.style.filter=f>=124&&f<126?`blur(${3.5*(1-Math.abs(f-125))}px)`:'none';project(side,sideQ,200,330);
+  set('wire',{d:`M${wire[0]} ${wire[1]}L${wire[2]} ${wire[3]}`});
+  const light=[[82,84,86,100],[92,94,96,111],[124,126,150,151]];
+  light.forEach(([a,b,c,d],i)=>{
+    const glow=ramp(f,a,b)*(1-ease(ramp(f,c,d)));alpha('base'+i,i===1?1-ramp(f,92,95):0);alpha('hot'+i,glow);alpha('dim'+i,.88);
+  });
+  byId('partnerBrand').style.filter=`grayscale(${ramp(f,81,84)}) brightness(${1-.53*ramp(f,81,84)})`;
+  badgeAt(f<126?787:19,f<126?388:21,140,f>=77);
+}
+register(intro?2:10,renderBlueprint);
+</script></body></html>

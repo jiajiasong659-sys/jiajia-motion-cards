@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>债股融资与双担保人</title>
+<script>
+const CONFIG = {
+  "title": [
+    "钱从哪来？",
+    "Where the capital comes from ?"
+  ],
+  "frames": 450,
+  "pools": [
+    "债",
+    "股"
+  ],
+  "amounts": [
+    540,
+    400
+  ],
+  "currency": "$",
+  "unit": "亿",
+  "guarantee": "担 保",
+  "guarantors": [
+    [
+      "埃里森家族",
+      "Ellison Family"
+    ],
+    [
+      "红鸟资本",
+      "RedBird Capital Partners"
+    ]
+  ],
+  "fundColors": [
+    "#0d1432",
+    "#2f0d0d"
+  ],
+  "brushColors": [
+    "#4889e6",
+    "#c23c40"
+  ],
+  "amountColor": "#f2e8ac",
+  "presenter": {
+    "back": "#747780",
+    "panel": "#a2a4a8",
+    "skin": "#d5baaa",
+    "shirt": "#e2ded8",
+    "hair": "#302b2c",
+    "collar": "#adabae"
+  },
+  "colors": {
+    "lavenderCard": [
+      "#241237",
+      "#09070e",
+      "#b0a0c6"
+    ],
+    "redCard": [
+      "#341516",
+      "#0b0809",
+      "#c49698"
+    ],
+    "gold": [
+      "#f7edcc",
+      "#dfbc40",
+      "#89773e"
+    ],
+    "navy": [
+      "#3d4295",
+      "#111a50",
+      "#acb6ed"
+    ],
+    "blue": [
+      "#2e81bc",
+      "#113457",
+      "#b2d5ee"
+    ],
+    "teal": [
+      "#24777d",
+      "#103639",
+      "#aee5e9"
+    ],
+    "person": [
+      "#512449",
+      "#191125",
+      "#f1bdd9"
+    ],
+    "green": [
+      "#247b58",
+      "#0c402f",
+      "#b5efd9"
+    ],
+    "lime": [
+      "#65872d",
+      "#344f1b",
+      "#d5edab"
+    ]
+  },
+  "badges": {
+    "boa": {
+      "name": "美国银行",
+      "en": "Bank of America",
+      "brand": "Bank of America"
+    },
+    "citi": {
+      "name": "花旗银行",
+      "en": "Citibank",
+      "brand": "citibank"
+    },
+    "apollo": {
+      "name": "阿波罗",
+      "en": "Apollo",
+      "brand": "A P O L L O"
+    },
+    "qatar": {
+      "name": "卡塔尔",
+      "en": "Qatar",
+      "brand": "卡塔尔投资局",
+      "flag": "QA"
+    },
+    "abu": {
+      "name": "阿布扎比",
+      "en": "Abu Dhabi",
+      "brand": "L’imad控股公司",
+      "flag": "AE"
+    },
+    "saudi": {
+      "name": "沙特",
+      "en": "Saudi Arabia",
+      "brand": "沙特公共投资基金",
+      "flag": "SA"
+    },
+    "larry": {
+      "name": "老 爹",
+      "en": "Larry Ellison",
+      "brand": "",
+      "person": true,
+      "skin": "#ddbdac",
+      "shirt": "#4a334c",
+      "hair": "#8e7764"
+    }
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage{border-radius:0;isolation:isolate;background:#181719}
+#stage>svg,#grain{position:absolute;inset:0;width:960px;height:540px;pointer-events:none}
+#stage>#plane{width:1920px;height:1080px;overflow:visible;transform-origin:0 0}
+#stage text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500}
+#stage .han{font-style:oblique 4deg}
+#stage .num{font-family:"DIN Condensed","Arial Narrow",Impact,sans-serif;font-weight:bold}
+#stage .eng{font-family:Futura,"Arial Narrow",sans-serif;font-weight:500;letter-spacing:.3px}
+#stage .brush{font-family:STKaiti,KaiTi,"Songti SC",serif;font-weight:900}
+#stage .script{font-family:"Snell Roundhand","Brush Script MT",cursive;font-weight:bold}
+</style></head><body><main id="stage" aria-label="债股融资与双担保人"><svg id="background"></svg><div id="grain"></div><svg id="plane" viewBox="0 0 960 540"></svg><svg id="overlay"></svg></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+// Projective camera keyframes. Each row starts with the 15 fps window-relative sample.
+const CAMERA = [
+  [0, 0.87821293, 0.004700168, 311.088400014, -0.019346133, 0.889608023, 683.687245699, -1.9434e-05, -2.0755e-05],
+  [2, 0.87821293, 0.004700168, 311.088400014, -0.019346133, 0.889608023, 683.687245699, -1.9434e-05, -2.0755e-05],
+  [5, 0.640877204, -0.074539829, 352.310324473, -0.009737442, 0.484815772, 331.427383968, -1.847e-05, -0.000164568],
+  [9, 0.616107502, -0.13983688, 353.818611928, -0.007582016, 0.401017188, 250.009030227, -1.761e-05, -0.000292857],
+  [10, 0.613812395, -0.141671496, 352.714462671, -0.007473332, 0.402186019, 250.372831193, -1.9498e-05, -0.000290544],
+  [15, 0.611072241, -0.138837197, 353.043385274, -0.007480078, 0.401707786, 249.993878641, -2.1402e-05, -0.000284542],
+  [20, 0.612949152, -0.140309087, 352.836872827, -0.007568635, 0.402335047, 250.388343529, -1.9456e-05, -0.000287466],
+  [25, 0.615625594, -0.146881131, 352.164747192, -0.007855119, 0.404042918, 251.579694638, -2.0893e-05, -0.000301319],
+  [30, 0.613125668, -0.141096353, 352.910016686, -0.007563925, 0.401896375, 250.239447131, -2.014e-05, -0.000289948],
+  [40, 0.614396694, -0.139014536, 353.668307872, -0.006816906, 0.402527462, 250.378231995, -1.9415e-05, -0.00029],
+  [45, 0.615128276, -0.140894416, 353.93374865, -0.007075003, 0.401752325, 250.228729542, -2.1931e-05, -0.000297009],
+  [50, 0.614666529, -0.141928915, 353.717428067, -0.00766689, 0.401400392, 250.203715601, -2.3172e-05, -0.000298382],
+  [60, 0.613769683, -0.141136549, 353.007671873, -0.007046321, 0.40259165, 250.45397595, -1.9e-05, -0.000290481],
+  [65, 0.616936596, -0.141582686, 353.078381832, -0.006703941, 0.402183169, 250.292047697, -1.3693e-05, -0.000291862],
+  [70, 0.615263007, -0.143808349, 353.336525515, -0.007827837, 0.398370316, 250.438870208, -1.5709e-05, -0.000299377],
+  [80, 0.609533405, -0.14332652, 353.004461035, -0.009195841, 0.398386688, 250.528509494, -2.4534e-05, -0.000296254],
+  [85, 0.613175115, -0.140647957, 352.893857591, -0.007649115, 0.402223056, 250.382558434, -1.9762e-05, -0.000288792],
+  [95, 0.604934916, -0.144404684, 353.714056259, -0.009652302, 0.396443759, 250.197036974, -2.9057e-05, -0.00029959],
+  [98, 0.616691539, -0.137806441, 352.47121857, -0.007140474, 0.40246544, 250.529742851, -1.5997e-05, -0.000285964],
+  [99, 0.875166868, -0.003327364, 153.9704911, -0.003978965, 0.878985183, 106.101287468, -4.943e-06, -3.826e-06],
+  [100, 0.874589867, -0.004946199, 153.783889737, -0.004022027, 0.876411588, 105.939943513, -5.868e-06, -1.3209e-05],
+  [105, 0.879339741, -0.000540409, 153.097370995, -0.004204601, 0.882936115, 105.286935341, -8.7e-07, -3.67e-07],
+  [115, 0.880791391, 0.001596867, 153.891207978, -0.007765538, 0.879993644, 105.715952451, 4.493e-06, 8.8e-07],
+  [120, 0.884820057, -0.004706908, 152.886383404, -0.005886932, 0.873633927, 104.385423854, 8.248e-06, -1.9025e-05],
+  [125, 0.914085955, 0.007231154, 148.636991342, 0.008634465, 0.898101014, 98.217154006, 4.6071e-05, -1.529e-06],
+  [130, 0.887001433, 0.002378419, 152.230018936, -0.00265999, 0.881024234, 100.719034322, 1.0553e-05, -1.4532e-05],
+  [135, 0.87852692, 0.001995763, 148.381538382, -0.005505166, 0.884061399, 96.807012721, -4.448e-06, -4.637e-06],
+  [140, 0.966956595, 0.000558931, 39.058084401, -0.003275434, 0.9725503, 34.770780537, -9.68e-07, 1.317e-06],
+  [145, 1.011102085, 0.004223239, -1.867304228, -0.001585707, 1.00760959, 12.583765313, 1.375e-05, 1.252e-06],
+  [150, 1.012560695, 0.002532529, -2.950512645, -0.00137767, 1.001340014, 11.574186625, 1.4666e-05, -1.922e-05],
+  [155, 0.998096535, -0.009335216, 1.154501233, -0.003966573, 0.990582946, 11.865524157, 2.461e-06, -3.1028e-05],
+  [160, 0.957987259, -0.013533235, 10.092393075, -0.013484077, 0.970902987, 14.813163734, -4.3857e-05, -1.2108e-05],
+  [165, 0.973646084, -0.033152842, 9.302208738, -0.010996377, 0.973192293, 13.528999214, -1.6304e-05, -5.4512e-05],
+  [170, 1.006307102, -0.005381226, -0.499937124, -0.000895784, 1.006057471, 6.44872309, 9.137e-06, -2.81e-07],
+  [180, 0.998932245, -0.019399721, 2.148938957, -0.002799911, 0.989192126, 6.037113793, 4.29e-06, -3.1779e-05],
+  [185, 0.986108322, -0.008345837, 4.566646356, -0.006754252, 0.988531178, 6.506964221, -9.839e-06, -1.5995e-05],
+  [195, 0.999806114, 0.003760192, -0.498425914, -0.000500545, 0.997567037, 1.452694076, -2.633e-06, 8.796e-06],
+  [200, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+  [210, 1.007834792, 0.010108268, -2.850990351, -0.004573818, 1.011182306, -0.16535259, 3.785e-06, 1.785e-05],
+  [214, 0.984125601, 0.018868045, 2.341821588, -0.012197041, 1.004486699, 2.097891881, -2.4998e-05, 4.5344e-05],
+  [215, 0.4546882, 0.005868791, 208.525480271, -0.11572553, 0.807383902, 93.56454932, -0.000403395, 2.5625e-05],
+  [220, 0.441132932, 0.005990226, 210.18977246, -0.118272406, 0.800182019, 93.607958543, -0.000416037, 1.4642e-05],
+  [225, 0.458201508, -0.016302056, 207.651225121, -0.108676809, 0.789750903, 91.033065158, -0.000391535, -3.3519e-05],
+  [230, 0.472594529, -0.013689298, 203.928780306, -0.103045992, 0.798315416, 87.863508942, -0.000379145, -2.9767e-05],
+  [235, 0.473038351, -0.013420242, 203.444870507, -0.103636025, 0.803826761, 86.990784222, -0.000382591, -2.1661e-05],
+  [240, 0.466729717, -0.002847899, 202.623705318, -0.109537066, 0.81037787, 88.377035762, -0.000399971, 8.512e-06],
+  [245, 0.471303422, -0.00710659, 200.990965834, -0.108480663, 0.806707003, 88.943094668, -0.000391613, -1.4879e-05],
+  [250, 0.470670767, 0.016302181, 201.750210121, -0.110544532, 0.825818939, 88.470080102, -0.000393844, 4.1573e-05],
+  [255, 0.426802584, -0.028770638, 215.517139988, -0.11590208, 0.776884297, 93.053013242, -0.000420084, -4.8821e-05],
+  [260, 0.459891084, -0.019279112, 208.915382476, -0.100721865, 0.813789932, 83.236888253, -0.000390646, -2.2364e-05],
+  [265, 0.465334903, -0.009795615, 204.310174401, -0.105483522, 0.813684621, 85.186900821, -0.000389025, -2.5022e-05],
+  [270, 0.477661885, 0.018368926, 197.390120663, -0.103618785, 0.83389437, 83.016518647, -0.000396203, 3.4442e-05],
+  [280, 0.461719398, 0.012002572, 199.695071816, -0.114289397, 0.817893063, 88.419312247, -0.000413935, 1.885e-05],
+  [281, 0.49898318, 0.026295085, 191.105403259, -0.104850328, 0.850035512, 82.818555844, -0.000379185, 4.6497e-05],
+  [338, 0.66182249, -0.145024623, 169.017380852, -0.005663605, 0.5493734, -54.070938497, -1.8366e-05, -0.000289586],
+  [350, 0.667955813, -0.099908131, 161.059450254, -0.002199281, 0.555812934, -60.479807535, -2.6159e-05, -0.000217802],
+  [355, 0.676645294, -0.103187857, 161.267431005, 0.001501766, 0.560357698, -64.69548809, -1.1993e-05, -0.000225617],
+  [360, 0.684590097, -0.107323705, 162.366452834, 0.000618329, 0.563540814, -66.329876657, -3.606e-06, -0.000216296],
+  [370, 0.720423646, -0.065663429, 154.843374322, -0.00209295, 0.594289445, -74.066824468, 2.1396e-05, -9.7179e-05],
+  [375, 0.639929053, -0.201973783, 181.855024351, -0.003533015, 0.529956245, -66.064286525, -2.0066e-05, -0.000386496],
+  [380, 0.631106199, -0.116662005, 172.314109404, -0.005223354, 0.541711014, -68.447822744, -5.6656e-05, -0.000245465],
+  [390, 0.667124076, -0.097556313, 161.650971906, -0.007982779, 0.546799096, -71.058680829, -2.9397e-05, -0.000201107],
+  [395, 0.673895261, -0.090722198, 160.089577676, -0.010267954, 0.557633989, -74.229657719, -2.4261e-05, -0.000183803],
+  [400, 0.668522103, -0.100768897, 163.612822433, -0.007927262, 0.55655154, -77.320445069, -2.5992e-05, -0.000196106],
+  [405, 0.694907793, -0.078986545, 159.762541044, -0.005136287, 0.577642922, -84.253914783, 2.665e-06, -0.000136573],
+  [410, 0.681890943, -0.090408417, 162.86162127, -0.003573787, 0.573095725, -86.551729634, -7.035e-06, -0.000163537],
+  [415, 0.646002955, -0.116765814, 169.867620181, -0.005058508, 0.542502438, -81.597543035, -4.7094e-05, -0.000222996],
+  [420, 0.64230458, -0.108241625, 167.242967634, -0.008933227, 0.537822668, -81.124775778, -4.5152e-05, -0.000241302],
+  [425, 0.65223615, -0.087022427, 163.710523492, -0.007860647, 0.554138821, -86.276804015, -4.3333e-05, -0.000190739],
+  [430, 0.683155776, -0.100199936, 159.872026319, -0.006807233, 0.562614603, -89.981539136, -3.617e-06, -0.000214632],
+  [435, 0.654887089, -0.101284139, 165.791777291, -0.00356246, 0.554417071, -91.726896314, -3.8493e-05, -0.00021292],
+  [440, 0.664997945, -0.103146805, 166.349814317, -0.00084925, 0.560785315, -95.980920895, -2.4125e-05, -0.000202937],
+  [445, 0.644934707, -0.10408098, 170.001154618, 0.002173976, 0.548349565, -96.844273108, -4.541e-05, -0.000209054],
+  [449, 0.653955216, -0.110535644, 168.411783931, -0.001350005, 0.55592194, -98.512657346, -3.3242e-05, -0.00022092]
+];
+const stage = document.querySelector('#stage');
+const plane = document.querySelector('#plane');
+const overlay = document.querySelector('#overlay');
+const clamp = x => Math.max(0, Math.min(1, x));
+const ramp = (f, a, b) => clamp((f-a)/(b-a));
+function smooth(f,a,b) {
+  const u=ramp(f,a,b);
+  return u*u*(3-2*u);
+}
+function sample(keys, f) {
+  let n=keys.findIndex(k=>k[0]>f);
+  if (n<0) return keys[keys.length-1].slice(1);
+  if (!n) return keys[0].slice(1);
+  const a=keys[n-1], b=keys[n], u=(f-a[0])/(b[0]-a[0]);
+  return a.slice(1).map((v,i)=>v+(b[i+1]-v)*u);
+}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function mix(a,b,t) {
+  const c=rgb(a), d=rgb(b);
+  return '#'+c.map((v,i)=>Math.round(v+(d[i]-v)*clamp(t)).toString(16).padStart(2,'0')).join('');
+}
+const ink=CONFIG.colors;
+const rect=(x,y,w,h,fill,r=0,more='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${r}" ${more}/>`;
+const circ=(x,y,r,fill,more='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
+const path=(d,fill,more='')=>`<path d="${d}" fill="${fill}" ${more}/>`;
+const line=(x,y,X,Y,stroke,w=1,more='')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${stroke}" stroke-width="${w}" ${more}/>`;
+function textAt(x,y,value,size,color,width=0,anchor='middle',klass='han') {
+  const fit=width?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:'';
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" font-size="${size}" class="${klass}" ${fit}>${escapeText(value)}</text>`;
+}
+const group=(art,transform='',opacity=1,more='')=>`<g transform="${transform}" opacity="${clamp(opacity)}" ${more}>${art}</g>`;
+const at=(x,y,s=1)=>`translate(${x} ${y}) scale(${s})`;
+function grad(id,stops,x2='100%',y2='100%') {
+  return `<linearGradient id="${id}" x2="${x2}" y2="${y2}">${stops.map((v,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+}
+const paint=id=>'url(#'+id+')';
+function defs(extra='') {
+  return `<defs>${Object.entries(ink).filter(([,v])=>Array.isArray(v)).map(([k,v])=>grad(k,v.slice(0,2))).join('')}
+  <radialGradient id="rim"><stop offset=".64" stop-color="white" stop-opacity="0"/><stop offset=".94" stop-color="white" stop-opacity=".02"/><stop offset="1" stop-color="white" stop-opacity=".15"/></radialGradient>
+  <filter id="shadow" x="-50%" y="-50%" width="210%" height="220%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-opacity=".49"/></filter>
+  <clipPath id="disc"><circle r="50"/></clipPath>${extra}</defs>`;
+}
+function icon(kind,x,y,s,color) {
+  let art='';
+  if(kind==='mountain') {
+    art=path('M-26 15 -6 -12 -1 -10 4 -19 26 15 13 13 3 -6 -2 -1 -4 -5 -16 15Z',color);
+    for(let i=0;i<13;i++){const a=Math.PI*(1.06+i*.88/12);art+=circ(28*Math.cos(a),25*Math.sin(a)+4,1.6,color);}
+  } else if(kind==='shield'){
+    art=path('M-21 -18 Q0 -28 21 -18 Q20 8 0 22 Q-19 8 -21 -18Z','none',`stroke="${color}" stroke-width="3"`)+textAt(0,7,CONFIG.warnerMark||'WB',22,color,32,'middle','num');
+  } else if(kind==='fan'){
+    for(let i=-2;i<=2;i++) art+=`<ellipse cx="0" cy="-8" rx="3.8" ry="9" transform="rotate(${i*25})" fill="${color}"/>`;
+  }
+  return group(art,at(x,y,s));
+}
+function portrait(fill,shirt,hair) {
+  return path('M-40 53 Q-40 24 -15 19 L-8 13 9 13 17 20 Q42 25 42 53Z',shirt)+
+    path('M-8 7H8L10 21Q0 28 -11 20Z',fill)+
+    `<ellipse cx="0" cy="-3" rx="14" ry="19" fill="${fill}"/>`+
+    path('M-14 0Q-21 -28 0 -26Q19 -26 16 -4L11 -13Q2 -10 -6 -16L-12 -8Z',hair);
+}
+function presenter(x,y,rx,ry,opacity=1) {
+  const p=CONFIG.presenter;
+  const art=circ(0,0,50,p.back)+rect(-45,-44,14,90,p.panel)+rect(18,-50,9,82,p.panel)+
+    path('M-26 34Q-23 9 -23 -9Q-23 -40 1 -40Q25 -39 25 -11L29 30Z',p.hair)+
+    group(portrait(p.skin,p.shirt,p.hair),'translate(0 -1) scale(1.24)')+
+    path('M-15 23L0 42L-3 27L-7 19Z M15 22L0 42L4 26L8 19Z',p.collar);
+  return group(group(art,'',1,'clip-path="url(#disc)"'),`translate(${x} ${y}) scale(${rx/50} ${ry/50})`,opacity,'filter="url(#shadow)"');
+}
+function studio() {
+  const p=CONFIG.presenter;
+  let art=rect(0,0,960,540,p.panel);
+  for (let j=0;j<2;j++) for(let i=0;i<10;i++){
+    const x=i*99+7,y=j*140;
+    art+=rect(x,y,89,125,i%3?p.back:p.collar,2);
+    for(let k=0;k<4;k++)art+=rect(x+5+k*18,y+29+(i+k)%4*6,12,96-(i+k)%4*6,[p.panel,p.shirt,p.back][(i+k)%3],1);
+  }
+  return art+group(portrait(p.skin,p.shirt,p.hair),'translate(480 271) scale(7.2)');
+}
+function flag(code) {
+  if(code==='AE')return rect(-13,20,26,15,'#fff')+rect(-13,20,26,5,'#187242')+rect(-13,30,26,5,'#151418')+rect(-13,20,6,15,'#c32b46');
+  if(code==='QA')return rect(-13,20,26,15,'#86233e')+path('M-13 20H-4L-2 21L-5 22L-2 23L-5 24L-2 25L-5 26L-2 27L-5 28L-2 29L-5 30L-2 31L-5 32L-2 33L-4 35H-13Z','#fff');
+  if(code==='SA')return rect(-13,20,26,15,'#116947')+path('M-8 26Q-6 22 -5 26T-1 25T4 25T8 24M-7 30H7','none','stroke="#c6dcc7" stroke-width=".9"');
+  return '';
+}
+function badge(key,x,y,r,theme,options={}) {
+  const b=CONFIG.badges[key], palette=ink[theme], fg=palette[2]||'#eee';
+  let art=circ(0,0,50,paint(theme))+circ(0,0,49.6,paint('rim'),`stroke="${fg}" stroke-opacity=".48" stroke-width=".8"`);
+  if(b.person) {
+    art+=textAt(0,-35,b.en,6.5,fg,51,'middle','eng')+
+      group(portrait(b.skin,b.shirt,b.hair),'translate(2 4) scale(1.02)',.94)+
+      textAt(0,13,b.name,20,fg,85,'middle','brush');
+  } else {
+    art+=line(-24,-40,24,-40,fg,.45,'opacity=".45"')+path('M-6 -40l4 -1 2 -3 2 3 4 1','none',`stroke="${fg}" stroke-width=".6" opacity=".65"`);
+    if(b.icon)art+=icon(b.icon,0,-22,.45,fg);
+    if(b.brand)art+=textAt(0,b.icon?-7:-15,b.brand,b.font==='num'?21:b.icon?8:12,fg,Math.min(79,b.brand.length*(b.font==='num'?8:6)),'middle',b.font||'eng');
+    art+=line(-34,-4,34,-4,fg,.45,'opacity=".44" stroke-dasharray="1 1"')+
+      textAt(0,19,b.name,21,fg,Math.min(84,b.name.length*19))+
+      textAt(0,32,b.en||'',5.7,fg,Math.min(62,(b.en||'').length*3.3),'middle','eng');
+    if(b.flag)art+=group(flag(b.flag),'translate(0 10) scale(.84)');
+    else art+=line(-15,40,15,40,fg,.4,'opacity=".45"');
+    if(b.overlay)art+=group(portrait(b.overlay.skin,b.overlay.shirt,b.overlay.hair),'translate(30 3) scale(.88)');
+  }
+  return group(group(art,'',1,'clip-path="url(#disc)"'),at(x,y,r/50),options.opacity??1,`style="filter:${options.muted?'grayscale(1) brightness(.45) ':''}drop-shadow(3px 5px 4px #0007)"`);
+}
+function plaque(x,y,w,h,theme,content) {
+  const fg=ink[theme][2];
+  let art=rect(x,y,w,h,paint(theme),3,`stroke="${fg}" stroke-width="1.4" stroke-opacity=".75"`)+rect(x+3,y+3,w-6,h-6,'none',2,`stroke="${fg}" stroke-width=".6" opacity=".5"`);
+  for (const [px,py,dx,dy] of [[x+6,y+6,1,1],[x+w-6,y+6,-1,1],[x+6,y+h-6,1,-1],[x+w-6,y+h-6,-1,-1]]) {
+    art+=group(path('M0 18V4Q0 0 4 0H19 M3 10Q9 10 7 5Q5 2 3 5 M12 2L15 4L18 2','none',`stroke="${fg}" stroke-width=".8" opacity=".46"`),`translate(${px} ${py}) scale(${dx} ${dy})`);
+  }
+  return art+content;
+}
+// The coefficients describe the photographed plane in stage pixels. Reset from absolute
+// source time on every draw so backwards seeks reproduce the same camera and artwork.
+function camera(f) {
+  const [a,b,c,d,e,g,h,i]=sample(CAMERA,f);
+  plane.style.transform=`matrix3d(${[a/2,d/2,0,h/2,b/2,e/2,0,i/2,0,0,1,0,c,g,0,1].join(',')})`;
+}
+function texture() {
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=150;
+  const ctx=canvas.getContext('2d'), pixels=ctx.createImageData(150,150);
+  let state=97137;
+  for(let i=0;i<pixels.data.length;i+=4){
+    state=(Math.imul(1664525,state)+1013904223)>>>0;
+    const value=state>>>24; pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value;
+    pixels.data[i+3]=3+((i/4%150)%4===0?3:0);
+  }
+  ctx.putImageData(pixels,0,0);
+  document.querySelector('#grain').style.backgroundImage='url('+canvas.toDataURL()+')';
+}
+let lastSourceFrame=-1;
+function drawSeconds(seconds) {
+  const sourceFrame=Math.max(0,Math.min(CONFIG.frames*2-1,Math.round(seconds*30)));
+  if(sourceFrame===lastSourceFrame)return;
+  lastSourceFrame=sourceFrame;
+  draw(Math.min(CONFIG.frames-1,sourceFrame/2));
+}
+const bg=document.querySelector('#background');
+bg.innerHTML=defs(
+  grad('debtType',[CONFIG.brushColors[0],'#121621'],'0%','100%')+
+  grad('equityType',[CONFIG.brushColors[1],'#251415'],'0%','100%')+
+  grad('goldType',['#f8efd4','#d8cd71'])
+);
+stage.style.background='radial-gradient(ellipse at 45% 56%,#201d1e,#151416)';
+function pool(f,x,word,value,isDebt) {
+  const fg=CONFIG.amountColor;
+  return textAt(x,-24,word,281,paint(isDebt?'debtType':'equityType'),262,'middle','brush')+
+    group(textAt(x-104,16,'≈',29,fg)+textAt(x-103,69,CONFIG.currency,54,fg,23,'middle','num')+
+    textAt(x-78,71,value,106,paint('goldType'),140,'start','num')+
+    textAt(x+66,70,CONFIG.unit,50,'#d4cb70',38,'start'),'',
+    smooth(f,isDebt?53:76,isDebt?59:81));
+}
+
+function wash(id,color) {
+  return `<linearGradient id="${id}" x2="0%" y2="100%"><stop offset="0" stop-color="${color}" stop-opacity="0"/><stop offset=".24" stop-color="${color}"/><stop offset=".76" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`;
+}
+function draw(f) {
+
+  if(f>=282&&f<338){plane.style.transform='none';plane.innerHTML='';overlay.innerHTML=studio();return;}
+  camera(f);
+  const switchSide=smooth(f,65,71), activeDebt=smooth(f,21,26);
+  let art=plaque(-75,-577,554,182,'lavenderCard',
+    textAt(142,-476,CONFIG.title[0],63,ink.lavenderCard[2],320,'middle','han')+
+    textAt(139,-433,CONFIG.title[1],19,'#7f728f',308,'middle','eng')+
+    group(portrait(CONFIG.presenter.skin,CONFIG.presenter.shirt,CONFIG.presenter.hair),'translate(390 -492) scale(1.82)'));
+  for(const x of [83,206,328]){
+    const lift=3*Math.sin(f*.28);
+    art+=group(path('M-24 0L0 12L24 0V11L0 24L-24 11Z M-24 24L0 36L24 24V35L0 48L-24 35Z','#b7b0d8'),at(x,-376+lift,.94));
+  }
+  const leftFill=mix(CONFIG.fundColors[0],'#1f1f1f',switchSide);
+  const rightFill=mix(mix(CONFIG.fundColors[1],'#1f1f1f',activeDebt),CONFIG.fundColors[1],switchSide);
+  art+='<defs>'+wash('leftFund',leftFill)+wash('rightFund',rightFill)+'</defs>'+
+    group(rect(-438,-130,646,573,paint('leftFund'))+rect(208,-130,635,573,paint('rightFund'))+
+      line(208,-295,208,380,'#938b87',1.25),'',smooth(f,8,14));
+  const banks=[['citi',-320,265,90,'navy'],['boa',-113,211,101,'blue'],['apollo',84,256,86,'teal']];
+  let debt=pool(f,-119,CONFIG.pools[0],CONFIG.amounts[0],true);
+  banks.forEach(([key,x,y,r,theme],j)=>{debt+=badge(key,x,y,r,theme,{opacity:smooth(f,30+j*2,35+j*2)});});
+  art+=group(debt,'',activeDebt,`style="filter:grayscale(${switchSide}) brightness(${1-.53*switchSide})"`)+
+    group(pool(f,506,CONFIG.pools[1],CONFIG.amounts[1],false),'',switchSide);
+  const funds=[['larry',330,241,76,'person',98],['abu',523,292,69,'lime',141],['qatar',637,183,68,'green',145],['saudi',748,292,69,'lime',148]];
+  art+=group(line(431,126,431,362,'#ab7375',1,'stroke-dasharray="4 4"'),'',smooth(f,131,143));
+  funds.forEach(([key,x,y,r,theme,on])=>{
+    let off=0;
+    if(key==='saudi')off=smooth(f,242,247)*(1-smooth(f,258,264));
+    if(key==='qatar')off=smooth(f,260,265)*(1-smooth(f,274,280));
+    art+=group(badge(key,x,y,r,theme),'',smooth(f,on,on+5),`style="filter:grayscale(${off}) brightness(${1-off*.52})"`);
+  });
+  if(f>=338) {
+    art+='<defs>'+wash('guaranteeWash','#4c191c')+'</defs>'+
+      path('M208 448H849V492Q849 513 833 513H554L536 534L518 513H223Q208 513 208 495Z',paint('guaranteeWash'))+
+      path('M210 500Q210 513 224 513H518L536 534L554 513H833Q847 513 848 500','none','stroke="#771a23" stroke-width="2"')+
+      group(textAt(535,620,CONFIG.guarantee,101,'#bd7376',263),'',1,'stroke="#bd7376" stroke-width="2.5" paint-order="stroke"');
+    CONFIG.guarantors.forEach(([name,en],j)=>{
+      const x=j?554:232, width=j?291:303, on=j?377:360;
+      const artFor=theme=>plaque(x,656,width,157,theme,textAt(x+width/2,744,name,43,ink[theme][2],width*.77)+textAt(x+width/2,780,en,15,ink[theme][2],width*.73,'middle','eng'));
+      art+=group(artFor(j?'redCard':'lavenderCard'),'',smooth(f,on,on+5));
+      if(!j&&f>431)art+=group(artFor('gold'),'',smooth(f,432,436));
+    });
+  }
+  plane.innerHTML=art;
+  overlay.innerHTML=f<215?presenter(106.5,112,87,85,1-smooth(f,190,198)):presenter(109,419,87,85);
+}
+
+
+window.renderAt=seconds=>{ DemoShell.seek(seconds); drawSeconds(seconds); };
+texture();
+DemoShell.register(({speed})=>{
+  const clock={seconds:0};
+  drawSeconds(0);
+  return gsap.timeline().timeScale(speed).to(clock,{seconds:CONFIG.frames/15,duration:CONFIG.frames/15,ease:'none',onUpdate:()=>drawSeconds(clock.seconds)});
+});
+
+</script></body></html>

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四方角色与输赢判词牌架</title><link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0; background:#08080a; isolation:isolate}
+.plane {position:absolute; inset:0; transform-origin:0 0; will-change:transform; pointer-events:none}
+.plane > svg {width:960px; height:540px; overflow:visible; display:block}
+</style></head><body>
+<main id="stage" aria-label="四方角色与输赢判词牌架"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const CONFIG = {
+  "cardTitle": "四方角色与输赢判词牌架",
+  "title": "谁输谁赢？",
+  "kicker": "特朗普关税",
+  "english": "WHO WINS AND WHO LOSES?",
+  "roles": [
+    {
+      "name": "大进口商",
+      "en": "Major Importer",
+      "verdict": "赢家",
+      "art": "importer",
+      "frame": 40,
+      "seal": 40,
+      "base": "#58410d",
+      "ink": "#e4b5a4",
+      "brush": "#9e8576",
+      "reveal": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0.77
+        ],
+        [
+          1,
+          0.91
+        ],
+        [
+          2,
+          0.98
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "财政部",
+      "en": "U.S. Treasury",
+      "verdict": "输家",
+      "art": "treasury",
+      "frame": 306,
+      "seal": 331,
+      "base": "#571c13",
+      "ink": "#e3afae",
+      "brush": "#9b7477",
+      "reveal": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0.36
+        ],
+        [
+          1,
+          0.69
+        ],
+        [
+          2,
+          0.8
+        ],
+        [
+          3,
+          0.86
+        ],
+        [
+          4,
+          0.95
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "贸易伙伴",
+      "en": "Trading Partners",
+      "verdict": "看客",
+      "art": "partners",
+      "frame": 409,
+      "seal": 510,
+      "base": "#1d421b",
+      "ink": "#bbcfa9",
+      "brush": "#859479",
+      "reveal": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0.38
+        ],
+        [
+          1,
+          0.81
+        ],
+        [
+          2,
+          0.93
+        ],
+        [
+          3,
+          0.95
+        ],
+        [
+          4,
+          0.99
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "普通消费者",
+      "en": "Ordinary American Consumer",
+      "verdict": "冤种",
+      "art": "consumer",
+      "frame": 550,
+      "seal": 550,
+      "base": "#493952",
+      "ink": "#cdbadb",
+      "brush": "#a38aa9",
+      "reveal": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0.35
+        ],
+        [
+          1,
+          0.73
+        ],
+        [
+          2,
+          0.94
+        ],
+        [
+          3,
+          0.97
+        ],
+        [
+          4,
+          0.99
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    }
+  ],
+  "footage": [
+    {
+      "kind": "studio",
+      "name": "演播室讲述人",
+      "palette": [
+        "#464445",
+        "#a7a19a",
+        "#e5dfd7"
+      ]
+    },
+    {
+      "kind": "office",
+      "name": "进口企业办公室",
+      "palette": [
+        "#696a6b",
+        "#818b95",
+        "#dddedd"
+      ]
+    },
+    {
+      "kind": "office",
+      "name": "进口企业办公室",
+      "palette": [
+        "#696a6b",
+        "#818b95",
+        "#dddedd"
+      ]
+    },
+    {
+      "kind": "podium",
+      "name": "新闻发布会",
+      "palette": [
+        "#342f32",
+        "#43526b",
+        "#ddd9cd"
+      ]
+    },
+    {
+      "kind": "meeting",
+      "name": "进口商会议",
+      "palette": [
+        "#5a5049",
+        "#7c7979",
+        "#c8c4bb"
+      ]
+    },
+    {
+      "kind": "meeting",
+      "name": "进口商会议",
+      "palette": [
+        "#5a5049",
+        "#7c7979",
+        "#c8c4bb"
+      ]
+    },
+    {
+      "kind": "money",
+      "name": "美元钞票",
+      "palette": [
+        "#767681",
+        "#9295a6",
+        "#dad9e1"
+      ]
+    },
+    {
+      "kind": "people",
+      "name": "贸易伙伴新闻镜头",
+      "palette": [
+        "#607865",
+        "#414957",
+        "#b3b7a1"
+      ]
+    }
+  ],
+  "presenter": {
+    "art": "studio",
+    "name": "讲述人",
+    "palette": {
+      "skin": "#e6b69b",
+      "shade": "#cd9888",
+      "lip": "#ac625f",
+      "hair": "#332b2b",
+      "wall": "#a4a09b",
+      "shelf": "#e4ded6",
+      "blouse": "#d8d7df",
+      "collar": "#ece9eb",
+      "fold": "#b9b8c3"
+    },
+    "books": [
+      "#817a76",
+      "#87909a",
+      "#8f7c78",
+      "#c4c0bc",
+      "#9a8f9c",
+      "#7d8783"
+    ]
+  },
+  "colors": {
+    "titleLight": "#f2aaac",
+    "title": "#c86368",
+    "titleDark": "#8c262c",
+    "goldLight": "#fcf5cd",
+    "gold": "#dec23f",
+    "border": "#c1a8ac"
+  }
+};
+
+const $ = id => document.getElementById(id);
+const clamp = n => Math.max(0, Math.min(1, n));
+const ramp = (f, a, b) => clamp((f - a) / (b - a));
+const ease = (f, a, b) => { const p = ramp(f,a,b); return p*p*(3-2*p); };
+const mix = (a,b,p) => a + (b-a)*p;
+const blend = (a,b,p) => a.map((v,i)=>mix(v,b[i],p));
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const C = CONFIG.colors;
+const ink = val => val.startsWith('@') ? 'url(#'+val.slice(1)+')' : val;
+function box(x,y,w,h,fill,r=0,extra='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${ink(fill)}" ${extra}/>`;
+}
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+}
+function label(x,y,content,size,color,opts={}) {
+  const {weight=650,face='PingFang SC, sans-serif',anchor='middle',spacing=0,extra='',width}=opts;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${face}" font-size="${size}" font-weight="${weight}" fill="${ink(color)}" letter-spacing="${spacing}" ${width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':''} ${extra}>${esc(content)}</text>`;
+}
+const group = (id,body,attrs='')=>`<g ${id?'id="'+id+'"':''} ${attrs}>${body}</g>`;
+const path = (d,fill,extra='')=>`<path d="${d}" fill="${ink(fill)}" ${extra}/>`;
+const grad = (id,stops,diagonal=false)=>`<linearGradient id="${id}" x2="${diagonal?'100%':'0%'}" y2="100%">${stops.map(([offset,color,opacity=1])=>`<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+const op = (id,v) => { $(id).style.opacity=String(clamp(v)); };
+const show = (id,visible) => { $(id).style.display=visible?'':'none'; };
+const tr = (id,value) => $(id).setAttribute('transform',value);
+function layer(id,body) {
+  return `<div class="plane" id="${id}"><svg viewBox="0 0 960 540" aria-hidden="true">${body}</svg></div>`;
+}
+function mount(defs,body) {
+  $('stage').innerHTML=`<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>`+body;
+}
+// Project a measured rectangle onto its four observed image corners (TL, TR, BR, BL).
+function project(id,[x,y,w,h],q) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q;
+  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+  const dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  const det=dx1*dy2-dx2*dy1, g=(dx3*dy2-dx2*dy3)/det, h1=(dx1*dy3-dx3*dy1)/det;
+  const a=(x1-x0+g*x1)/w, b=(y1-y0+g*y1)/w;
+  const c=(x3-x0+h1*x3)/h, d=(y3-y0+h1*y3)/h;
+  $(id).style.transform=`matrix3d(${a},${b},0,${g/w},${c},${d},0,${h1/h},0,0,1,0,${x0-a*x-c*y},${y0-b*x-d*y},0,${1-g*x/w-h1*y/h})`;
+}
+function corners(x,y,w,h){return [x,y,x+w,y,x+w,y+h,x,y+h];}
+function sampled(f,rows) {
+  if(f<=rows[0][0])return rows[0].slice(1);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1], b=rows[i];
+    if(f<=b[0])return blend(a.slice(1),b.slice(1),ramp(f,a[0],b[0]));
+  }
+  return rows.at(-1).slice(1);
+}
+function setup(duration,draw) {
+  const paint = seconds => {
+    const frame=Math.min(duration,Math.max(0,Number(seconds)||0))*15;
+    // GSAP rounds its seconds clock. Snap only round-off at an exact source sample.
+    draw(Math.abs(frame-Math.round(frame))<.0001 ? Math.round(frame) : frame);
+  };
+  window.renderAt = seconds => {
+    const t=Math.max(0,Math.min(duration,Number(seconds)||0));
+    DemoShell.seek(t);
+    paint(t);
+  };
+  paint(0);
+  DemoShell.register(({speed})=>{
+    const clock={t:0};
+    paint(0);
+    return gsap.timeline().to(clock,{t:duration,duration,ease:'none',onUpdate:()=>paint(clock.t)}).timeScale(speed);
+  });
+}
+
+
+// The portrait is a reusable vector symbol. Skin, hair, wardrobe and studio colors come from CONFIG.
+const P = CONFIG.presenter;
+const tone = P.palette;
+function studioParts() {
+  const shelf = Array.from({length:32},(_,i)=>{
+    const x=(i%16)*16+4, y=i<16?68:148, h=24+(i*17)%39;
+    return box(x,y-h,8+i%5,h,P.books[i%P.books.length],1)+box(x+1,y-h+5,6,2,tone.shelf);
+  }).join('');
+  const room=box(0,0,240,340,tone.wall)+shelf+
+    [68,149].map(y=>box(0,y,240,6,tone.shelf)).join('')+
+    [4,58,180,234].map(x=>box(x,0,4,160,tone.shelf)).join('');
+  const person=
+    path('M52 215 Q63 169 60 118 Q53 57 82 36 Q98 23 120 26 Q175 18 182 94 Q185 122 199 175 L214 218Z',tone.hair)+
+    path('M39 340 L43 222 Q46 193 76 185 L101 173 L105 143 L139 142 L145 173 L170 183 Q196 188 206 210 L227 340Z',tone.blouse)+
+    path('M103 144 L140 141 L145 174 L125 204 L99 174Z',tone.skin)+
+    path('M103 145 Q122 159 140 144 L140 155 Q123 168 102 157Z',tone.shade)+
+    path('M83 85 Q84 53 115 49 Q144 44 158 73 Q167 92 158 115 Q152 140 128 151 Q113 155 100 142 Q85 132 79 109 Q70 111 72 97 Q72 88 80 92Z',tone.skin)+
+    path('M75 91 Q68 60 85 42 Q117 16 145 37 Q166 43 169 79 Q155 76 149 62 Q143 53 128 50 Q114 59 96 64 Q85 70 83 97 L77 104Z',tone.hair)+
+    path('M144 52 Q167 76 160 111 Q155 144 177 164 Q186 174 187 188 Q207 166 189 134 Q177 108 177 80Z',tone.hair)+
+    path('M83 86 Q95 79 107 84 M128 81 Q142 77 151 84','none',`stroke="${tone.hair}" stroke-width="2.4" stroke-linecap="round"`)+
+    path('M85 94 Q95 85 105 93 Q96 100 85 94 M128 92 Q138 83 150 91 Q140 98 128 92','#f1dfd5')+
+    path('M85 94 Q95 85 105 93 M128 92 Q138 83 150 91','none',`stroke="${tone.hair}" stroke-width="1.7"`)+
+    `<circle cx="96" cy="93" r="3.3" fill="${tone.hair}"/><circle cx="139" cy="91" r="3.3" fill="${tone.hair}"/>`+
+    path('M119 93 Q118 102 115 111 Q119 113 123 111','none',`stroke="${tone.shade}" stroke-width="2"`)+
+    path('M105 124 Q116 120 122 122 Q129 119 137 121 Q122 135 105 124',tone.lip)+
+    path('M98 170 L123 201 L105 229 L83 182Z M144 169 L158 181 L135 204 L123 201Z',tone.collar)+
+    path('M121 201 L135 204 L160 252 L143 250 L125 218 L117 281 L102 271Z',tone.collar)+
+    path('M63 210 L53 305 M188 207 L197 307 M125 237 L123 340','none',`stroke="${tone.fold}" stroke-width="1.3"`);
+  const suited=group('',suitArt(P.palette.hair,'#364251','#896064',P.palette.skin),'transform="translate(10 10) scale(1.27 1.5)"');
+  return {room,person:P.art==='suit'?suited:person};
+}
+function suitArt(hair='#c69b64',jacket='#25344c',tie='#ac3531',skin='#d7a279',mood='neutral') {
+  return path('M8 220 L13 147 Q15 121 47 116 L72 108 L102 110 L135 120 Q160 128 162 153 L174 220Z',jacket)+
+    path('M65 111 L85 162 L111 112Z','#d8d3cc')+path('M82 123 L89 122 L96 151 L86 180 L80 151Z',tie)+
+    path('M65 111 L48 125 L58 137 L51 143 L84 183Z M109 110 L130 122 L119 135 L125 143 L89 179Z','#39424b')+
+    path('M65 91 L103 91 L103 112 Q88 125 68 109Z',skin)+
+    path('M48 52 Q49 17 83 16 Q117 15 120 48 L117 78 Q112 100 96 108 Q78 118 62 101 Q52 92 49 75 Q40 75 40 61 Q40 53 48 56Z',skin)+
+    path('M46 62 Q35 36 52 22 Q55 12 76 11 Q98 0 118 15 L109 19 Q123 23 123 47 L118 61 L110 38 Q80 47 55 39Z',hair)+
+    path('M52 61 Q62 55 71 61 M91 60 Q101 54 110 59 M58 67 L68 66 M94 65 L105 64 M82 66 L79 79 L87 79'+(mood==='treasury'||mood==='consumer'?' M70 94 Q83 82 99 94':' M71 90 Q84 99 99 87'),'none','stroke="#674d42" stroke-width="2.3" stroke-linecap="round"');
+}
+function sharedDefs() {
+  const stars=Array.from({length:32},(_,i)=>label(16+(i%8)*42+(Math.floor(i/8)%2)*10,30+Math.floor(i/8)*36,'★',21,'#8b8d91')).join('');
+  const flag=box(0,0,960,540,'#777274')+Array.from({length:7},(_,i)=>path(`M0 ${i*82} Q250 ${i*82-47} 490 ${i*82-3} T960 ${i*82-28} v40 Q730 ${i*82+86} 490 ${i*82+37} T0 ${i*82+40}Z`,'#6a2023')).join('')+box(0,0,355,282,'#252d42')+stars;
+  return `<symbol id="studio" viewBox="0 0 240 340">${studioParts().room+studioParts().person}</symbol><symbol id="states" viewBox="0 0 960 540">${flag}</symbol><symbol id="official" viewBox="0 0 175 220">${suitArt()}</symbol>
+  <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#85838c" opacity=".23"/></pattern>
+  <radialGradient id="shade"><stop offset="45%" stop-color="#040407" stop-opacity="0"/><stop offset="100%" stop-color="#040407" stop-opacity=".65"/></radialGradient>
+  <filter id="glow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#fff" flood-opacity=".55"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  `+grad('heading',[[0,C.titleLight],[48,C.title],[100,C.titleDark]],true)+grad('gold',[[0,C.goldLight],[100,C.gold]],true);
+}
+const use=(id,x,y,w,h,fit='xMidYMid slice')=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${id==='studio'?'0 0 240 340':id==='states'?'0 0 960 540':'0 0 175 220'}" preserveAspectRatio="${fit}" overflow="hidden"><use href="#${id}" width="${id==='studio'?240:id==='states'?960:175}" height="${id==='studio'?340:id==='states'?540:220}"/></svg>`;
+function portrait(id,x,y,w,h,circle=false) {
+  const r=circle?w/2:6;
+  return `<defs><clipPath id="${id}-crop">${box(x,y,w,h,'white',r)}</clipPath></defs>`+
+    group(id,(circle?'':[8,6,4,2].map((d,i)=>box(x-d,y-d,w+2*d,h+2*d,'#e2d8d0',r+d,`opacity="${[.035,.06,.095,.17][i]}"`)).join(''))+box(x,y,w,h,tone.wall,r)+
+      group('',circle?use('studio',x-w*.07,y-h*.06,w*1.14,h*1.37,'xMidYMin slice'):use('studio',x,y,w,h,'xMidYMin slice'),`clip-path="url(#${id}-crop)"`)+
+      box(x,y,w,h,'none',r,'stroke="#e1d4ca" stroke-opacity=".7"'),`aria-label="${esc(P.name)}"`);
+}
+function wideStudio() {
+  const {room,person}=studioParts();
+  return box(0,0,960,540,tone.wall)+group('',room,'transform="scale(4 2.1)"')+
+    box(0,330,960,210,'#392e29')+box(0,435,960,105,'#a9a29b')+
+    group('',person,'transform="translate(229 -45) scale(2.1)"');
+}
+function ornament(x,y,w=64) {
+  return group('',path('M-32 0H-6 Q-1 0 0 -5 Q1 0 6 0H32 M-9 0Q-8 -5 -4 -2L0 1L4 -2Q8 -5 9 0 M0 -7L2 -4L0 -2L-2 -4Z','none','stroke="#b1a697" stroke-width=".7"') ,`transform="translate(${x} ${y}) scale(${w/64})" opacity=".55"`);
+}
+function panel(x,y,w,h) {
+  const corner=path('M0 -22Q0 0 5 -2Q2 -12 9 -8Q12 -4 6 -4Q9 0 24 0 M2 -12L4 -15L5 -12L4 -10Z','none','stroke="#968f85" stroke-width=".6"');
+  return box(x,y,w,h,'#070707',9,`stroke="${C.border}" stroke-width="1.4"`)+
+    group('',corner,`transform="translate(${x+9} ${y+h-9})"`)+group('',corner,`transform="translate(${x+w-9} ${y+h-9}) scale(-1 1)"`);
+}
+function flagBackdrop() {
+  return box(0,0,960,540,'#030304')+group('',use('states',0,0,960,540),'opacity=".17" filter="url(#soft)"')+box(0,0,960,540,'@shade');
+}
+
+// Illustrative cutaways are kept separate from the measured graphics.
+function cutaway(item) {
+  const {kind,palette:[base,mid,light]}=item;
+  const rect=(x,y,w,h,c)=>box(x,y,w,h,c);
+  const figure=(x,y,s,i=0)=>group('',suitArt(i%2?'#4d4039':'#b7a088',[mid,'#353d4b','#313840'][i%3]),`transform="translate(${x} ${y}) scale(${s})"`);
+  let art='';
+  if(kind==='studio') return wideStudio();
+  if(kind==='decree'||kind==='podium') {
+    art=use('states',0,0,960,540)+figure(kind==='decree'?400:340,0,3)+
+      (kind==='decree'?group('',rect(0,0,235,276,light)+box(8,8,219,260,'none',1,'stroke="#8b8391"')+label(118,100,'✦',58,mid)+[135,147,160,175].map((y,i)=>rect(24,y,186-i*15,3,mid)).join(''),'transform="translate(126 16) rotate(32 100 120)"'):'')+
+      path('M593 536L578 291L556 264L569 249L597 278L615 536Z','#26272b');
+  } else if(kind==='factory'||kind==='office'||kind==='meeting') {
+    art=rect(0,0,960,270,light)+Array.from({length:8},(_,i)=>group('',rect(i*128,12,110,160,mid)+rect(i*128+6,20,98,144,light)+rect(i*128+46,20,3,144,mid))).join('')+
+      path('M0 267L960 225V540H0Z',base)+Array.from({length:5},(_,i)=>{
+        const x=i*207-50,y=200+i%2*74;
+        return rect(x,y+69,210,16,light)+rect(x+18,y,80,54,mid)+rect(x+23,y+5,70,43,'#78848b')+figure(x+60,y-44,1.05,i);
+      }).join('');
+  } else if(kind==='customs') {
+    art=rect(0,0,960,242,light)+rect(0,218,960,322,base)+[0,1,2,3,4].map((i)=>group('',path('M0 113L26 42L216 24L253 113Z',mid)+rect(18,112,240,116,light)+rect(33,135,195,12,base),`transform="translate(${i*172-62} ${i%2*36+86})"`)).join('');
+  } else if(kind==='steel'||kind==='auto'){
+    art=rect(0,0,960,540,base)+Array.from({length:8},(_,i)=>path(`M${i*150} 0l-100 540h20l100 -540Z`,mid)).join('')+
+      (kind==='steel'?[0,1,2].map(i=>path(`M${i*60-100} ${410+i*43}L750 ${153+i*41}l50 13L0 ${477+i*45}Z`,light)).join(''):
+        path('M80 373L157 327L288 230Q319 207 393 205L639 207L790 282L938 316L957 401L82 427Z',light)+path('M242 318L325 242L594 239L688 290Z',mid)+[245,762].map(x=>`<circle cx="${x}" cy="403" r="57" fill="${base}" stroke="${mid}" stroke-width="15"/>`).join(''));
+  } else if(kind==='money'||kind==='paper'){
+    art=Array.from({length:10},(_,i)=>group('',box(0,0,240,112,light,2,`stroke="${mid}" stroke-width="4"`)+box(8,8,224,96,'none',1,`stroke="${mid}"`)+`<ellipse cx="116" cy="54" rx="35" ry="42" fill="${mid}"/>`+label(24,40,'$',24,mid),`transform="translate(${i%4*245-57} ${Math.floor(i/4)*155}) rotate(-17) scale(1.3)"`)).join('');
+  } else if(kind==='keys'||kind==='screens'){
+    art=Array.from({length:kind==='keys'?55:6},(_,i)=>group('',box(0,0,kind==='keys'?68:270,kind==='keys'?40:157,mid,4,`stroke="${light}"`)+rect(10,10,kind==='keys'?18:170,3,light),`transform="translate(${kind==='keys'?(i%11)*90:30+(i%3)*307} ${kind==='keys'?Math.floor(i/11)*74+130:80+Math.floor(i/3)*205}) rotate(-12)"`)).join('');
+  } else if(kind==='court'){
+    art=path('M0 345L165 251L320 345Z',mid)+[35,89,143,197,251].map(x=>rect(x,341,24,100,mid)).join('')+
+      group('',box(0,0,320,82,mid,24)+box(38,-24,82,134,mid,16)+box(140,29,290,26,mid,10),'transform="translate(472 71) rotate(-25)"')+figure(423,201,1.6);
+  } else { art=figure(110,104,2)+figure(495,38,2.3,1); }
+  return group('',rect(0,0,960,540,base)+art+box(0,0,960,540,'@shade'),`aria-label="${esc(item.name)}"`);
+}
+
+
+const S=CONFIG;
+const defs=sharedDefs()+grad('unknown',[[0,'#393939'],[100,'#111111']])+grad('foot',[[0,'#060607',0],[100,'#050507',1]])+
+ '<filter id="silhouette"><feFlood flood-color="#414141"/><feComposite in2="SourceGraphic" operator="in"/><feGaussianBlur stdDeviation="2"/></filter>'+
+ S.roles.map((r,i)=>grad('role'+i,[[0,r.base],[85,'#160d11'],[100,'#080808']],true)).join('');
+function character(r){
+  const person=(x,y,s,angle,hair,jacket,tie,skin)=>group('',suitArt(hair,jacket,tie,skin,r.art),`transform="translate(${x} ${y}) rotate(${angle}) scale(${s})"`);
+  if(r.art==='importer')return path('M-8 206Q-14 174 7 148L21 124L13 110L35 107L28 125Q58 160 49 201Z','#b49c69')+label(21,186,'$',42,'#355746')+
+    person(38,36,1,6,'#c6a46f','#1c3045','#a63732')+path('M64 150L68 134L75 131L79 137L75 152L80 163L66 175L54 166Z','#d2a083')+
+    path('M143 139L150 135L156 142L153 157L158 167L147 172L133 160Z','#d2a083')+path('M87 99L112 96L111 103L91 106Z M117 95L136 94L135 101L118 104Z','#192635');
+  if(r.art==='treasury')return person(58,38,.98,-8,'#bdb8ac','#202937','#833030')+
+    path('M-7 201L5 138L27 121L65 128L95 154L88 194L39 217Z','#997957')+
+    path('M87 157L91 145L96 142L101 147L97 164L90 169Z','#cca283')+path('M11 189L17 149L33 132L60 142L75 163L57 190L34 201Z','#49392d');
+  if(r.art==='partners')return person(66,9,.62,-6,'#8f7568','#474a4a','#514363')+person(108,31,.58,1,'#554d41','#dcd6c6','#a9a390')+
+    person(8,56,.90,-2,'#343334','#263b4a','#646084')+
+    path('M82 153L76 139L73 126L79 120L87 124L91 139L94 151Z','#dfb295')+path('M46 169L81 167L77 197L54 198Z','#e4ca96')+[0,1,2].map(i=>path(`M${48+i*11} 169l6 27h4l-3 -28Z`,'#9e4b3c')).join('')+
+    Array.from({length:10},(_,i)=>`<circle cx="${49+i%5*6}" cy="${167-Math.floor(i/5)*5+i%2*2}" r="4" fill="#dfc090"/>`).join('');
+  return person(42,38,1,9,'#907051','#576168','#5e5a53')+
+    path('M11 100L34 91L54 105L50 139L21 145L5 131Z','#7d4a2d')+path('M9 124L33 111L50 111L43 129L21 136Z','#342921')+
+    path('M37 174L43 162L53 158L58 164L52 177L45 182Z','#d6a98b')+path('M24 185L64 170L65 196L41 208Z','#b7aa8c');
+}
+function role(r,i){
+ const x=92+i*198, art=character(r);
+ const verdict=Array.from(r.verdict).map((v,j)=>label(28+j*29,38+j*28,v,49,r.brush,{face:'STKaiti, Kaiti SC, Songti SC, serif',weight:900,extra:`transform="rotate(-11 ${28+j*29} ${38+j*28})"`})).join('');
+ const inside=box(5,5,172,259,'none',3,'stroke="#b2ac9d" stroke-opacity=".44" stroke-dasharray="2 2" stroke-width=".6"');
+ return group('',box(0,0,182,269,'@unknown',6,'stroke="#595657"')+
+   group('',group('',label(38,89,'?',105,'#505050',{weight:800})+group('',art,'filter="url(#silhouette)"'),'filter="url(#soft)"')+
+     group('role'+i+'face',box(0,0,182,269,'@role'+i,5)+art+box(0,196,182,68,'@foot')+
+       label(91,237,r.name,24,r.ink,{weight:900,width:Math.min(165,23*r.name.length),extra:'font-style="italic"'})+label(91,251,r.en,7,r.ink,{spacing:.7})+group('verdict'+i,verdict)),
+     `clip-path="url(#roleClip)"`)+inside,`transform="translate(${x} 178)"`);
+}
+const board=panel(66,36,828,442)+ornament(480,56)+label(480,82,S.kicker,15,'#a77f81',{spacing:5})+
+ label(480,126,S.title,32,'@heading',{width:193,weight:900,extra:'font-style="italic"'})+
+ line(103,150,370,150,'#686364',.65)+line(592,150,857,150,'#686364',.65)+label(480,154,S.english,10,'#8a5b60',{spacing:1.4})+S.roles.map(role).join('');
+mount(defs+'<clipPath id="roleClip">'+box(0,0,182,269,'white',6)+'</clipPath>',
+ layer('under',flagBackdrop())+layer('board',board)+layer('shots',S.footage.map((v,i)=>group('cut'+i,cutaway(v))).join(''))+
+ layer('speaker',portrait('inset',777,353,158,154,true)));
+function draw(f){
+ const newsroom=f>=74&&f<120, interview=f>=120&&f<229;
+ const footage=f<5?0:newsroom?(f<89?1:2):interview?0:f>=229&&f<277?(f<243?3:f<260?4:5):f>=355&&f<409?(f<378?6:7):f>=465&&f<510?0:-1;
+ show('board',footage<0);show('shots',footage>=0);S.footage.forEach((_,i)=>show('cut'+i,i===footage));
+ show('speaker',newsroom||(footage<0&&f>=23));tr('inset',`translate(${f>=510?-749:0} 0)`);
+ const src=[290,178,182,269],base=corners(...src);
+ const close=[372,66,628,66,628,445,372,445],slant=[435,99,650,68,700,372,480,405];
+ const pan=[347,112,561,81,610,386,389,417];
+ const third=[241,113,477,113,484,450,234,450],far=[199,113,435,113,442,450,191,450];
+ const end=[255,139,435,115,436,446,251,463];
+ let q=blend(base,close,sampled(f,[[21,0],[22,.018],[23,.12],[24,.42],[25,.81],[26,.94],[27,1]])[0]);
+ if(f>=277)q=blend(slant,pan,ease(f,306,316)*.90+ramp(f,316,354)*.10);
+ if(f>=409)q=blend(third,far,ramp(f,409,525));
+ if(f>=529)q=blend(far,end,ease(f,529,536));
+ project('board',src,q);
+ S.roles.forEach((r,i)=>{
+   const p=sampled(f-r.frame,r.reveal)[0];
+   const judge=i===0||i===3?sampled(f-r.seal,r.reveal)[0]:ease(f,r.seal-1,r.seal+3);
+   op('role'+i+'face',p);op('verdict'+i,judge);tr('verdict'+i,`translate(0 ${(1-judge)*-7})`);
+   const dim=i===0?ease(f,306,312):i===1?ease(f,409,414):0;
+   $('role'+i+'face').style.filter=`grayscale(${dim}) brightness(${1-.44*dim}) blur(${(1-ease(f,r.frame-1,r.frame+4))*3}px)`;
+ });
+}
+setup(38,draw);
+
+</script></body></html>

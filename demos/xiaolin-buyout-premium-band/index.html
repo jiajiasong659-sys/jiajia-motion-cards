@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>股价锚点与收购溢价带</title>
+<script>
+const CONFIG = {
+  "brand": "R",
+  "presenter": "小 Lin",
+  "colors": {
+    "motif": "#151017",
+    "rim": "#9665aa",
+    "grid": "#302a35",
+    "muted": "#918d9f",
+    "axis": "#bbb7c5",
+    "text": "#ecebeb",
+    "areaTop": "#4c357d",
+    "areaBase": "#150c29",
+    "trace": "#6950b8",
+    "bandTop": "#563540",
+    "bandBase": "#44306f",
+    "buyer": "#2d60f4",
+    "leader": "#ddc4ff",
+    "arrow": "#9b3e2a",
+    "lowInk": "#d8c5fc",
+    "highInk": "#c89089",
+    "highLine": "#aa503b"
+  },
+  "title": "Take – Two 股价",
+  "caption": "Take-Two Stock Price",
+  "buyer": "EA",
+  "currency": "$",
+  "perShare": " / 股",
+  "current": 16.3,
+  "offer": 26.0,
+  "dates": ["2003-01-02", "2003-06-19", "2004-05-04", "2004-12-20", "2005-08-08", "2006-03-27", "2006-11-13", "2007-07-02", "2008-02-19"],
+  "ticks": ["30.00", "25.00", "20.00", "15.00", "10.00"],
+  "priceTrace": [231, 231, 231, 231, 231, 231, 231, 231, 231, 230, 230, 230, 230, 230, 229, 229, 229, 228, 228, 223, 222, 222, 201, 199, 199, 199, 202, 202, 189, 188, 190, 191, 191, 192, 192, 167, 165, 165, 165, 165, 165, 169, 167, 170, 185, 186, 188, 191, 192, 193, 177, 177, 177, 172, 160, 159, 151, 149, 149, 150, 170, 170, 172, 202, 203, 214, 220, 221, 222, 223, 224, 225, 227, 227, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 228, 227, 227, 227, 227, 227, 226, 226, 226, 226, 226, 225, 225, 225, 225, 223, 222, 222, 222, 220, 220, 219, 218, 218, 216, 215, 215, 208, 200, 200, 198, 188, 186, 183, 173, 153, 147, 153, 165, 167, 167, 160, 156, 155, 156, 156, 157, 190, 189, 191, 191, 191, 193, 202, 203, 202, 197, 192, 185, 184, 183, 157, 110, 80, 75, 75, 86, 89, 89, 90, 90, 91, 93, 80, 59, 57, 55, 44, 42, 43, 54, 54, 55, 55, 55, 53, 52, 52, 50, 50, 114, 118, 123, 118, 116, 118, 149, 153, 155, 155, 155, 171, 175, 170, 168, 143, 136, 135, 133, 119, 118, 115, 116, 119, 146, 146, 145, 142, 140, 133, 131, 131, 135, 136, 120, 119, 117, 117, 117, 116, 115, 114, 113, 107, 85, 85, 84, 84, 85, 97, 95, 134, 138, 139, 145, 145, 149, 149, 149, 157, 158, 167, 169, 170, 158, 157, 155, 156, 157, 157, 157, 160, 160, 152, 150, 150, 149, 149, 155, 158, 159, 160, 164, 154, 154, 142, 141, 141, 132, 132, 130, 129, 129, 128, 126, 123, 124, 124, 124, 125, 126, 126, 110, 107, 104, 103, 104, 113, 114, 109, 109, 107, 108, 109, 109, 109, 121, 120, 127, 124, 115, 111, 109, 109, 109, 108, 108, 112, 118, 109, 96, 93, 92, 93, 102, 102, 119, 121, 117, 110, 108, 103, 102, 121, 121, 110, 108, 108, 116, 106, 105, 94, 76, 69, 73, 74, 78, 77, 85, 86, 80, 76, 57, 45, 45, 45, 45, 40, 39, 44, 44, 52, 52, 55, 55, 55, 55, 58, 60, 62, 73, 87, 91, 90, 79, 68, 68, 67, 42, 41, 60, 59, 62, 58, 46, 46, 17, 12, 10, 11, 28, 29, 57, 56, 63, 65, 48, 35, 34, 34, 46, 46, 63, 73, 79, 79, 79, 80, 78, 76, 75, 77, 81, 84, 84, 87, 91, 91, 91, 99, 110, 110, 114, 115, 123, 124, 126, 126, 153, 151, 163, 164, 172, 160, 141, 141, 148, 149, 182, 183, 183, 183, 184, 184, 177, 172, 170, 171, 180, 167, 166, 172, 172, 187, 188, 195, 195, 195, 190, 183, 177, 173, 173, 174, 175, 175, 191, 192, 218, 218, 218, 220, 234, 230, 227, 225, 225, 225, 225, 228, 218, 215, 214, 212, 216, 216, 197, 190, 180, 179, 180, 182, 181, 175, 175, 183, 190, 198, 198, 198, 210, 209, 213, 216, 218, 233, 238, 234, 229, 224, 212, 209, 210, 211, 253, 260, 264, 267, 268, 270, 271, 303, 305, 311, 316, 318, 313, 310, 310, 305, 304, 306, 307, 306, 307, 309, 290, 276, 274, 275, 276, 283, 283, 283, 284, 288, 253, 248, 247, 239, 239, 247, 248, 248, 246, 245, 244, 226, 225, 225, 232, 233, 244, 245, 246, 244, 243, 231, 198, 193, 188, 190, 197, 196, 197, 173, 170, 160, 157, 155, 154, 159, 162, 165, 185, 188, 195, 205, 205, 197, 196, 194, 188, 198, 197, 191, 186, 186, 169, 149, 144, 146, 156, 160, 163, 183, 193, 160, 153, 151, 140, 99, 99, 105, 124, 126, 140, 136, 136, 143, 145, 146, 147, 157, 160, 162, 154, 153, 153, 155, 164, 165, 172, 173, 172, 172, 154, 146, 145, 160, 170, 156, 143, 146, 146, 146, 146, 153, 152, 149, 148, 153, 157, 149, 151, 152, 159, 162, 182, 185, 208, 233, 241, 246, 256, 247, 245, 242, 236, 223, 217, 217, 218, 214, 214, 214, 203, 199, 199, 199, 197, 192, 189, 181, 180, 181, 178, 176, 175, 181, 179, 179, 179, 196, 220, 223, 233, 233, 239, 240, 231, 229, 214, 207, 193, 191, 191, 183, 174, 173, 174, 179, 181, 193, 197, 211, 212, 220, 236, 232, 223, 217, 214, 206, 211, 217, 217, 212, 219, 219]
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>#stage {background:#000;border-radius:0;box-shadow:none;isolation:isolate} #stage {font-family:"Avenir Next Condensed","PingFang SC",sans-serif}</style>
+</head><body><main id="stage" aria-label="股价锚点与收购溢价带"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+// Every transform is evaluated from source-relative time, including reverse scrubs.
+const stage = document.getElementById('stage');
+const ns = 'http://www.w3.org/2000/svg';
+const clamp = (v, lo=0, hi=1) => Math.min(hi, Math.max(lo, v));
+const mix = (a,b,p) => a+(b-a)*p;
+function sample(keys, frame) {
+  let i=1;
+  while (i<keys.length && keys[i][0]<frame) i++;
+  if (i===keys.length) return keys[i-1].slice(1);
+  const a=keys[i-1], b=keys[i], p=clamp((frame-a[0])/(b[0]-a[0]));
+  return a.slice(1).map((v,j)=>mix(v,b[j+1],p));
+}
+function el(type, attrs={}, parent) {
+  const node=document.createElementNS(ns,type);
+  for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  if(parent) parent.appendChild(node);
+  return node;
+}
+function layer(markup='',w=960,h=540) {
+  const svg=el('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h},stage);
+  svg.style.cssText='position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0';
+  svg.innerHTML=markup;
+  return svg;
+}
+function show(node,on) { node.style.visibility=on?'visible':'hidden'; }
+function esc(str) { return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])); }
+function txt(x,y,value,size,fill='#eee',attrib='') {
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" '+attrib+'>'+esc(value)+'</text>';
+}
+function box(x,y,w,h,fill,r=0,extra='') {return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+extra+'/>';}
+function line(x,y,X,Y,color,width=1,extra='') {return '<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';}
+const center='text-anchor="middle"';
+function place(svg,x,y,w=+svg.getAttribute('width'),h=+svg.getAttribute('height')) {
+  svg.style.transform='translate('+x+'px,'+y+'px) scale('+w/svg.getAttribute('width')+','+h/svg.getAttribute('height')+')';
+}
+// Map a chart-space rectangle onto the four measured screen corners (TL, TR, BR, BL).
+function pin(svg, quad, rect=[0,0,+svg.getAttribute('width'),+svg.getAttribute('height')]) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=quad, [x,y,w,h]=rect;
+  const dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2;
+  const sx=x0-x1+x2-x3, sy=y0-y1+y2-y3, det=dx1*dy2-dx2*dy1;
+  const g=(sx*dy2-dx2*sy)/det, j=(dx1*sy-sx*dy1)/det;
+  const a=(x1-x0+g*x1)/w,b=(y1-y0+g*y1)/w,c=(x3-x0+j*x3)/h,d=(y3-y0+j*y3)/h;
+  svg.style.transform='matrix3d('+[a,b,0,g/w,c,d,0,j/h,0,0,1,0,x0-a*x-c*y,y0-b*x-d*y,0,1-g*x/w-j*y/h].join(',')+')';
+}
+function studio() {
+  let books='';
+  for(let col=0;col<8;col++) for(let row=0;row<2;row++) {
+    const x=18+col*119,y=15+row*107;
+    books+=box(x,y,111,95,'#56616a');
+    for(let k=0;k<9;k++) {
+      const h=45+((k*29+col*19+row*17)%44);
+      books+=box(x+3+k*12,y+90-h,9,h,['#9fa9ad','#b8bcc2','#747d91','#829695','#c1aea0'][((k+col)*7+row)%5]);
+    }
+  }
+  return box(0,0,960,540,'#b9bfc1')+books+box(0,255,960,175,'#3c4247')+
+    box(0,432,960,108,'#a7aaab')+box(34,372,150,42,'#8a949b',9)+box(742,372,112,39,'#6c7477',8)+
+    '<path d="M374 154 Q374 39 462 37 Q556 12 571 144 L595 310 L370 311Z" fill="#282b33"/>'+
+    '<path d="M191 540 Q249 382 304 312 Q331 289 402 279 L467 298 L542 273 Q625 279 651 336 L706 540Z" fill="#d7dbe5"/>'+
+    '<path d="M418 265 L422 240 H523 L530 270 L479 311Z" fill="#cba48f"/>'+
+    '<path d="M397 157 Q391 94 460 78 Q503 66 549 119 L554 172 Q546 236 483 261 Q426 252 407 208Z" fill="#e0baa6"/>'+
+    '<path d="M394 159 Q378 95 422 65 Q509 13 553 112 Q519 91 498 74 Q437 107 394 159Z" fill="#292b31"/>'+
+    '<path d="M412 268 Q427 282 477 301 Q502 290 531 264 L536 283 Q513 311 480 320 Q443 315 400 285Z" fill="#39434d"/>'+
+    txt(480,408,CONFIG.presenter,18,'#788391',center+' letter-spacing="3"');
+}
+function portrait(key,round=false) {
+  const w=round?136:144,h=round?136:196,r=round?68:6,id='crop-'+key;
+  const frame=layer('<defs><clipPath id="'+id+'">'+box(0,0,w,h,'white',r)+'</clipPath></defs><g clip-path="url(#'+id+')"><svg width="'+w+'" height="'+h+'" viewBox="'+(round?'247 8 471 471':'288 4 388 530')+'" preserveAspectRatio="xMidYMid slice">'+studio()+'</svg></g>'+box(.6,.6,w-1.2,h-1.2,'none',r,'stroke="'+CONFIG.colors.rim+'" stroke-width="1.2"'),w,h);
+  frame.style.filter='drop-shadow(0 0 3px #65436a)';return frame;
+}
+function pattern(id,size,color=CONFIG.colors.motif) {
+  const scale=size/62.5;
+  const symbol=(x,y,solid)=>{
+    const stamp=CONFIG.brand==='R'
+      ? '<path d="M1 20 4 1h10q6 0 5 6-.5 3.3-4 4.2 2.4.5 2.1 4.8l.3 4h-4l-.3-5q.3-2.1-2.3-2.1H6.4L5.2 20ZM7.1 9h5.5q2.5-.1 2.7-2.6.1-2-2-2H8Z" fill-rule="evenodd"/>'
+      : txt(0,19,CONFIG.brand,21,solid?color:'none','font-family="Arial" font-style="italic" font-weight="900"');
+    return '<g transform="translate('+x+' '+y+')"><g fill="'+(solid?color:'none')+'" stroke="'+color+'" stroke-width=".85">'+stamp+'</g><path d="M20.6 18.7l3-5.5 1 5.7 5.5.3-4.3 4.1.5 5.5-4.4-2.7-5 2.8 1.8-5.8-3.6-3.6Z" fill="'+(solid?'none':color)+'" stroke="'+color+'" stroke-width=".8"/></g>';
+  };
+  return '<pattern id="'+id+'" width="'+(125*scale)+'" height="'+(113*scale)+'" patternUnits="userSpaceOnUse"><g transform="scale('+scale+')">'+symbol(0,0,false)+symbol(62.5,0,true)+symbol(27.5,56.5,true)+symbol(90,56.5,false)+'</g></pattern>';
+}
+const {colors:c}=CONFIG;
+const studioShot=layer(studio());
+const backdrop=layer('<defs>'+pattern('field',64,c.motif)+'</defs>'+box(-600,-400,2300,1400,'url(#field)'));
+const early=[36,168,762,104,762,434,36,370], late=[19,166,686,53,686,510,19,386];
+const heights=CONFIG.priceTrace;
+const trace=heights.map((y,i)=>(i?'L':'M')+(i*720/(heights.length-1)).toFixed(2)+' '+y).join(' ');
+let plot='<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+c.areaTop+'" stop-opacity=".88"/><stop offset="1" stop-color="'+c.areaBase+'" stop-opacity=".17"/></linearGradient></defs>';
+for(let i=0;i<5;i++) {
+  plot+=line(0,i*80,720,i*80,c.grid,.7)+txt(729,i*80+4,CONFIG.ticks[i],12,c.muted,'font-family="Avenir Next Condensed, sans-serif"');
+}
+CONFIG.dates.forEach((d,i)=>{
+  const x=i*720/(CONFIG.dates.length-1);
+  plot+=line(x,-24,x,369,c.grid,.55)+txt(x,385,d,8,c.muted,center);
+});
+plot+='<path d="'+trace+' L720 369H0Z" fill="url(#area)"/><path d="'+trace+'" fill="none" stroke="'+c.trace+'" stroke-width="1.55" stroke-linejoin="round"/>'+
+  line(0,369,720,369,c.axis,1)+line(720,-28,720,370,c.axis,1)+
+  txt(354,-66,CONFIG.title,29,c.text,center+' font-family="Avenir Next Condensed,PingFang SC,sans-serif" font-style="italic" textLength="198" lengthAdjust="spacingAndGlyphs"')+
+  txt(354,-43,CONFIG.caption,9,c.muted,center+' letter-spacing="1.5"')+line(316,-99,392,-99,c.muted,.7)+txt(354,-96,'✧',14,c.muted,center);
+const chart=layer(plot);
+const annotations=layer('<defs><linearGradient id="premium" x2="0" y2="1"><stop stop-color="'+c.bandTop+'"/><stop offset="1" stop-color="'+c.bandBase+'"/></linearGradient></defs><path id="band" fill="url(#premium)"/><g id="base">'+line(0,0,1,0,c.trace,2.7)+txt(0,0,'',20,c.lowInk)+'</g><g id="offer">'+line(0,0,1,0,c.highLine,3)+txt(0,0,'',20,c.highInk)+'</g><g id="chevrons"></g><path id="leader" fill="'+c.leader+'"/><ellipse id="pin" fill="#402548" stroke="'+c.leader+'" stroke-width="3"/><g id="buyer"><ellipse rx="35" ry="50" fill="'+c.buyer+'"/>'+(CONFIG.buyer==='EA'?'<path d="M-20 -12h25L1 -6h-25Zm-5 11H0l-4 6h-12l-4 6h19l-4 6h-26ZM5 8l9-23 14 27h-7l-2-5h-8l2-5h4l-3-7 -9 22h-7Z" fill="white"/>':txt(0,15,CONFIG.buyer,34,'white',center+' font-style="italic" font-family="Arial" font-weight="900"'))+'</g>');
+document.getElementById('buyer').style.filter='drop-shadow(0 0 3px #5d4d8c)';
+document.getElementById('pin').style.filter='drop-shadow(0 0 3px #c391dc)';
+const presenter=portrait('stock'); place(presenter,31,315,144,195);
+const lookup=id=>document.getElementById(id);
+const arrows=Array.from({length:7},(_,i)=>el('path',{fill:c.arrow},lookup('chevrons')));
+const anchorTrack=[[31,0],[32,.21],[33,.43],[34,.645],[35,.793],[36,.888],[37,.948],[38,.981],[39,1]];
+function draw(f) {
+  const isPlot=f>=15;
+  show(studioShot,!isPlot);[backdrop,chart,annotations,presenter].forEach(n=>show(n,isPlot));if(!isPlot)return;
+  const t=sample([[30,0],[31,.08],[32,.71],[33,.98],[34,1]],f)[0];
+  pin(backdrop,early.map((v,i)=>mix(v,late[i],t)),[0,128,720,320]);
+  backdrop.style.opacity='.73';
+  pin(chart,early.map((v,i)=>mix(v,late[i],t)),[0,0,720,320]);
+  const buyerX=mix(678,591,t),buyerY=mix(123,85,t),x=mix(762,686,t),lo=mix(339,377,t)+(16.3-CONFIG.current)*mix(16.5,22.9,t),width=mix(80,94,t);
+  const lift=sample(anchorTrack,f)[0],top=lo-lift*(CONFIG.offer-CONFIG.current)*(234/9.7),topRight=top+mix(2,-9,lift)*t;
+  const bottomRight=lo+mix(2,8,t);
+  const band=lookup('band');band.setAttribute('d','M'+x+' '+lo+' Q'+(x+width*.34)+' '+((lo+top)/2)+' '+x+' '+top+' L'+(x+width)+' '+topRight+' Q'+(x+width*.62)+' '+((lo+top)/2)+' '+(x+width)+' '+bottomRight+'Z');
+  band.style.opacity=lift>0?.72:0;
+  const contract=[[lookup('base'),lo,bottomRight,CONFIG.current],[lookup('offer'),top,topRight,CONFIG.offer]];
+  contract.forEach(([group,y,end,value],i)=>{
+    const l=group.firstElementChild,tx=group.lastElementChild;
+    for(const [k,v] of Object.entries({x1:x,y1:y,x2:x+width,y2:end}))l.setAttribute(k,v);
+    tx.textContent=CONFIG.currency+value.toFixed(1)+CONFIG.perShare;tx.setAttribute('transform','translate('+(x+width+9)+' '+(end+6)+') rotate('+(i?mix(0,-4,t):mix(1.5,4,t))+') scale('+mix(.86,1,t)+' '+mix(.85,1.12,t)+')');
+    tx.setAttribute('font-family','Avenir Next Condensed,PingFang SC,sans-serif');tx.setAttribute('letter-spacing','1');tx.setAttribute('font-style','italic');
+    group.style.opacity=i?clamp(lift*5):1;
+  });
+  arrows.forEach((p,i)=>{
+    const x1=x+width+60,y1=lo-(17+i*31)*(CONFIG.offer-CONFIG.current)/9.7;
+    p.setAttribute('d','M'+(x1-10)+' '+y1+'l10 -13 11 13Z');
+    p.style.opacity=clamp((f-(63+i*.65))/3)*(.78+.22*Math.cos(f*.35-i*.6));
+  });
+  const growth=sample([[15,0],[16,.18],[17,.52],[18,.76],[19,.9],[20,.97],[21,1]],f)[0];
+  lookup('buyer').setAttribute('transform','translate('+buyerX+' '+buyerY+') scale('+growth*mix(.90,1,t)+' '+growth*mix(.75,1,t)+')');
+  const p=lookup('pin');for(const [k,v]of Object.entries({cx:x,cy:top,rx:mix(6,7,t),ry:mix(7,10,t)}))p.setAttribute(k,v);
+  const dx=buyerX-x,dy=buyerY-top,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+  const reach=Math.max(0,len-1/Math.sqrt((ux/(35*mix(.90,1,t)+8))**2+(uy/(50*mix(.75,1,t)+8))**2))*growth;
+  const coords=[[0,0],[reach-13,-2.3],[reach-13,-6],[reach,0],[reach-13,6],[reach-13,2.3]];
+  const leader=lookup('leader');leader.setAttribute('d',coords.map(([u,v],i)=>(i?'L':'M')+(x+ux*u-uy*v)+' '+(top+uy*u+ux*v)).join(' ')+'Z');leader.style.opacity=growth;p.style.opacity=growth;
+}
+
+const duration=8;
+function renderAt(seconds) {
+  const frame=clamp(Number(seconds)||0,0,duration)*15;
+  // GSAP quantizes its clock; preserve exact source-frame cuts at integer samples.
+  const nearest=Math.round(frame);
+  draw(Math.abs(frame-nearest)<0.00002 ? nearest : frame);
+}
+window.renderAt=renderAt;
+DemoShell.register(({speed})=>{
+  const clock={seconds:0};
+  renderAt(0);
+  return gsap.timeline().to(clock,{seconds:duration,duration,ease:'none',onUpdate:()=>renderAt(clock.seconds)}).timeScale(speed);
+});
+</script></body></html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机械翻牌章节报幕</title>
+<script>
+const CONFIG = {
+  "samples": [
+    438,
+    482
+  ],
+  "copy": {
+    "tens": "0",
+    "to": "2",
+    "counter": "技巧 2 / 8",
+    "title": "先开计划模式",
+    "from": "1"
+  },
+  "colors": {
+    "paper": "#ffffff",
+    "ink": "#18181a",
+    "lilac": "#d7beff",
+    "panel": "#f4f4f5",
+    "line": "#c5c5cb"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0; box-shadow:none}
+#art {display:block; width:100%; height:100%; font-family:"PingFang SC","Helvetica Neue",sans-serif}
+</style>
+</head>
+<body>
+<div class="stage-wrap"><div class="stage-scaler"><div id="stage">
+<svg id="art" role="img" aria-label="机械翻牌章节报幕" viewBox="0 0 960 540"></svg>
+</div></div></div>
+<script src="../_lib/gsap.min.js"></script>
+<script src="../_lib/demo-shell.js"></script>
+<script>
+const OUTLINES = {
+  "chapter": [
+    "先开计划模式",
+    454,
+    84,
+    "M33.4,6.5 50.5,6.4 51.2,7.5 51.5,18.0 71.8,18.5 72.0,22.5 71.5,23.3 51.5,23.5 51.2,38.5 51.2,39.5 52.5,40.0 72.5,40.0 73.8,40.5 73.5,44.8 64.1,45.5 64.0,71.5 64.5,72.5 65.5,72.6 75.5,72.9 75.5,77.8 46.5,78.2 45.6,77.5 45.7,46.5 45.5,45.5 44.5,45.0 35.5,45.0 34.9,45.5 26.5,77.7 8.5,78.1 7.6,77.5 16.4,45.5 5.5,45.0 5.0,40.5 6.5,40.0 31.5,40.0 32.8,39.5 32.8,24.5 31.5,23.2 27.5,23.3 26.5,23.9 23.5,34.6 6.4,34.5 6.1,33.5 12.4,9.5 13.5,8.7 29.5,8.9 29.9,9.5 27.9,17.5 28.5,18.2 31.5,18.2 32.8,17.5 32.8,7.5ZM160.4,6.5 173.5,6.7 174.5,20.2 161.5,20.5 160.5,19.9 159.3,7.5ZM194.9,6.5 212.2,6.5 212.5,32.9 213.5,33.7 224.5,33.7 226.0,34.5 225.5,38.6 213.5,38.6 212.3,39.5 212.4,76.5 211.5,77.9 194.8,77.5 194.7,39.5 193.5,38.6 181.5,38.7 180.4,37.5 180.4,34.5 181.5,33.6 193.5,33.7 194.5,33.0ZM230.9,6.5 246.5,6.3 247.5,7.5 252.7,24.5 268.5,24.9 269.6,25.5 269.6,29.5 268.5,30.0 255.5,29.9 254.3,30.5 259.5,47.6 270.8,42.5 271.0,47.5 270.5,48.2 261.1,53.5 268.0,76.5 267.5,77.6 251.4,77.5 250.2,75.5 246.9,63.5 245.5,61.5 230.3,69.5 229.9,64.5 230.5,63.6 243.5,56.7 244.5,55.5 237.2,30.5 230.1,29.5 230.5,25.0 235.4,24.5 231.1,9.5ZM312.3,6.5 325.8,6.5 326.3,7.5 326.3,16.5 327.5,17.3 332.5,17.2 333.1,18.5 333.1,21.5 332.5,22.4 327.5,22.3 326.3,23.5 326.3,76.5 325.5,78.0 312.0,77.5 311.9,23.5 310.5,22.3 305.5,22.3 305.1,18.5 305.5,17.4 310.5,17.2 311.9,16.5ZM338.0,6.5 351.5,6.3 352.5,6.9 352.7,10.5 353.5,11.1 357.0,10.5 357.5,6.4 371.5,6.3 372.3,7.5 372.3,10.5 375.8,11.5 375.9,15.5 372.4,16.5 372.3,20.5 371.5,21.3 357.5,21.2 357.0,16.5 353.5,16.1 352.8,16.5 352.7,20.5 351.5,21.3 338.5,21.3 337.6,20.5 337.4,16.5 334.5,16.0 334.0,14.5 334.1,11.5 337.5,10.5ZM413.7,6.5 429.5,6.2 430.5,6.6 433.5,17.0 450.0,17.5 450.0,21.5 449.5,22.1 434.3,22.5 446.8,76.5 446.5,78.0 430.5,78.0 429.1,77.5 416.5,22.2 381.5,22.1 380.2,21.5 380.3,17.5 381.5,17.0 414.5,17.1 415.6,16.5ZM433.1,6.5 445.5,6.1 447.2,14.5 446.5,15.1 434.5,15.0ZM283.9,7.5 285.5,6.7 298.5,6.7 299.0,7.5 299.0,76.5 298.5,78.0 281.5,78.1 280.3,77.5 280.2,73.5 283.5,72.5 283.9,71.5ZM81.9,8.5 83.5,8.0 144.5,7.9 147.6,8.5 147.5,12.7 141.5,13.2 141.1,14.5 141.1,36.5 142.5,37.1 148.5,37.2 149.1,41.5 148.5,42.1 141.2,42.5 141.1,76.5 140.5,77.9 122.4,77.5 122.3,43.5 121.5,42.0 108.0,42.5 105.8,77.5 86.4,77.5 88.7,42.5 80.5,41.7 80.3,38.5 80.5,37.5 81.5,37.2 88.5,37.2 89.2,36.5 90.9,13.5 82.5,13.0 81.9,12.5ZM250.7,8.5 251.5,7.7 264.5,7.7 265.9,10.5 268.1,19.5 267.8,20.5 254.2,20.5 253.3,19.5ZM109.5,13.4 108.1,36.5 109.5,37.2 121.5,37.2 122.2,36.5 122.2,13.5 121.5,13.0ZM272.9,16.5 282.0,16.5 282.2,60.5 281.5,61.8 273.5,61.8 272.8,60.5ZM336.1,23.5 370.5,23.3 372.5,24.4 374.1,27.5 374.0,48.5 336.5,48.9 335.8,47.5ZM154.7,24.5 155.5,23.9 173.5,23.9 175.4,24.5 177.2,26.5 177.8,28.5 177.9,68.5 178.5,69.0 182.8,68.5 183.0,72.5 182.5,73.6 159.5,77.8 158.3,77.5 157.6,73.5 160.8,71.5 160.8,30.5 159.5,29.2 155.5,29.1 154.7,28.5ZM306.0,26.5 306.5,25.7 309.5,25.6 310.4,26.5 309.7,71.5 309.5,72.7 308.5,73.2 305.5,73.2 304.9,72.5ZM327.8,26.5 328.5,25.6 331.5,25.6 332.1,26.5 332.7,61.5 331.5,62.7 328.6,62.5 328.2,61.5ZM352.5,28.4 352.0,32.5 352.5,33.2 357.5,33.0 357.5,29.2 356.5,28.4ZM383.1,36.5 411.5,36.0 418.7,36.5 418.5,40.9 411.5,41.1 410.2,42.5 410.3,68.5 411.5,69.2 419.5,68.3 420.0,72.5 419.5,73.1 382.5,77.3 381.8,76.5 381.8,73.5 382.5,72.4 390.5,71.7 391.4,70.5 391.4,42.5 390.5,41.1 383.5,41.1ZM352.5,39.0 352.0,42.5 352.5,43.8 357.6,43.5 357.5,39.2ZM346.4,51.5 347.5,51.0 362.5,51.0 363.4,51.5 363.5,55.5 364.5,56.4 374.9,56.5 375.5,60.5 374.5,61.4 367.5,61.3 366.6,61.5 366.4,62.5 374.5,77.8 359.5,78.0 358.5,77.4 355.5,70.4 354.5,70.8 351.5,77.7 336.5,78.0 335.7,77.5 343.9,62.5 343.5,61.3 334.5,61.1 334.5,56.7 345.5,56.4 346.4,55.5Z"
+  ],
+  "zero": [
+    "0",
+    112,
+    145,
+    "M46.7,7.5 57.5,6.8 69.5,8.3 77.5,11.2 85.5,16.2 92.5,23.6 98.8,34.5 102.7,46.5 104.5,56.7 105.6,76.5 104.8,89.5 102.8,101.5 98.5,114.5 92.7,124.5 84.5,132.8 80.5,135.5 73.5,138.8 65.5,140.8 54.5,141.5 42.5,139.9 31.5,135.6 25.8,131.5 18.4,123.5 13.4,114.5 10.2,105.5 7.4,91.5 6.4,74.5 7.5,56.5 10.3,42.5 14.2,32.5 20.3,22.5 27.5,15.4 36.5,10.3ZM53.5,35.3 48.5,37.4 45.1,40.5 42.0,45.5 40.1,50.5 38.0,62.5 37.8,81.5 38.1,87.5 40.0,97.5 44.0,106.5 47.5,110.2 50.5,112.0 53.5,112.9 57.5,113.0 61.5,112.0 64.5,110.2 67.9,106.5 71.0,100.5 73.9,87.5 74.1,64.5 71.8,50.5 67.7,41.5 64.5,38.1 61.5,36.3 57.5,35.2Z"
+  ],
+  "two": [
+    "2",
+    108,
+    145,
+    "M44.0,7.5 52.5,6.9 62.5,7.3 67.5,8.3 75.5,11.1 82.5,15.2 87.5,19.7 91.5,24.9 94.8,31.5 97.0,40.5 96.9,53.5 94.8,61.5 89.8,72.5 87.5,72.9 86.6,76.5 82.7,81.5 55.8,109.5 55.5,110.5 99.5,110.8 100.0,111.5 100.0,138.5 99.5,139.1 8.5,139.2 7.6,138.5 7.6,119.5 8.1,118.5 49.1,76.5 49.5,74.4 50.5,73.9 53.5,74.1 54.2,73.5 55.0,70.5 63.0,60.5 65.9,53.5 66.2,46.5 64.9,41.5 62.5,38.3 57.5,35.4 48.5,35.0 42.5,37.2 36.5,42.5 31.5,51.0 30.5,51.0 8.0,35.5 9.4,31.5 13.3,25.5 22.5,16.4 33.5,10.3Z"
+  ],
+  "one": [
+    "1",
+    101,
+    141,
+    "M51.8,7.5 74.5,7.3 77.5,7.6 78.0,8.5 77.6,136.5 76.5,137.4 48.5,137.4 47.5,137.4 47.0,136.5 46.8,42.5 45.5,42.2 12.5,58.2 11.8,57.5 11.5,28.5 12.2,26.5Z"
+  ]
+};
+const stage = document.querySelector('#art');
+const color = CONFIG.colors;
+const copy = CONFIG.copy;
+function element(parent, tag, attrs = {}) {
+  const el = document.createElementNS(stage.namespaceURI, tag);
+  for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+  parent.append(el);
+  return el;
+}
+const group = parent => element(parent, 'g');
+const rect = (parent, x, y, width, height, rx, fill) =>
+  element(parent, 'rect', {x, y, width, height, rx, fill});
+function textAt(parent, value, x, y, size, fill, weight = 500, anchor = 'middle') {
+  const text = element(parent, 'text', {x, y, fill, 'font-size': size, 'font-weight': weight, 'text-anchor': anchor});
+  text.textContent = value;
+  return text;
+}
+// Default display lettering has local vector outlines. Edited copy uses system fonts.
+function lettering(parent, key, value, x, y, w, h, fill) {
+  const [original, width, height, d] = OUTLINES[key];
+  if (value !== original) {
+    const text = textAt(parent, value, x+w/2, y+h*.84, h*.92, fill, 850);
+    if (text.getComputedTextLength() > w) {
+      text.setAttribute('textLength', w);
+      text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+    return text;
+  }
+  return element(parent, 'path', {d, fill, 'fill-rule':'evenodd',
+    transform:'translate('+x+' '+y+') scale('+w/width+' '+h/height+')'});
+}
+function place(el, x, y, sx = 1, sy = sx) {
+  el.setAttribute('transform','translate('+x+' '+y+') scale('+sx+' '+sy+')');
+}
+function opacity(el, value) { el.setAttribute('opacity', Math.max(0, Math.min(1, value))); }
+function track(frame, points) {
+  if (frame <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [end, to] = points[i], [start, from] = points[i-1];
+    if (frame <= end) return from + (to-from)*(frame-start)/(end-start);
+  }
+  return points[points.length-1][1];
+}
+function phase(frame, start, end) { return Math.min(1, Math.max(0, (frame-start)/(end-start))); }
+
+rect(stage,0,0,960,540,0,color.ink);
+const defs = element(stage,'defs');
+function clip(id,x,y,w,h) {
+  rect(element(defs,'clipPath',{id}),x,y,w,h,0,color.paper);
+  return 'url(#'+id+')';
+}
+const topClip = clip('upper-half',-77,-96,154,96);
+const bottomClip = clip('lower-half',-77,0,154,96);
+const scene = group(stage);
+const clock = group(scene);
+const specs = {zero:[-56,-73,112,145],one:[-50,-71,101,141],two:[-54,-73,108,145]};
+function leaf(parent,key,value,mask) {
+  const half = group(parent);
+  half.setAttribute('clip-path',mask);
+  rect(half,-67.5,-95,135,190,12,color.paper);
+  lettering(half,key,value,...specs[key],color.ink);
+  return half;
+}
+function housing(x) {
+  const digit=group(clock);
+  place(digit,x,95);
+  rect(digit,-67.5,-95,135,190,12,color.paper).style.filter='drop-shadow(8px 9px 6px rgba(0,0,0,.55))';
+  return digit;
+}
+const tens = housing(405.8);
+leaf(tens,'zero',copy.tens,topClip);
+leaf(tens,'zero',copy.tens,bottomClip);
+const units = housing(554.2);
+leaf(units,'two',copy.to,topClip);
+leaf(units,'one',copy.from,bottomClip);
+const fallingTop = group(units), fallingBottom = group(units);
+leaf(fallingTop,'one',copy.from,topClip);
+leaf(fallingBottom,'two',copy.to,bottomClip);
+for (const digit of [tens,units]) rect(digit,-67.5,-1,135,2,0,color.ink);
+const kicker = textAt(scene,copy.counter,480,344,26,color.lilac,740);
+kicker.setAttribute('letter-spacing',2.5);
+const titleClip = group(scene);
+titleClip.setAttribute('clip-path',clip('title-window',200,340,560,102));
+const title = group(titleClip);
+lettering(title,'chapter',copy.title,253,360,454,84,color.paper);
+const incoming = group(stage);
+rect(incoming,30,0,900,440,12,color.paper);
+rect(incoming,46,247,868,175,12,color.panel);
+rect(incoming,34,298,892,120,15,color.paper);
+for (const [x,y,w,h] of [[65,267,59,6],[156,267,82,6],[52,326,206,6],[52,382,117,5],[742,382,94,5]]) {
+  rect(incoming,x,y,w,h,2,color.line);
+}
+element(incoming,'circle',{cx:902,cy:388,r:14,fill:color.ink});
+const clockTop = [[876,198],[877,189],[878,183],[879,180],[880,177],[881,176],[883,175],
+  [884,158],[885,141],[886,128],[887,119],[888,112],[889,108],[890,104],[892,100],[896,98],[900,97.5]];
+function draw(f) {
+  const leaveY = track(f,[[950,0],[951,-15],[952,-32],[953,-60],[954,-88],[955,-121],
+    [956,-153],[957,-184],[958,-218],[959,-255],[960,-286],[961,-310],[962,-333],[963,-348]]);
+  place(scene,0,leaveY);
+  place(clock,0,track(f,clockTop));
+  opacity(clock,track(f,[[875,0],[876,.33],[877,.58],[878,.75],[879,.85],[880,.92],[883,1]]));
+  const angle = Math.PI*phase(f,879,891);
+  const height = Math.cos(angle), flare = 1+.13*Math.sin(angle);
+  place(fallingTop,0,0,flare,Math.max(.0001,height));
+  place(fallingBottom,0,0,flare,Math.max(.0001,-height));
+  opacity(fallingTop,Number(height>0));
+  opacity(fallingBottom,Number(height<=0));
+  for (const half of [fallingTop,fallingBottom]) half.style.filter='brightness('+(1-.24*Math.sin(angle))+')';
+  opacity(kicker,phase(f,885.7,889.5));
+  kicker.setAttribute('dy',10*(1-phase(f,886,890)));
+  place(title,0,track(f,[[888,83],[889,59],[890,40],[891,26],[892,17],[893,11],[894,7],[896,3],[900,0]]));
+  opacity(scene,1-phase(f,950,965));
+  place(incoming,0,track(f,[[951,30],[952,23],[953,19],[954,16],[956,14]]));
+  opacity(incoming,track(f,[[950,0],[951,.39],[952,.99],[953,1]]));
+}
+
+DemoShell.register(({speed}) => {
+  const [start, end] = CONFIG.samples;
+  const playhead = {frame: start*2};
+  draw(playhead.frame);
+  return gsap.timeline().timeScale(speed).to(playhead, {
+    frame: end*2, duration: (end-start)/15, ease: 'none',
+    onUpdate: () => draw(playhead.frame)
+  });
+});
+</script>
+</body>
+</html>

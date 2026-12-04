@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDP 行业表倾转与右缘百分比剥离</title>
+<script>
+const CONFIG = {
+  "title": "沙特GDP行业构成",
+  "sub": "2014 年 · 当期价格 · 十亿沙特里亚尔",
+  "source": "GASTAT, National Accounts, 2014 | 数据来源",
+  "colors": {
+    "ink": "#295540",
+    "headerLeft": "#1e4935",
+    "headerRight": "#487e5d",
+    "paper": "#fdfdfd",
+    "background": "#101813"
+  },
+  "columns": [
+    [
+      "行业 / 经济活动",
+      "Kind of Economic Activity"
+    ],
+    [
+      "2014",
+      "SAR bn"
+    ],
+    [
+      "占 GDP",
+      "Share, 2014"
+    ]
+  ],
+  "metrics": [
+    [
+      "能源相关/GDP",
+      "41.8"
+    ],
+    [
+      "非油制造业/GDP",
+      "8.4"
+    ],
+    [
+      "政府活动/GDP",
+      "13.6"
+    ]
+  ],
+  "rows": [
+    [
+      "农林渔业",
+      "Agriculture, Forestry & Fishing",
+      "65.8",
+      "2.3%"
+    ],
+    [
+      "采矿和采石",
+      "Mining & Quarrying",
+      "1,130.0",
+      "39.3%"
+    ],
+    [
+      "— 原油和天然气",
+      "Crude Petroleum & Natural Gas",
+      "1,119.5",
+      "38.9%"
+    ],
+    [
+      "— 其他采矿和采石",
+      "Other Mining & Quarrying",
+      "10.5",
+      "0.4%"
+    ],
+    [
+      "制造业",
+      "Manufacturing",
+      "311.4",
+      "10.8%"
+    ],
+    [
+      "— 石油炼制",
+      "Petroleum Refining",
+      "71.0",
+      "2.5%"
+    ],
+    [
+      "— 非炼油制造业",
+      "Manufacturing excl. Refining",
+      "240.4",
+      "8.4%"
+    ],
+    [
+      "电力、燃气和水",
+      "Electricity, Gas & Water",
+      "32.3",
+      "1.1%"
+    ],
+    [
+      "建筑业",
+      "Construction",
+      "152.7",
+      "5.3%"
+    ],
+    [
+      "批发零售、餐饮和酒店",
+      "Wholesale & Retail, Restaurants & Hotels",
+      "269.2",
+      "9.4%"
+    ],
+    [
+      "运输、仓储和通信",
+      "Transport, Storage & Communication",
+      "144.8",
+      "5.0%"
+    ],
+    [
+      "金融、保险、房地产和商业服务",
+      "Finance, Insurance, Real Estate & Business Services",
+      "292.8",
+      "10.2%"
+    ],
+    [
+      "— 房地产",
+      "Real Estate",
+      "168.6",
+      "5.9%"
+    ],
+    [
+      "— 金融、保险和商业服务",
+      "Finance, Insurance & Business Services",
+      "124.2",
+      "4.3%"
+    ],
+    [
+      "社区、社会和个人服务",
+      "Community, Social & Personal Services",
+      "60.6",
+      "2.1%"
+    ],
+    [
+      "政府活动",
+      "Government Activities",
+      "391.6",
+      "13.6%"
+    ],
+    [
+      "行业增加值合计",
+      "Gross Value Added",
+      "2,851.3",
+      "99.2%"
+    ],
+    [
+      "产品净税",
+      "Net Taxes on Products",
+      "23.5",
+      "0.8%"
+    ],
+    [
+      "国内生产总值",
+      "Gross Domestic Product",
+      "2,874.8",
+      "100.0%"
+    ]
+  ],
+  "badge": {
+    "wall": "#cbc6c7",
+    "shelf": "#858895",
+    "rim": "#dfc789",
+    "hair": "#38323c",
+    "shirt": "#eceaf0",
+    "skin": "#e3bda9"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0;background:#16191b;isolation:isolate}
+.layer {position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;pointer-events:none}
+.layer svg {overflow:visible;display:block;font-family:"PingFang SC","Helvetica Neue",sans-serif}
+#strategy,#partner {will-change:transform;backface-visibility:hidden}
+.layer text {text-rendering:geometricPrecision}
+.numeric {font-family:"Avenir Next",Arial,sans-serif;font-weight:650}
+#speaker {filter:drop-shadow(0 0 4px #aa986c88)}
+#paperPlane {filter:drop-shadow(1px 2px 4px #0006)}
+</style></head><body><main id="stage" aria-label="GDP 行业表倾转与右缘百分比剥离"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script><script>
+const stage = document.getElementById('stage');
+const byId = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x));
+const ramp = (f,a,b) => clamp((f-a)/(b-a));
+const ease = p => p*p*(3-2*p);
+const mix = (a,b,p) => a+(b-a)*p;
+const safe = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rect(x,y,w,h,fill,rx=0,attrs='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${attrs}/>`;
+}
+function label(x,y,content,size,color,attrs='') {
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" ${attrs}>${safe(content)}</text>`;
+}
+function path(d,fill,attrs='') { return `<path d="${d}" fill="${fill}" ${attrs}/>`; }
+function group(id,content,attrs='') {return `<g id="${id}" ${attrs}>${content}</g>`;}
+function svg(content) {return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">${content}</svg>`;}
+function gradient(id,stops,attrs='') {
+  return `<linearGradient id="${id}" ${attrs}>${stops.map(([p,c])=>`<stop offset="${p}%" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+function set(id,attrs) {const el=byId(id);for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);}
+function alpha(id,a) {byId(id).style.opacity=clamp(a);}
+function layer(id,markup) {
+  const el=document.createElement('div');el.className='layer';el.id=id;el.innerHTML=svg(markup);stage.append(el);return el;
+}
+function interpolate(keys,frame) {
+  let i=1;while(i<keys.length&&frame>keys[i][0]) i++;
+  if(i===keys.length) return keys.at(-1).slice(1);
+  const a=keys[i-1],b=keys[i],p=ramp(frame,a[0],b[0]);
+  return a.slice(1).map((v,j)=>mix(v,b[j+1],p));
+}
+// Project a local rectangle onto its four measured corners (TL, TR, BR, BL).
+function project(el,q,w,h) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q, dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2;
+  const sx=x0-x1+x2-x3, sy=y0-y1+y2-y3, det=dx1*dy2-dx2*dy1;
+  const g=(sx*dy2-dx2*sy)/det, k=(dx1*sy-sx*dy1)/det;
+  const m=[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w,(x3-x0+k*x3)/h,(y3-y0+k*y3)/h,0,k/h,0,0,1,0,x0,y0,0,1];
+  el.style.transform='matrix3d('+m.join(',')+')';
+}
+function portrait() {
+  const c=CONFIG.badge;
+  return `<defs><linearGradient id="portraitBg" x2="1" y2="1"><stop stop-color="${c.wall}"/><stop offset="1" stop-color="${c.shelf}"/></linearGradient><clipPath id="badgeCrop"><rect width="140" height="140" rx="70"/></clipPath></defs>`+
+    `<g clip-path="url(#badgeCrop)">${portraitArt()}</g><circle cx="70" cy="70" r="68" fill="none" stroke="${c.rim}" stroke-width="1.4"/>`;
+}
+function portraitArt() {
+  const c=CONFIG.badge;
+  return rect(0,0,140,140,'url(#portraitBg)')+
+    Array.from({length:8},(_,i)=>rect(i*20+1,0,4,140,c.shelf,0,'opacity=".7"')).join('')+
+    rect(0,49,140,4,c.wall)+rect(0,101,140,4,c.wall)+
+    path('M32 111 Q34 82 35 55 Q36 20 68 19 Q100 18 105 55 L111 117Z',c.hair)+
+    path('M14 148 Q13 118 39 112 L59 106 L62 91 H80 L83 106 L102 112 Q127 118 128 148Z',c.shirt)+
+    path('M58 103 L61 85 H81 L84 104 Q70 120 58 103Z',c.skin)+
+    path('M43 54 Q47 31 70 32 Q94 33 99 57 L95 78 Q87 98 71 100 Q55 99 46 80Z',c.skin)+
+    path('M40 61 Q39 21 69 24 Q100 22 103 60 Q87 49 77 39 Q61 52 40 61Z',c.hair);
+}
+function attachBadge() {layer('speaker',portrait());}
+function badgeAt(x,y,size,visible=true) {
+  const el=byId('speaker');el.hidden=!visible;el.style.transform=`translate(${x}px,${y}px) scale(${size/140})`;
+}
+function register(duration,draw) {
+  window.renderAt = seconds => {
+    const frame=clamp(Number(seconds)||0,0,duration)*15;
+    const nearest=Math.round(frame);
+    draw(Math.abs(frame-nearest)<.0001?nearest:frame);
+  };
+  DemoShell.register(({speed})=>{
+    const playhead={s:0};window.renderAt(0);
+    return gsap.timeline().to(playhead,{s:duration,duration,ease:'none',onUpdate:()=>window.renderAt(playhead.s)}).timeScale(speed);
+  });
+}
+
+const C=CONFIG.colors, camera=[[0,174.1,220.0,829.0,213.0,829.0,703.8,174.1,652.3],[11,173.6,220.0,828.9,213.1,828.9,704.4,173.6,651.7],[12,174.4,217.3,827.0,209.5,825.4,693.3,172.7,645.0],[13,178.7,186.8,814.0,185.2,805.2,667.0,153.7,611.6],[14,183.2,161.3,801.7,165.6,784.3,641.4,135.2,576.0],[15,188.1,141.1,790.7,150.1,763.9,612.2,117.0,546.1],[16,192.6,124.5,780.1,139.1,743.6,582.3,99.1,514.6],[17,196.2,112.0,769.5,131.0,722.4,556.2,82.3,479.2],[18,200.0,102.8,759.5,126.2,701.9,525.9,66.2,446.0],[19,202.3,97.2,751.2,124.3,684.4,502.4,49.8,418.5],[62,201.0,97.5,752.0,125.6,687.4,501.4,51.3,419.0],[63,192.1,100.9,759.0,135.5,724.2,512.1,60.8,437.0],[64,184.5,104.9,763.3,144.4,757.6,522.2,73.2,458.5],[65,178.9,109.3,765.7,152.6,785.0,529.9,90.2,479.2],[66,175.4,114.6,765.9,160.0,809.1,537.4,111.1,502.5],[67,174.7,120.8,764.5,166.8,829.0,544.1,136.7,527.8],[68,177.1,128.2,761.8,173.0,845.5,549.6,167.5,555.8],[69,179.1,131.3,760.6,175.1,851.5,553.2,178.8,569.1],[135,178.6,131.4,760.5,175.0,850.8,552.3,178.5,568.6],[136,150.9,129.0,739.6,164.2,780.9,533.0,97.2,512.7],[137,136.1,128.8,701.7,145.3,675.0,520.7,13.5,471.8],[138,136.5,129.5,682.7,136.4,626.1,517.8,-9.8,460.7],[139,136.8,129.7,678.5,134.4,615.9,516.9,-13.5,458.0],[166,137.3,129.6,678.3,134.4,615.7,516.9,-13.2,458.1],[167,170.1,126.3,658.6,127.8,610.0,457.9,49.1,418.0],[168,190.7,124.2,648.4,123.4,607.7,420.5,85.4,394.5],[169,194.3,124.1,646.5,122.6,606.9,415.4,91.8,390.2],[211,195.2,124.1,646.3,122.8,606.6,415.3,93.0,389.7],[212,245.4,95.6,666.0,90.1,634.0,340.9,160.1,330.9],[213,291.1,69.7,681.8,64.1,653.5,299.5,216.9,286.1],[214,309.5,71.7,674.3,66.6,647.5,281.8,243.0,272.2],[215,311.7,73.2,671.6,68.9,644.9,281.8,246.4,270.8],[221,311.7,73.1,671.6,68.9,644.9,281.8,246.4,270.9],[221.99,311.7,73.1,671.6,68.9,644.9,281.8,246.4,270.9],[222,169.6,81.9,579.3,67.7,676.0,280.4,213.3,320.5],[230,169.1,77.9,577.7,64.1,673.9,275.9,212.7,315.4],[240,168.0,69.8,574.9,57.3,668.3,262.9,210.8,303.5],[250,166.8,63.2,572.1,51.3,665.0,256.1,209.2,294.8],[260,165.6,56.7,569.4,45.4,661.9,249.6,207.8,286.4],[269,164.5,50.9,566.9,40.2,658.6,242.3,206.9,279.5]];
+const defs = '<defs>'+gradient('header',[[0,C.headerLeft],[100,C.headerRight]])+
+  gradient('brick',[[0,'#78aa88'],[10,'#3a6950'],[17,'#315b45'],[78,'#345e45'],[100,'#2e503b']])+
+  gradient('rowWash',[[0,'#f2f7f4'],[100,'#e5efeb']],'x2="0" y2="1"')+
+  gradient('shadowTop',[[0,'#c6c6c6'],[100,C.paper]],'x2="0" y2="1"')+
+  '<clipPath id="rowsCrop"><rect x="-31" y="56" width="663" height="840"/></clipPath></defs>';
+function industrial() {
+  let towers='';
+  for(let i=0;i<33;i++){
+    const x=i*32-10,y=260+Math.sin(i*6.7)*37,h=14+(i*53)%99;
+    towers+=path(`M${x-9} 540 L${x+6} ${y+h} L${x+8} ${y} l3 0 3 ${h} L${x+31} 540Z`,'#403c38');
+    towers+=rect(x-18,y+h+6,68,4,'#66615a');
+  }
+  return '<defs>'+gradient('sky',[[0,'#343b45'],[56,'#675a4b'],[100,'#46392f']],'x2="0" y2="1"')+'</defs>'+rect(0,0,960,540,'url(#sky)')+towers;
+}
+layer('opening',industrial());
+const flag=path('M144 227Q220 145 206 216T273 190T311 214T354 145Q371 153 358 212T416 187T465 185T514 215T554 155T599 186T645 167T696 215T739 174T781 182T823 212T859 151M168 408Q356 480 797 433','none','stroke="#73736c" stroke-width="13" stroke-linecap="round" opacity=".26" transform="rotate(-12 480 270)" style="filter:blur(3px)"');
+layer('flag','<defs><pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse">'+path('M0 4L4 0','none','stroke="#53675a" opacity=".16"')+'</pattern></defs>'+rect(0,0,960,540,C.background)+rect(0,0,960,540,'url(#weave)')+flag);
+function row(i,data) {
+  const [name,en,amount,share]=data, isTotal=i===18,indent=name.startsWith('—')?34:14,sub=name.startsWith('—');
+  const paint=isTotal?'white':C.ink;
+  return group('row'+i,rect(-30,0,660,41,C.paper)+rect(0,0,600,41,isTotal?'url(#header)':'url(#rowWash)')+
+    (i<16?rect(332,0,148,41,'#f2f7f4')+rect(480,0,120,41,C.paper):'')+
+    label(indent,21,name,17,paint,'font-weight="700"')+
+    label(indent,33,en,9.5,isTotal?'#e5ede9':'#84968c','letter-spacing=".45"')+
+    label(406,26,amount,sub?17:19,paint,'class="numeric" text-anchor="middle"')+
+    label(540,26,share,17.5,isTotal?'white':'#333333','class="numeric" text-anchor="middle"')+
+    rect(0,40,600,.6,'#d5e0d9'),`transform="translate(0 ${56+i*41})"`);
+}
+function ornament(x,y) {return path(`M${x-48} ${y}h96m-56-1l8-8 8 8m-17-3 8 3 8-3`,'none','stroke="currentColor" opacity=".22"');}
+function kpiNumber(i,num,h,muted) {
+  const [whole,dec]=num.split('.'), y=i===0?142:109, x=i===0?649:658, size=i===0?102:75;
+  return `<text x="${x}" y="${y}" fill="${muted?'#090909':'#e7ffe1'}" font-family="Arial, sans-serif" font-weight="650" textLength="${i===0?122:100}" lengthAdjust="spacingAndGlyphs" font-size="${size}">${safe(whole)}<tspan font-size="${size*.68}">.${safe(dec)}</tspan></text>`;
+}
+function brick(i) {
+  const [name,num]=CONFIG.metrics[i],h=i===0?207:133, y=[97,320,565][i];
+  const content=rect(643,0,147,h,'url(#brick)',5)+path(`M630 0Q640 3 646 0L648 ${h}Q633 ${h-3} 629 ${h+9}Z`,'url(#brick)')+ornament(712,17)+label(709,40,name,11,'#a4c5a8','text-anchor="middle" letter-spacing="1"')+
+    kpiNumber(i,num,h,false)+
+    label(i===0?710:769,i===0?184:113,'%',i===0?24:18,'#acccae','text-anchor="middle" font-weight="800"');
+  return group('kpi'+i,content+group('muted'+i,rect(642,2,148,h-4,'#3c3b3c',4)+label(713,40,name,11,'#474647','text-anchor="middle"')+kpiNumber(i,num,h,true)+label(i===0?712:770,i===0?184:112,'%',i===0?23:17,'#515052',centered)),`transform="translate(0 ${y})"`);
+}
+const centered='text-anchor="middle"';
+const lines=['M790 197C869 211 870 382 790 386','M790 197C910 219 910 614 790 638','M790 203C891 227 891 536 574 533','M790 210C911 246 911 437 574 447'];
+function arrow(d,i) {
+  return group('arc'+i,path(d,'none','stroke="#829f8b" stroke-width="3.5" pathLength="1"')+path('M0 0L16 -7L16 7Z','#829f8b',`id="tip${i}"`));
+}
+const board=layer('paperPlane',defs+rect(-30,-140,660,1100,C.paper,15,'id="sheet"')+
+  group('rowView',CONFIG.rows.map((r,i)=>row(i,r)).join('')+
+    [0,1,2,3,4,5].map(i=>group('shade'+i,rect(-30,0,660,12,'url(#shadowTop)')+rect(-30,-9,660,9,'url(#shadowTop)',0,'transform="scale(1 -1)"'))).join(''),'clip-path="url(#rowsCrop)"')+
+  ornament(300,-100)+label(300,-55,CONFIG.title,34,C.ink,centered+' font-weight="650"')+
+  label(300,-26,CONFIG.sub,14.5,'#a69e98',centered+' font-weight="650" letter-spacing="1.5"')+
+  label(600,-8,CONFIG.source,9.5,'#7e8d88','text-anchor="end" letter-spacing="1"')+
+  rect(0,0,600,57,'url(#header)',3)+[332,480].map(x=>rect(x,0,.6,57,'#679078')).join('')+
+  CONFIG.columns.map(([t,e],i)=>label([14,406,540][i],29,t,20,'#fff',(i?centered:'')+' font-weight="650"')+label([14,406,540][i],45,e,11,'#e1eae4',(i?centered:'')+' letter-spacing=".65"')).join('')+
+  group('loose',lines.map(arrow).join('')+CONFIG.metrics.map((_,i)=>brick(i)).join('')));
+attachBadge();
+const shifts=[[0,17],[11,17],[12,16.5],[13,13.7],[14,9.5],[15,6],[16,3.1],[17,1.3],[18,.35],[19,0],[62,0],[63,.4],[64,1.2],[65,2.3],[66,3.4],[67,4.35],[69,5],[166,5],[167,7.1],[168,8.65],[169,9],[211,9],[212,5.1],[213,1.5],[214,.3],[215,0]];
+function renderTable(f) {
+  project(board,interpolate(camera,f),600,400);
+  const offset=interpolate(shifts,f)[0]*41;
+  set('sheet',{height:140+56+19*41+50-offset});
+  alpha('flag',Number(f>=12));badgeAt(25,f<12?388:24,140);
+  const oil=ease(ramp(f,16,22))*(1-ramp(f,62,69))+ramp(f,211,215)*(1-ramp(f,221,222));
+  const refinery=ease(ramp(f,73,78))*(1-ramp(f,166,169));
+  const gov=ramp(f,166,170)*(1-ramp(f,221,222));
+  const secondary=ramp(f,229,234)*(1-ramp(f,251,260));
+  const dim=Math.max(ramp(f,16,22)*(1-ramp(f,221,222)),secondary);
+  CONFIG.rows.forEach((r,i)=>{
+    const selected=Math.max([1,2,3,5].includes(i)?oil:0,i===6?refinery:0,i===15?gov:0,[9,11,12,13].includes(i)?secondary:0);
+    set('row'+i,{transform:`translate(0 ${56+i*41-offset})`,opacity:1-.81*dim*(1-selected)});
+  });
+  [[1,3,oil],[5,1,oil],[6,1,refinery],[15,1,gov],[9,1,secondary],[11,3,secondary]].forEach(([i,len,on],j)=>{
+    const el=byId('shade'+j);el.setAttribute('transform',`translate(0 ${56+i*41-offset})`);
+    const [bottom,top]=el.children;
+    bottom.setAttribute('y',len*41);top.setAttribute('y','0');el.style.opacity=on;
+  });
+  set('loose',{transform:`translate(0 ${-offset})`});
+  const active=[1-ramp(f,62,68)+ramp(f,211,215),1-ramp(f,166,169)+ramp(f,221,222),1];
+  [48,136,182].forEach((start,i)=>{
+    const p=1-(1-ramp(f,start,start+(i===1?4:6)))**2,a=clamp(active[i]);
+    const el=byId('kpi'+i);
+    el.setAttribute('transform',`translate(0 ${[97,320,565][i]})`);el.style.filter=p>0&&p<1?`blur(${(1-p)*2.7}px)`:'none';
+    el.style.opacity=p;alpha('muted'+i,1-a);el.firstElementChild.style.opacity=a;el.children[1].style.opacity=a;
+  });
+  [[139,149],[212,220],[245,257],[250,262]].forEach(([a,b],i)=>{
+    const p=ease(ramp(f,a,b)),el=byId('arc'+i),line=el.firstElementChild;
+    el.style.opacity=p>0?(i===0?.48+.52*active[1]:1):0;
+    line.style.strokeDasharray='1';line.style.strokeDashoffset=1-p;
+    const at=line.getPointAtLength(line.getTotalLength()*p);
+    byId('tip'+i).setAttribute('transform',`translate(${at.x} ${at.y})`);alpha('tip'+i,ramp(p,.12,.50));
+  });
+}
+register(18,renderTable);
+</script></body></html>

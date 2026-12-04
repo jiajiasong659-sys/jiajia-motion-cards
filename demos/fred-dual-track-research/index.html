@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双路并行调研窗口</title>
+<script>
+const CONFIG = {
+  "colors": {
+    "bg": "#171719",
+    "ink": "#fdfdfd",
+    "accent": "#d5befe",
+    "muted": "#9c9c9f",
+    "panel": "#1f1f21",
+    "chrome": "#141417",
+    "label": "#c8c8ca",
+    "bubble": "#292b31",
+    "red": "#ff6159",
+    "yellow": "#febc23",
+    "green": "#21cc3a"
+  },
+  "copy": {
+    "times": [
+      "23:28",
+      "23:29",
+      "23:30"
+    ],
+    "author": "Fred → Claude Code",
+    "initial": "F",
+    "date": "11–12 23:28",
+    "focus": "深度的一个洞察",
+    "lines": [
+      "OK，今天有一个新的热点新闻，就是黄仁勋辞职了。",
+      "……",
+      "帮我做一个深度的一个洞察，",
+      "就是黄仁勋辞职对于整个英伟达，包括整个美国和全世界的 AI 浪潮，",
+      "到底会有什么明显的影响。"
+    ],
+    "windows": [
+      "Codex · batch1 一手素材 · 23:30",
+      "Codex · batch2 同题讲法 · 23:30"
+    ],
+    "sources": [
+      "英伟达官方公告",
+      "公司文件",
+      "股价行情",
+      "新闻照片 · 白宫同框"
+    ]
+  },
+  "sourceColors": [
+    [
+      "#fdfdfd",
+      "#232327",
+      "#a8a8ab"
+    ],
+    [
+      "#fdfdfd",
+      "#18191d",
+      "#939597"
+    ],
+    [
+      "#3d3430",
+      "#645548",
+      "#f5c354"
+    ],
+    [
+      "#c3a99b",
+      "#84746d",
+      "#443e3f"
+    ]
+  ],
+  "peerColors": [
+    [
+      "#315f93",
+      "#c1ab53",
+      "#dcbb4b"
+    ],
+    [
+      "#a49583",
+      "#6b645e",
+      "#cfb2a6"
+    ],
+    [
+      "#aa9275",
+      "#534a48",
+      "#d6b4a4"
+    ],
+    [
+      "#cec7ab",
+      "#605b52",
+      "#c8a599"
+    ],
+    [
+      "#404e44",
+      "#323a39",
+      "#a59383"
+    ],
+    [
+      "#414958",
+      "#9b6062",
+      "#517f76"
+    ],
+    [
+      "#aa9379",
+      "#60534b",
+      "#cfb7a6"
+    ],
+    [
+      "#c7bfa2",
+      "#58564e",
+      "#c7aa9a"
+    ]
+  ],
+  "samples": 146,
+  "brand": {
+    "label": "",
+    "svg": ""
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius: 0; box-shadow: none; }
+#art { display: block; width: 100%; height: 100%; }
+.news-shadow { filter: drop-shadow(0 13px 13px rgba(0,0,0,.24)); }
+.panel-shadow { filter: drop-shadow(0 13px 13px rgba(0,0,0,.10)); }
+.tag-shadow { filter: drop-shadow(2px 7px 5px rgba(0,0,0,.18)); }
+.window-shadow { filter: drop-shadow(-3px 4px 8px rgba(0,0,0,.19)); }
+</style>
+</head>
+<body><main id="stage"><svg id="art" viewBox="0 0 960 540" role="img" aria-label="双路并行调研窗口"></svg></main>
+<script src="../_lib/gsap.min.js"></script>
+<script src="../_lib/demo-shell.js"></script>
+<script>
+const GLYPHS = {
+  "23:28": [
+    242,
+    90,
+    "M193.5,2 231.5,2 236,4.5 237,6.5 236.5,85 192,84.5 192,3.5ZM5.5,3 45.5,3 48,4.5 49,6.5 49,44.5 25.5,45 24,46.5 24,78.5 25.5,80 49.5,80 49.5,86 5,85.5 5,39.5 30,38.5 30,9.5 5.5,9ZM59.5,3 100.5,3 104,6.5 103.5,86 59,85.5 59.5,80 84,79.5 84,48.5 60.5,48 59,46.5 59,42.5 60.5,41 84,40.5 84,9.5 59.5,9ZM138.5,3 178.5,3 181,4.5 182,6.5 182,44.5 157,45.5 157,79.5 182.5,80 183,84.5 181.5,86 138.5,86 137,84.5 138,83.5 138,39.5 163,38.5 163,10.5 161.5,9 138.5,9 137,7.5 138,6.5ZM211.5,8 216.5,8 218,9.5 217.5,41 211,40.5ZM113.5,41 125.5,41 129,44.5 129,55.5 127.5,57 114.5,57 113,55.5ZM211.5,47 218,47.5 217.5,80 216.5,79 211,78.5ZM113.5,72 125.5,72 129,75.5 129,86.5 127.5,88 113,87.5Z"
+  ],
+  "23:29": [
+    242,
+    90,
+    "M5.5,3 45.5,3 48,4.5 49,6.5 49,44.5 25.5,45 24,46.5 24,78.5 25.5,80 49.5,80 49.5,86 47.5,85 16.5,85 15.5,86 5,85.5 5,39.5 30,38.5 30,9.5 5.5,9ZM59.5,3 100.5,3 104,6.5 103.5,86 59,85.5 59.5,80 84,79.5 84,48.5 60.5,48 59,46.5 59,42.5 60.5,41 84,40.5 84,9.5 59.5,9ZM138.5,3 178.5,3 181,4.5 182,6.5 182,44.5 157,45.5 157,79.5 182.5,80 183,84.5 181.5,86 176.5,86 175.5,85 144.5,85 143.5,86 138.5,86 137,84.5 138,83.5 138,39.5 163,38.5 163,10.5 161.5,9 138.5,9 137,7.5 138,6.5ZM192.5,3 234.5,3 237,5.5 237.5,85 235.5,86 204.5,86 203.5,85 202.5,86 196.5,86 195.5,85 193.5,86 192,84.5 192.5,58 207.5,58 208.5,57 210.5,58 211,79.5 218,79.5 218,50.5 192,49.5ZM211.5,9 217.5,9 219,11.5 219,19.5 218,20.5 218,36.5 219,37.5 218.5,44 211,43.5ZM113.5,41 125.5,41 129,44.5 129,55.5 127.5,57 114.5,57 113,55.5ZM113.5,72 125.5,72 129,75.5 129,86.5 127.5,88 113,87.5Z"
+  ],
+  "23:30": [
+    242,
+    90,
+    "M5.5,3 45.5,3 48,4.5 49,6.5 49,44.5 25.5,45 24,46.5 24,78.5 25.5,80 49.5,80 49.5,86 5,85.5 5,39.5 30,38.5 30,9.5 5.5,9ZM59.5,3 100.5,3 104,6.5 103.5,86 59,85.5 59.5,80 84,79.5 84,48.5 60.5,48 59,46.5 59,42.5 60.5,41 84,40.5 84,9.5 59.5,9ZM138.5,3 178.5,3 182,5.5 183,7.5 182.5,86 138,85.5 138.5,80 163,79.5 163,48.5 161.5,47 159.5,48 138.5,48 137,46.5 137,44.5 138,43.5 137,42.5 138.5,41 160.5,41 161.5,42 163,40.5 163,10.5 161.5,9 138.5,9ZM192.5,3 234.5,3 237,5.5 236.5,86 192.5,86 191,84.5 192,83.5ZM211.5,9 218,9.5 218,77.5 219,78.5 217.5,80 212.5,80 211,78.5ZM113.5,41 125.5,41 129,44.5 129,55.5 127.5,57 114.5,57 113,55.5ZM113.5,72 125.5,72 129,75.5 129,86.5 127.5,88 115.5,88 114.5,87 113.5,88 113,87.5Z"
+  ]
+};
+const NS = 'http://www.w3.org/2000/svg';
+const C = CONFIG.colors, copy = CONFIG.copy;
+const svg = document.querySelector('#art');
+function node(parent, tag, attrs = {}) {
+  const element = document.createElementNS(NS, tag);
+  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+  parent.append(element);
+  return element;
+}
+function group(parent, attrs = {}) { return node(parent, 'g', attrs); }
+function rect(parent, x, y, width, height, fill, rx = 0) {
+  return node(parent, 'rect', { x, y, width, height, fill, rx });
+}
+function path(parent, d, attrs) { return node(parent, 'path', { d, ...attrs }); }
+function label(parent, value, x, y, size, fill, weight = 700, anchor = 'start', mono = false) {
+  const el = node(parent, 'text', { x, y, fill, 'font-size': size, 'font-weight': weight,
+    'text-anchor': anchor, 'font-family': mono ? 'Menlo, monospace' : 'PingFang SC, system-ui, sans-serif' });
+  el.textContent = value;
+  return el;
+}
+// The original display face has square counters. Use its local vector outlines
+// for the measured titles, and live system type for replacement copy.
+function display(parent, value, x, y, w, h, fill) {
+  const shape = GLYPHS[value];
+  if (!shape) {
+    const el = label(parent, value, x + w / 2, y + h * .86, h, fill, 900, 'middle');
+    if (el.getComputedTextLength() > w) {
+      el.setAttribute('textLength', w); el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+    return el;
+  }
+  const el = node(parent, 'svg', { x, y, width: w, height: h,
+    viewBox: '0 0 ' + shape[0] + ' ' + shape[1], preserveAspectRatio: 'none', 'aria-label': value });
+  path(el, shape[2], { fill, 'fill-rule': 'evenodd' });
+  return el;
+}
+function brand() {
+  if (CONFIG.brand.svg) {
+    const logo = node(svg, 'svg', { x: 775, y: 15, width: 173, height: 45, 'aria-label': CONFIG.brand.label });
+    logo.innerHTML = CONFIG.brand.svg;
+  } else label(svg, CONFIG.brand.label, 942, 51, 25, C.ink, 800, 'end');
+}
+function clip(parent, id, x, y, w, h, radius) {
+  const def = node(parent, 'clipPath', { id });
+  rect(def, x, y, w, h, 'white', radius);
+  return group(parent, { 'clip-path': 'url(#' + id + ')' });
+}
+function track(tl, start, values, render) {
+  const cursor = { index: 0 };
+  render(values[0]);
+  tl.to(cursor, { index: values.length - 1, duration: (values.length - 1) / 15, ease: 'none',
+    onUpdate() {
+      const i = Math.floor(cursor.index), mix = cursor.index - i;
+      render(values[i] + (values[Math.min(i + 1, values.length - 1)] - values[i]) * mix);
+    }
+  }, start / 15);
+}
+function enter(tl, el, start, frames, from = {}, ease = 'power2.out') {
+  const end = { opacity: 1, duration: frames / 15, ease };
+  for (const k of Object.keys(from)) end[k] = k === 'scale' || k === 'scaleX' ? 1 : 0;
+  tl.fromTo(el, { opacity: 0, ...from }, end, start / 15);
+}
+DemoShell.register(({ speed }) => {
+  svg.replaceChildren();
+  rect(svg, 0, 0, 960, 540, C.bg);
+  const timeline = gsap.timeline();
+  compose(timeline);
+  brand();
+  timeline.set({}, {}, CONFIG.samples / 15);
+  return timeline.timeScale(speed);
+});
+
+function compose(tl) {
+  const moon = path(svg, 'M64 58a8 8 0 1 0 10 10A8 8 0 0 1 64 58Z', { fill: C.accent });
+  moon.setAttribute('aria-hidden','true');
+  const clocks = copy.times.map(t => display(svg,t,88,46,121,45,C.ink));
+  clocks.slice(1).forEach((el, i) => {
+    const t = [17,20][i]/15;
+    tl.set(clocks[i], { opacity:0 }, t);
+    tl.fromTo(el, { opacity:0 }, { opacity:1, duration:0 }, t);
+  });
+
+  const brief = group(svg);
+  node(brief,'circle',{cx:176,cy:136,r:11,fill:C.accent});
+  label(brief,copy.initial,176,141,13,C.bg,800,'middle');
+  label(brief,copy.author,194,142,16,C.label,800);
+  label(brief,copy.date,360,142,14,C.muted,500,'start',true);
+  rect(brief,165,154,630,175,C.bubble,18).setAttribute('class','news-shadow');
+  copy.lines.forEach((line,i) => label(brief,line,183,190+i*29.2,19,C.ink,650));
+  const highlight = group(brief);
+  rect(highlight,275,231,139,21,C.accent,3);
+  label(highlight,copy.focus,278,248,19,C.bg,700);
+  enter(tl, highlight, 2, 4);
+  gsap.set(brief,{svgOrigin:'480 218'});
+  tl.to(brief,{opacity:0,scale:.78,y:-83,duration:7/15,ease:'sine.inOut'},12/15);
+
+  function windowAt(x, title, offsets, start) {
+    const win = group(svg);
+    rect(win,x,105,415,350,C.panel,12).setAttribute('class','window-shadow');
+    const body = clip(win,'mask-'+x,x,105,415,350,12);
+    rect(body,x,105,415,28,C.chrome);
+    [C.red,C.yellow,C.green].forEach((fill,i) => node(body,'circle',{cx:x+14+i*12,cy:119,r:3.5,fill}));
+    label(body,title,x+54,124,13,C.label,500,'start',true);
+    track(tl,start,offsets,y=>win.setAttribute('transform','translate(0 '+y+')'));
+    return body;
+  }
+  const left = windowAt(50,copy.windows[0],[450,372,277,167,72,15,1,0],14);
+  const right = windowAt(495,copy.windows[1],[450,420,355,255,147,57,10,0],15);
+  // Draw abstract document, site, market and press-event tiles without source images.
+  copy.sources.forEach((name,i)=>{
+    const el = group(left), x = 62+(i%2)*198.5, y=144+Math.floor(i/2)*153;
+    const tile=clip(el,'source-'+i,x,y,193,125,7);
+    const [base,mid,accent]=CONFIG.sourceColors[i];
+    rect(tile,x,y,193,125,base);
+    if (i<2) {
+      if(i===1) rect(tile,x,y+7,193,12,mid);
+      rect(tile,x+7,y+27,i===0?143:106,6,mid,2);
+      for(let j=0;j<8;j++) rect(tile,x+7,y+45+j*9,[158,138,171,120][j%4],2,accent,1);
+      if(i===1) rect(tile,x+12,y+62,95,53,mid,2);
+    } else if(i===2) {
+      for(let j=0;j<4;j++) rect(tile,x+7,y+17+j*25,178,1,mid);
+      path(tile,'M'+(x+5)+' '+(y+29)+'l15 -9 20 12 16 -3 14 10 23 -5 19 11 12 -4 17 7 11 18 13 -5 16 38',
+        {fill:'none',stroke:accent,'stroke-width':2.5});
+    } else {
+      for(let j=0;j<4;j++) rect(tile,x+j*48,y,30,125,mid);
+      node(tile,'circle',{cx:x+116,cy:y+38,r:15,fill:accent});
+      rect(tile,x+83,y+56,66,66,accent,9);
+      rect(tile,x+75,y+76,84,49,mid,3);
+    }
+    label(el,name,x,y+141,13,C.label,750);
+    enter(tl,el,[61,74,88,98][i],5,{y:20},'sine.out');
+  });
+  CONFIG.peerColors.forEach(([base,mid,light],i)=>{
+    const el=group(right),x=507+i%2*198.5,y=144+Math.floor(i/2)*76;
+    const tile=clip(el,'peer-'+i,x,y,193,70,6);
+    rect(tile,x,y,193,70,base);
+    if(i===0||i===5){
+      for(let j=0;j<3;j++) rect(tile,x+26+(j%2)*12,y+9+j*20,136-j*10,9,j===1?mid:light,4);
+    }else{
+      rect(tile,x+13,y,34,70,mid);
+      node(tile,'circle',{cx:x+102,cy:y+23,r:21,fill:light});
+      rect(tile,x+64,y+46,76,45,mid,18);
+    }
+    enter(tl,el,[102,103,105,107,108.5,111,112,114][i],4,{y:9},'power2.out');
+  });
+}
+
+</script></body></html>

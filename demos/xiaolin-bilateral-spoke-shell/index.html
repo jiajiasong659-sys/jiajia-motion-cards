@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上市壳的双向融资星图</title>
+<script>
+const CONFIG = {
+  "title": "上市壳的双向融资星图",
+  "frames": 360,
+  "status": [
+    "上市公司",
+    "私有公司"
+  ],
+  "streamColors": [
+    "#b5cba1",
+    "#a75a62"
+  ],
+  "arrow": [
+    "#271634",
+    "#9826c4"
+  ],
+  "back": "#21182b",
+  "presenter": {
+    "back": "#747780",
+    "panel": "#a2a4a8",
+    "skin": "#d5baaa",
+    "shirt": "#e2ded8",
+    "hair": "#302b2c",
+    "collar": "#adabae"
+  },
+  "colors": {
+    "purple": [
+      "#8d35cf",
+      "#32144d",
+      "#d6a8f6"
+    ],
+    "red": [
+      "#94393f",
+      "#431a20",
+      "#e8a9ab"
+    ],
+    "gold": [
+      "#f7edcc",
+      "#dfbc40",
+      "#89773e"
+    ],
+    "navy": [
+      "#3d4295",
+      "#111a50",
+      "#acb6ed"
+    ],
+    "blue": [
+      "#2e81bc",
+      "#113457",
+      "#b2d5ee"
+    ],
+    "teal": [
+      "#24777d",
+      "#103639",
+      "#aee5e9"
+    ],
+    "lime": [
+      "#65872d",
+      "#344f1b",
+      "#d5edab"
+    ],
+    "green": [
+      "#247b58",
+      "#0c402f",
+      "#b5efd9"
+    ],
+    "person": [
+      "#512449",
+      "#191125",
+      "#f1bdd9"
+    ]
+  },
+  "badges": {
+    "target": {
+      "name": "派拉蒙",
+      "en": "Paramount",
+      "brand": "Paramount",
+      "icon": "mountain"
+    },
+    "warner": {
+      "name": "华纳兄弟",
+      "en": "Warner Bros. Discovery",
+      "brand": "",
+      "icon": "shield"
+    },
+    "boa": {
+      "name": "美国银行",
+      "en": "Bank of America",
+      "brand": "Bank of America"
+    },
+    "citi": {
+      "name": "花旗银行",
+      "en": "Citibank",
+      "brand": "citibank"
+    },
+    "apollo": {
+      "name": "阿波罗",
+      "en": "Apollo",
+      "brand": "A P O L L O"
+    },
+    "qatar": {
+      "name": "卡塔尔",
+      "en": "Qatar",
+      "brand": "卡塔尔投资局",
+      "flag": "QA"
+    },
+    "abu": {
+      "name": "阿布扎比",
+      "en": "Abu Dhabi",
+      "brand": "L’imad控股公司",
+      "flag": "AE"
+    },
+    "saudi": {
+      "name": "沙特",
+      "en": "Saudi Arabia",
+      "brand": "沙特公共投资基金",
+      "flag": "SA"
+    },
+    "david": {
+      "name": "大 卫",
+      "en": "David Ellison",
+      "brand": "",
+      "person": true,
+      "skin": "#d8b7a0",
+      "shirt": "#605276",
+      "hair": "#51423a"
+    },
+    "larry": {
+      "name": "老 爹",
+      "en": "Larry Ellison",
+      "brand": "",
+      "person": true,
+      "skin": "#ddbdac",
+      "shirt": "#4a334c",
+      "hair": "#8e7764"
+    }
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage{border-radius:0;isolation:isolate;background:#181719}
+#stage>svg,#grain{position:absolute;inset:0;width:960px;height:540px;pointer-events:none}
+#stage>#plane{width:1920px;height:1080px;overflow:visible;transform-origin:0 0}
+#stage text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500}
+#stage .han{font-style:oblique 4deg}
+#stage .num{font-family:"DIN Condensed","Arial Narrow",Impact,sans-serif;font-weight:bold}
+#stage .eng{font-family:Futura,"Arial Narrow",sans-serif;font-weight:500;letter-spacing:.3px}
+#stage .brush{font-family:STKaiti,KaiTi,"Songti SC",serif;font-weight:900}
+#stage .script{font-family:"Snell Roundhand","Brush Script MT",cursive;font-weight:bold}
+</style></head><body><main id="stage" aria-label="上市壳的双向融资星图"><svg id="background"></svg><div id="grain"></div><svg id="plane" viewBox="0 0 960 540"></svg><svg id="overlay"></svg></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+// Projective camera keyframes. Each row starts with the 15 fps window-relative sample.
+const CAMERA = [
+  [0, 1.101758485, -0.174104918, -57.759899177, 0.0, 0.713044665, 20.764142701, 0.0, -0.000361964],
+  [50, 1.037407578, -0.192098505, -26.292318153, -1e-08, 0.667472856, 31.236517316, -0.0, -0.000399373],
+  [55, 1.06308085, -0.347401817, 24.280728148, 0.009142707, 0.661103633, 28.7017312, 4.0336e-05, -0.0004396],
+  [60, 1.361736102, -0.051643109, -100.940955197, 0.097663173, 1.167332023, -87.292609207, 0.000155811, -0.000231114],
+  [61, 1.504873808, -0.020844906, -98.322672349, 0.07526979, 1.534875676, -131.70325722, 0.000170145, -5.4037e-05],
+  [65, 1.730371895, 0.000183865, -130.370939912, 0.103911122, 1.716142663, -153.574688307, 0.000390962, -1.593e-06],
+  [70, 1.591161034, -0.029457272, -99.942568779, 0.067982771, 1.637233877, -136.035752708, 0.000249925, -2.0963e-05],
+  [75, 1.711854234, -0.000562728, -124.356514714, 0.102222926, 1.696776283, -149.061681344, 0.000383993, -2.746e-06],
+  [90, 1.691961398, -0.005622566, -115.949238052, 0.102322134, 1.671220401, -143.323068104, 0.000389787, -1.5867e-05],
+  [95, 1.566054499, -0.030362001, -96.002745509, 0.067766736, 1.587640993, -124.531608605, 0.000254573, -4.1365e-05],
+  [97, 1.595452501, 0.001242989, -151.657829224, 0.063115543, 1.544726321, -108.478616688, 0.000237054, 3.727e-06],
+  [98, 1.362302273, 0.00202143, -157.7832228, 0.001229769, 1.359119399, -58.751929947, 7.588e-06, 7.68e-06],
+  [100, 0.972178113, -0.006013963, -93.615570886, -0.061249139, 1.153965737, -6.039904015, -0.000228872, -1.3048e-05],
+  [105, 0.905755452, -0.003982845, -77.055962809, -0.068762326, 1.133933889, 0.752797977, -0.000256759, 3.664e-06],
+  [110, 0.906774656, -0.000730542, -76.559815126, -0.067465681, 1.128539019, 1.705891852, -0.000250593, -1.275e-06],
+  [115, 0.89029322, -0.005890191, -70.764065482, -0.070161663, 1.119420326, 3.684117513, -0.0002631, -2.156e-06],
+  [120, 0.899157237, 0.000112735, -72.260625095, -0.067612847, 1.121159768, 3.661229314, -0.000250622, 1.023e-06],
+  [140, 0.882359954, -0.002401252, -62.696701611, -0.067381719, 1.100316863, 8.287428392, -0.00024986, -4.012e-06],
+  [141, 1.845990645, -0.076878937, -406.943717737, 0.008168666, 1.748497532, 98.377701064, 2.5215e-05, -0.000198269],
+  [145, 1.825703627, -0.080867236, -401.356144486, 0.001986941, 1.740395328, 98.61385422, 4.742e-06, -0.000173501],
+  [150, 1.845720265, -0.078458752, -406.582983932, 0.008267542, 1.747231892, 94.782359325, 2.5781e-05, -0.000200544],
+  [155, 1.851626017, -0.074177993, -414.608762777, 0.001544288, 1.771607256, 63.656877243, 4.198e-06, -0.000166834],
+  [157, 1.962169137, -0.088601145, -469.291794034, -6.8277e-05, 1.878221386, -80.093697612, -6.14e-07, -0.000184183],
+  [158, 2.048155974, -0.084070107, -511.981143987, 4.93e-06, 1.952996963, -181.192144587, 2.133e-06, -0.00019991],
+  [160, 2.09284717, -0.137191524, -527.915027233, 0.000712983, 1.980686367, -240.222257129, 7.886e-06, -0.000257048],
+  [165, 2.107342397, -0.113634482, -537.033548426, 5.1419e-05, 2.006613721, -255.345941273, 4.541e-06, -0.000220061],
+  [170, 2.110764047, -0.121418544, -536.67977955, 0.000620963, 2.005551537, -257.718400136, 8.995e-06, -0.00022781],
+  [175, 2.113287612, -0.115329637, -538.126425733, 0.000761895, 2.011615176, -260.886582638, 8.914e-06, -0.000218348],
+  [180, 2.111001689, -0.100815273, -539.484417316, 0.000463032, 2.014396953, -263.399484229, 4.8e-06, -0.000203528],
+  [185, 2.033574434, -0.08539831, -502.689754064, 0.000185365, 1.953727223, -248.565149937, 2.744e-06, -0.000174114],
+  [187, 1.844338012, -0.054343678, -409.359818033, 0.000937109, 1.79384624, -205.061489261, 7.856e-06, -0.000116958],
+  [188, 1.575312862, -0.034059231, -280.791500028, -0.000298879, 1.550253791, -141.746726707, -1.464e-06, -6.9693e-05],
+  [190, 1.167784866, -0.008064143, -82.040302254, -0.000254519, 1.163772876, -41.32470599, -1.265e-06, -1.6109e-05],
+  [195, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+  [207, 0.999988868, 0.000414119, -0.059814746, -2.7183e-05, 1.000290251, -2.759375203, -1.86e-07, 7e-07],
+  [208, 1.301396902, -0.58550186, -86.01792154, 0.226627482, 1.201738244, -159.748331003, -0.000202819, -0.000287583],
+  [225, 1.331550968, -0.592285967, -97.516539982, 0.233251537, 1.226429106, -168.457729643, -0.000197592, -0.000294832],
+  [230, 1.325823766, -0.597383204, -97.083930219, 0.230637952, 1.224904789, -168.397111564, -0.000208254, -0.000291216],
+  [240, 1.362024024, -0.596136838, -109.057594681, 0.239369447, 1.250178104, -176.470556358, -0.000191201, -0.000298911],
+  [245, 1.367750248, -0.598714484, -111.625519595, 0.240518503, 1.255664892, -178.651441643, -0.000192366, -0.000300541],
+  [250, 1.378245275, -0.600501882, -115.615115744, 0.242348222, 1.260422081, -180.825516739, -0.000188744, -0.00031115],
+  [255, 1.354433565, -0.612765258, -109.740636897, 0.235613743, 1.250326655, -178.319433527, -0.000213053, -0.000301796],
+  [271, 1.37715214, -0.620178652, -119.18852825, 0.23981009, 1.270617214, -185.495947619, -0.00021313, -0.000306634],
+  [272, 1.054586184, 0.000441705, -243.441728062, -0.090492986, 1.41056366, -78.454115155, -0.000335351, 1.548e-06],
+  [275, 1.042361836, -0.001410752, -240.784218354, -0.092751716, 1.399890756, -76.837460363, -0.000354976, 1.8633e-05],
+  [280, 1.063308221, -0.000311807, -248.034454747, -0.091124868, 1.421454358, -81.193922696, -0.000337935, 2.41e-07],
+  [285, 1.033437194, 0.021651316, -244.638366839, -0.096053188, 1.405609831, -78.275773499, -0.000383809, 5.2103e-05],
+  [290, 1.073648074, -0.000773617, -253.609717053, -0.092089622, 1.435410785, -84.60600641, -0.000341729, -1.61e-07],
+  [295, 1.018071353, -0.07740814, -229.410002295, -0.094873829, 1.342271753, -73.432072281, -0.000384706, -8.2589e-05],
+  [296, 1.081199364, -0.000689812, -257.44224153, -0.092397376, 1.444920212, -86.893271282, -0.000342766, -3.42e-07],
+  [297, 2.04988199, 0.001445892, -183.324269919, 0.144607158, 2.123622262, -235.615066575, 0.000535704, 1.393e-06],
+  [305, 2.089253053, 0.008600028, -197.600263386, 0.148081492, 2.158603321, -243.491531322, 0.00055237, 5.002e-06],
+  [310, 2.041603822, -0.014876128, -186.908158775, 0.142484599, 2.15631328, -243.956098306, 0.000506533, 1.3309e-05],
+  [315, 2.065679794, -0.016792105, -195.340859519, 0.143248181, 2.164226759, -246.471398116, 0.00051964, -4.791e-06],
+  [320, 2.083524146, -0.007813831, -203.340548463, 0.145296147, 2.19402328, -252.717978353, 0.000522038, 1.283e-05],
+  [325, 2.078192906, -0.014718068, -205.124433019, 0.14379209, 2.193390405, -254.015996484, 0.000511572, -1.82e-06],
+  [327, 2.114868017, -0.010731304, -214.597865895, 0.146562903, 2.203784962, -256.03324764, 0.00053769, -7.651e-06],
+  [328, 1.584341602, 0.148545916, -284.247236389, 0.000230337, 1.521589958, -16.929845801, 6.6e-07, 0.000310104],
+  [359, 1.582049081, 0.146740779, -283.690203136, -0.000440123, 1.520240154, -19.250478208, -1.62e-06, 0.000308581]
+];
+const stage = document.querySelector('#stage');
+const plane = document.querySelector('#plane');
+const overlay = document.querySelector('#overlay');
+const clamp = x => Math.max(0, Math.min(1, x));
+const ramp = (f, a, b) => clamp((f-a)/(b-a));
+function smooth(f,a,b) {
+  const u=ramp(f,a,b);
+  return u*u*(3-2*u);
+}
+function sample(keys, f) {
+  let n=keys.findIndex(k=>k[0]>f);
+  if (n<0) return keys[keys.length-1].slice(1);
+  if (!n) return keys[0].slice(1);
+  const a=keys[n-1], b=keys[n], u=(f-a[0])/(b[0]-a[0]);
+  return a.slice(1).map((v,i)=>v+(b[i+1]-v)*u);
+}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function mix(a,b,t) {
+  const c=rgb(a), d=rgb(b);
+  return '#'+c.map((v,i)=>Math.round(v+(d[i]-v)*clamp(t)).toString(16).padStart(2,'0')).join('');
+}
+const ink=CONFIG.colors;
+const rect=(x,y,w,h,fill,r=0,more='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${r}" ${more}/>`;
+const circ=(x,y,r,fill,more='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
+const path=(d,fill,more='')=>`<path d="${d}" fill="${fill}" ${more}/>`;
+const line=(x,y,X,Y,stroke,w=1,more='')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${stroke}" stroke-width="${w}" ${more}/>`;
+function textAt(x,y,value,size,color,width=0,anchor='middle',klass='han') {
+  const fit=width?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:'';
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" font-size="${size}" class="${klass}" ${fit}>${escapeText(value)}</text>`;
+}
+const group=(art,transform='',opacity=1,more='')=>`<g transform="${transform}" opacity="${clamp(opacity)}" ${more}>${art}</g>`;
+const at=(x,y,s=1)=>`translate(${x} ${y}) scale(${s})`;
+function grad(id,stops,x2='100%',y2='100%') {
+  return `<linearGradient id="${id}" x2="${x2}" y2="${y2}">${stops.map((v,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+}
+const paint=id=>'url(#'+id+')';
+function defs(extra='') {
+  return `<defs>${Object.entries(ink).filter(([,v])=>Array.isArray(v)).map(([k,v])=>grad(k,v.slice(0,2))).join('')}
+  <radialGradient id="rim"><stop offset=".64" stop-color="white" stop-opacity="0"/><stop offset=".94" stop-color="white" stop-opacity=".02"/><stop offset="1" stop-color="white" stop-opacity=".15"/></radialGradient>
+  <filter id="shadow" x="-50%" y="-50%" width="210%" height="220%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-opacity=".49"/></filter>
+  <clipPath id="disc"><circle r="50"/></clipPath>${extra}</defs>`;
+}
+function icon(kind,x,y,s,color) {
+  let art='';
+  if(kind==='mountain') {
+    art=path('M-26 15 -6 -12 -1 -10 4 -19 26 15 13 13 3 -6 -2 -1 -4 -5 -16 15Z',color);
+    for(let i=0;i<13;i++){const a=Math.PI*(1.06+i*.88/12);art+=circ(28*Math.cos(a),25*Math.sin(a)+4,1.6,color);}
+  } else if(kind==='shield'){
+    art=path('M-21 -18 Q0 -28 21 -18 Q20 8 0 22 Q-19 8 -21 -18Z','none',`stroke="${color}" stroke-width="3"`)+textAt(0,7,CONFIG.warnerMark||'WB',22,color,32,'middle','num');
+  } else if(kind==='fan'){
+    for(let i=-2;i<=2;i++) art+=`<ellipse cx="0" cy="-8" rx="3.8" ry="9" transform="rotate(${i*25})" fill="${color}"/>`;
+  }
+  return group(art,at(x,y,s));
+}
+function portrait(fill,shirt,hair) {
+  return path('M-40 53 Q-40 24 -15 19 L-8 13 9 13 17 20 Q42 25 42 53Z',shirt)+
+    path('M-8 7H8L10 21Q0 28 -11 20Z',fill)+
+    `<ellipse cx="0" cy="-3" rx="14" ry="19" fill="${fill}"/>`+
+    path('M-14 0Q-21 -28 0 -26Q19 -26 16 -4L11 -13Q2 -10 -6 -16L-12 -8Z',hair);
+}
+function presenter(x,y,rx,ry,opacity=1) {
+  const p=CONFIG.presenter;
+  const art=circ(0,0,50,p.back)+rect(-45,-44,14,90,p.panel)+rect(18,-50,9,82,p.panel)+
+    path('M-26 34Q-23 9 -23 -9Q-23 -40 1 -40Q25 -39 25 -11L29 30Z',p.hair)+
+    group(portrait(p.skin,p.shirt,p.hair),'translate(0 -1) scale(1.24)')+
+    path('M-15 23L0 42L-3 27L-7 19Z M15 22L0 42L4 26L8 19Z',p.collar);
+  return group(group(art,'',1,'clip-path="url(#disc)"'),`translate(${x} ${y}) scale(${rx/50} ${ry/50})`,opacity,'filter="url(#shadow)"');
+}
+function flag(code) {
+  if(code==='AE')return rect(-13,20,26,15,'#fff')+rect(-13,20,26,5,'#187242')+rect(-13,30,26,5,'#151418')+rect(-13,20,6,15,'#c32b46');
+  if(code==='QA')return rect(-13,20,26,15,'#86233e')+path('M-13 20H-4L-2 21L-5 22L-2 23L-5 24L-2 25L-5 26L-2 27L-5 28L-2 29L-5 30L-2 31L-5 32L-2 33L-4 35H-13Z','#fff');
+  if(code==='SA')return rect(-13,20,26,15,'#116947')+path('M-8 26Q-6 22 -5 26T-1 25T4 25T8 24M-7 30H7','none','stroke="#c6dcc7" stroke-width=".9"');
+  return '';
+}
+function badge(key,x,y,r,theme,options={}) {
+  const b=CONFIG.badges[key], palette=ink[theme], fg=palette[2]||'#eee';
+  let art=circ(0,0,50,paint(theme))+circ(0,0,49.6,paint('rim'),`stroke="${fg}" stroke-opacity=".48" stroke-width=".8"`);
+  if(b.person) {
+    art+=textAt(0,-35,b.en,6.5,fg,51,'middle','eng')+
+      group(portrait(b.skin,b.shirt,b.hair),'translate(2 4) scale(1.02)',.94)+
+      textAt(0,13,b.name,20,fg,85,'middle','brush');
+  } else {
+    art+=line(-24,-40,24,-40,fg,.45,'opacity=".45"')+path('M-6 -40l4 -1 2 -3 2 3 4 1','none',`stroke="${fg}" stroke-width=".6" opacity=".65"`);
+    if(b.icon)art+=icon(b.icon,0,-22,.45,fg);
+    if(b.brand)art+=textAt(0,b.icon?-7:-15,b.brand,b.font==='num'?21:b.icon?8:12,fg,Math.min(79,b.brand.length*(b.font==='num'?8:6)),'middle',b.font||'eng');
+    art+=line(-34,-4,34,-4,fg,.45,'opacity=".44" stroke-dasharray="1 1"')+
+      textAt(0,19,b.name,21,fg,Math.min(84,b.name.length*19))+
+      textAt(0,32,b.en||'',5.7,fg,Math.min(62,(b.en||'').length*3.3),'middle','eng');
+    if(b.flag)art+=group(flag(b.flag),'translate(0 10) scale(.84)');
+    else art+=line(-15,40,15,40,fg,.4,'opacity=".45"');
+    if(b.overlay)art+=group(portrait(b.overlay.skin,b.overlay.shirt,b.overlay.hair),'translate(30 3) scale(.88)');
+  }
+  return group(group(art,'',1,'clip-path="url(#disc)"'),at(x,y,r/50),options.opacity??1,`style="filter:${options.muted?'grayscale(1) brightness(.45) ':''}drop-shadow(3px 5px 4px #0007)"`);
+}
+// The coefficients describe the photographed plane in stage pixels. Reset from absolute
+// source time on every draw so backwards seeks reproduce the same camera and artwork.
+function camera(f) {
+  const [a,b,c,d,e,g,h,i]=sample(CAMERA,f);
+  plane.style.transform=`matrix3d(${[a/2,d/2,0,h/2,b/2,e/2,0,i/2,0,0,1,0,c,g,0,1].join(',')})`;
+}
+function texture() {
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=150;
+  const ctx=canvas.getContext('2d'), pixels=ctx.createImageData(150,150);
+  let state=97137;
+  for(let i=0;i<pixels.data.length;i+=4){
+    state=(Math.imul(1664525,state)+1013904223)>>>0;
+    const value=state>>>24; pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value;
+    pixels.data[i+3]=3+((i/4%150)%4===0?3:0);
+  }
+  ctx.putImageData(pixels,0,0);
+  document.querySelector('#grain').style.backgroundImage='url('+canvas.toDataURL()+')';
+}
+let lastSourceFrame=-1;
+function drawSeconds(seconds) {
+  const sourceFrame=Math.max(0,Math.min(CONFIG.frames*2-1,Math.round(seconds*30)));
+  if(sourceFrame===lastSourceFrame)return;
+  lastSourceFrame=sourceFrame;
+  draw(Math.min(CONFIG.frames-1,sourceFrame/2));
+}
+const hub={x:489,y:232};
+const institutions=[
+  ['boa',291,142,49,'blue',58],['citi',240,238,47,'navy',61],['apollo',291,335,44,'teal',63],
+  ['qatar',692,141,45,'green',100],['abu',733,238,42,'lime',102],['saudi',692,336,45,'lime',104]
+];
+const bg=document.querySelector('#background');
+function arrow(x,y,end) {
+  const h=end-y;
+  return group(path(`M-25 0H25L15 ${h-18}H27L0 ${h}L-27 ${h-18}H-15Z`,paint('arrow')),at(x,y));
+}
+function banknotes(side,f) {
+  const left=side<0, bad=smooth(f,left?302:275,left?312:287);
+  const enter=smooth(f,left?66:108,left?75:117);
+  if(!enter)return '';
+  const id=left?'leftBill':'rightBill';
+  const col=mix(...CONFIG.streamColors,bad);
+  // Alternate sharp and defocused tracks. Offset is derived from the playhead, including on reverse seek.
+  let rays='';
+  for(let n=-5;n<=5;n++){
+    const a=n*6.2,angle=left?180+a:a;
+    const target=n<-2?(left?institutions[2]:institutions[3]):n>2?(left?institutions[0]:institutions[5]):(left?institutions[1]:institutions[4]);
+    const theta=angle*Math.PI/180;
+    const len=((target[1]-489)*Math.cos(theta)+(target[2]-237)*Math.sin(theta))*enter;
+    rays+=group(rect(0,-3.5,len,7,paint(id)),`translate(489 237) rotate(${angle})`,n%2?.28:.91,n%2?'style="filter:blur(.8px)"':'');
+  }
+  const notes=`<pattern id="${id}" patternUnits="userSpaceOnUse" width="18.2" height="7.2" x="${-(f*3.64)%18.2}" y="-3.6">`+
+    rect(0,0,15.8,7.2,col,.45)+circ(7.9,3.55,2.2,'#324339','opacity=".58"')+circ(2.2,3.6,.9,'#394a43')+circ(13.7,3.6,.9,'#394a43')+'</pattern>';
+  return '<defs>'+notes+'</defs>'+rays;
+}
+function draw(f) {
+  camera(f);
+  const warning=smooth(f,223,226)*(1-smooth(f,326,330));
+  const listed=f<224||f>=328;
+  const warm=smooth(f,39,42)*(1-smooth(f,208,215));
+  const theme=warning===1?'red':warm===1?'gold':'purple';
+  const [a,b,c,d,e,g,h,i]=sample(CAMERA,f);
+  const k=h*hub.x+i*hub.y+1;
+  const cx=(a*hub.x+b*hub.y+c)/k,cy=(d*hub.x+e*hub.y+g)/k;
+  stage.style.background=CONFIG.back;
+  bg.innerHTML=defs(grad('arrow',CONFIG.arrow,'0%','100%'))+
+    [500,355,243,120].map((r,j)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${f<60?r*.81:r}" fill="${j%2?'#140e1b':'#302336'}" opacity=".22"/>`).join('');
+  let art=banknotes(-1,f)+banknotes(1,f);
+  art+=arrow(489,58,177)+group(arrow(489,287,364),'',smooth(f,3,10));
+  art+=group(badge('warner',489,441,72,f<190?'blue':'purple'),'',smooth(f,4,10));
+  for(const [key,x,y,r,t,on] of institutions) {
+    const loss=smooth(f,on<90?302+(on-58):274+(on-100)*2,on<90?308+(on-58):280+(on-100)*2);
+    const u=smooth(f,on,on+5);
+    if(u)art+=group(badge(key,x,y,r,t),'',u,loss?`style="filter:grayscale(${loss}) brightness(${1-loss*.46})"`:'');
+  }
+  const split=smooth(f,145,151);
+  art+=badge('david',489-45*split,53,42,'person');
+  if(split)art+=badge('larry',535,53,42,'person',{opacity:split});
+  art+=circ(489,232,55.7,warning>.5?'#43171d':'#291c36','stroke="#a999b4" stroke-width=".6" stroke-dasharray="2 2"')+
+    badge('target',489,232,46.5,theme);
+  if(warm>0&&warm<1)art+=badge('target',489,232,46.5,'gold',{opacity:warm});
+  if(warning>0&&warning<1)art+=badge('target',489,232,46.5,'red',{opacity:warning});
+  const tagColor=listed?'#b17cd0':'#e78f92';
+  art+=rect(470,282,38,13,tagColor,1.6)+textAt(489,292,CONFIG.status[listed?0:1],8.5,listed?'#4b2960':'#712c37',31);
+  plane.innerHTML=art;
+  overlay.innerHTML=presenter(98.5,445,77,75,smooth(f,1,6));
+}
+
+
+window.renderAt=seconds=>{ DemoShell.seek(seconds); drawSeconds(seconds); };
+texture();
+DemoShell.register(({speed})=>{
+  const clock={seconds:0};
+  drawSeconds(0);
+  return gsap.timeline().timeScale(speed).to(clock,{seconds:CONFIG.frames/15,duration:CONFIG.frames/15,ease:'none',onUpdate:()=>drawSeconds(clock.seconds)});
+});
+
+</script></body></html>

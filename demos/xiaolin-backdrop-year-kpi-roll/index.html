@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万达负债率 · 巨幅年份与双位数滚轮</title>
+<script>
+const CONFIG = {
+  "title": "万达负债率 · 巨幅年份与双位数滚轮",
+  "colors": {
+    "number": "#fcfdc3",
+    "label": "#bcbaba",
+    "night": [
+      "#2c2c29",
+      "#252528",
+      "#0d0d12"
+    ],
+    "tower": [
+      "#18191b",
+      "#202126",
+      "#101116"
+    ],
+    "year": [
+      "#4c4c46",
+      "#3a393b",
+      "#252426"
+    ]
+  },
+  "years": [
+    2023,
+    2026
+  ],
+  "cash": 900,
+  "cashLabel": "卖万达广场回笼资金",
+  "cashUnit": "亿",
+  "coin": "¥",
+  "label": "万达负债率",
+  "unit": "%",
+  "from": 90,
+  "to": 65,
+  "en": [
+    "SELL WANDA PLAZAS TO RAISE CASH",
+    "WANDA’S DEBT RATIO"
+  ]
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css"><script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<style>#stage{border-radius:0;isolation:isolate;background:#141416}.group,#scene,.layer,.placeholder{position:absolute;left:0;top:0;transform-origin:0 0}.group,#scene{width:960px;height:540px}.layer{overflow:visible}.placeholder{overflow:hidden}#stage svg{display:block}</style></head>
+<body><main id="stage" aria-label="万达负债率 · 巨幅年份与双位数滚轮"><svg width="0" height="0"><defs id="defs"></defs></svg><div id="scene"></div></main>
+<script>
+const ART = {};
+const TRACKS = {};
+const DIGITS = {"9":"M30.4 21.1L41.6 21.1L46.6 25.2L48.7 29.2L48.7 70.5L46.6 74.5L43.6 77.5L39.5 79.5L32.5 79.5L28.4 77.5L23.3 71.5L23.3 66.4L22.3 65.4L22.3 35.2L23.3 34.2L23.3 29.2L25.4 25.2ZM28.4 0.0L27.4 1.0L20.3 2.0L14.2 5.0L10.1 9.1L9.1 9.1L2.0 21.1L1.0 28.2L0.0 29.2L0.0 74.5L2.0 79.5L2.0 83.5L8.1 93.6L9.1 93.6L10.1 95.6L19.3 99.6L32.5 99.6L33.5 98.6L36.5 98.6L41.6 95.6L47.7 87.6L49.7 90.6L48.7 91.6L48.7 124.8L46.6 128.8L41.6 133.9L33.5 134.9L32.5 133.9L29.4 133.9L24.3 129.8L22.3 125.8L22.3 115.7L21.3 113.7L0.0 113.7L0.0 121.8L1.0 122.8L1.0 128.8L2.0 129.8L2.0 132.9L4.1 134.9L4.1 137.9L6.1 141.9L14.2 150.0L20.3 153.0L27.4 154.0L28.4 155.0L42.6 155.0L43.6 154.0L48.7 154.0L49.7 153.0L51.7 153.0L60.8 148.0L67.9 138.9L67.9 136.9L70.0 133.9L70.0 130.8L71.0 129.8L71.0 125.8L72.0 124.8L72.0 30.2L71.0 29.2L71.0 24.2L67.9 16.1L57.8 5.0L51.7 2.0L44.6 1.0L43.6 0.0Z","0":"M31.0 21.1L41.0 21.1L43.0 22.1L47.0 26.2L48.0 31.2L49.0 32.2L49.0 123.8L48.0 124.8L48.0 127.8L46.0 130.8L40.0 134.9L32.0 134.9L28.0 132.9L25.0 129.8L23.0 125.8L23.0 31.2L25.0 26.2ZM31.0 0.0L30.0 1.0L26.0 1.0L25.0 2.0L19.0 3.0L12.0 7.0L12.0 8.1L10.0 9.1L6.0 14.1L2.0 23.1L1.0 33.2L0.0 34.2L0.0 121.8L1.0 122.8L1.0 128.8L2.0 129.8L3.0 135.9L6.0 141.9L14.0 150.0L20.0 153.0L26.0 154.0L27.0 155.0L45.0 155.0L56.0 151.0L65.0 142.9L68.0 137.9L69.0 131.9L71.0 127.8L71.0 43.3L72.0 42.3L72.0 40.3L71.0 39.3L71.0 28.2L70.0 27.2L70.0 23.1L67.0 16.1L62.0 9.1L61.0 9.1L57.0 5.0L53.0 3.0L50.0 3.0L47.0 1.0L42.0 1.0L41.0 0.0Z","6":"M30.4 76.0L40.6 76.0L44.6 78.0L47.7 82.0L47.7 84.0L49.7 88.0L49.7 122.0L48.7 123.0L47.7 128.0L42.6 133.0L40.6 133.0L39.5 134.0L32.5 134.0L31.4 133.0L29.4 133.0L24.3 128.0L23.3 123.0L22.3 122.0L22.3 88.0L25.4 80.0ZM33.5 0.0L32.5 1.0L25.4 1.0L24.3 2.0L21.3 2.0L13.2 6.0L7.1 12.0L2.0 21.0L1.0 30.0L0.0 31.0L0.0 124.0L1.0 125.0L1.0 131.0L3.0 134.0L3.0 136.0L7.1 143.0L12.2 148.0L19.3 152.0L21.3 152.0L25.4 154.0L34.5 154.0L35.5 155.0L38.5 155.0L39.5 154.0L49.7 153.0L56.8 150.0L63.9 144.0L69.0 136.0L70.0 130.0L71.0 129.0L71.0 125.0L72.0 124.0L72.0 82.0L71.0 81.0L70.0 72.0L65.9 64.0L60.8 59.0L54.8 56.0L51.7 56.0L50.7 55.0L41.6 55.0L40.6 56.0L37.5 56.0L31.4 59.0L23.3 68.0L22.3 67.0L22.3 36.0L23.3 35.0L23.3 31.0L25.4 26.0L28.4 23.0L32.5 21.0L40.6 21.0L44.6 23.0L48.7 28.0L48.7 30.0L49.7 31.0L49.7 41.0L71.0 41.0L72.0 39.0L71.0 38.0L71.0 27.0L70.0 26.0L70.0 23.0L63.9 11.0L59.8 7.0L52.7 3.0L50.7 3.0L46.6 1.0Z","5":"M5.1 0.0L4.1 20.3L3.1 21.3L3.1 46.6L2.1 47.6L2.1 61.8L1.0 62.8L1.0 85.1L0.0 86.1L0.0 88.1L21.6 88.1L22.6 77.0L28.8 69.9L30.9 68.9L40.1 68.9L45.3 71.9L48.3 76.0L48.3 113.5L49.4 114.5L49.4 118.5L48.3 119.5L48.3 125.6L45.3 130.7L40.1 133.7L30.9 133.7L28.8 132.7L22.6 125.6L22.6 121.6L21.6 120.6L21.6 104.3L1.0 104.3L0.0 106.4L0.0 120.6L1.0 121.6L1.0 128.7L3.1 132.7L3.1 135.8L7.2 142.8L13.4 148.9L16.5 149.9L18.5 152.0L20.6 152.0L24.7 154.0L29.8 154.0L30.9 155.0L41.1 155.0L42.2 154.0L47.3 154.0L57.6 149.9L61.7 145.9L62.7 145.9L67.9 138.8L67.9 136.8L69.9 133.7L69.9 129.7L72.0 124.6L72.0 74.0L71.0 72.9L71.0 68.9L69.9 67.9L69.9 64.8L67.9 61.8L67.9 59.8L60.7 51.7L56.6 49.6L49.4 48.6L48.3 47.6L42.2 47.6L30.9 51.7L24.7 58.8L23.7 57.7L24.7 22.3L25.7 21.3L67.9 21.3L67.9 0.0Z","7":"M72.0 0.0L0.0 0.0L0.0 21.6L47.3 21.6L48.3 22.6L47.3 27.7L46.3 28.7L46.3 31.8L45.3 32.8L45.3 35.9L43.2 40.0L43.2 43.1L41.1 47.2L41.1 51.3L38.1 59.5L37.0 66.7L35.0 70.8L32.9 82.1L30.9 86.2L28.8 97.5L24.7 108.8L24.7 112.9L22.6 117.0L21.6 125.2L19.5 128.3L19.5 131.4L17.5 136.5L17.5 140.6L15.4 143.7L13.4 155.0L36.0 155.0L37.0 152.9L37.0 149.9L39.1 145.8L39.1 142.7L42.2 134.5L43.2 127.3L45.3 123.2L45.3 119.1L49.4 107.8L49.4 103.7L53.5 92.4L55.5 81.1L59.7 69.8L62.7 54.4L64.8 50.3L66.9 39.0L68.9 34.9L68.9 31.8L69.9 30.8L69.9 27.7L72.0 22.6Z","8":"M32.1 84.5L39.9 84.5L43.8 86.6L46.7 89.6L49.6 95.6L49.6 121.8L48.6 122.8L48.6 125.8L45.7 130.8L40.9 133.9L30.2 133.9L28.2 132.9L23.4 126.8L23.4 123.8L22.4 122.8L22.4 95.6L24.3 90.6L29.2 85.6L31.1 85.6ZM34.1 20.1L37.9 20.1L38.9 21.1L43.8 22.1L46.7 25.2L49.6 32.2L49.6 52.3L48.6 53.3L48.6 55.4L44.8 61.4L37.0 64.4L30.2 63.4L27.2 61.4L23.4 56.4L23.4 54.4L21.4 53.3L22.4 52.3L22.4 31.2L23.4 30.2L23.4 28.2L28.2 22.1L33.1 21.1ZM28.2 0.0L27.2 1.0L20.4 2.0L11.7 7.0L4.9 15.1L1.0 26.2L1.0 54.4L1.9 55.4L2.9 60.4L4.9 61.4L4.9 63.4L6.8 64.4L6.8 66.4L14.6 73.5L5.8 81.5L1.9 89.6L1.9 92.6L1.0 93.6L1.0 103.7L0.0 104.7L0.0 121.8L1.0 122.8L1.0 128.8L1.9 129.8L2.9 135.9L4.9 137.9L4.9 139.9L10.7 146.9L14.6 150.0L24.3 154.0L28.2 154.0L29.2 155.0L42.8 155.0L43.8 154.0L47.7 154.0L48.6 153.0L53.5 152.0L61.3 146.9L66.2 140.9L70.1 131.9L70.1 128.8L71.0 127.8L71.0 120.8L72.0 119.8L71.0 94.6L70.1 93.6L69.1 87.6L66.2 81.5L57.4 73.5L65.2 66.4L69.1 59.4L69.1 57.4L71.0 53.3L71.0 48.3L72.0 47.3L72.0 34.2L71.0 33.2L70.1 22.1L66.2 14.1L61.3 8.1L57.4 5.0L48.6 1.0L44.8 1.0L43.8 0.0Z"};
+const stage = document.querySelector('#stage');
+const scene = document.querySelector('#scene');
+const mode = new URLSearchParams(location.search).get('mode');
+const C = CONFIG.colors;
+const clamp = (n, lo=0, hi=1) => Math.min(hi, Math.max(lo,n));
+const progress = (f,a,b) => clamp((f-a)/(b-a));
+const mix = (a,b,p) => a+(b-a)*p;
+const easeOut = p => 1-(1-p)**3;
+function esc(s) { return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'); }
+function rect(x,y,w,h,fill,r=0,extra='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+}
+function path(d,fill,stroke='none',width=1,extra='') {
+  return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
+}
+function type(s,x,y,size,fill,w=0,opts={}) {
+  const {weight=650,family='PingFang SC, sans-serif',anchor='middle',slant=0,spacing=0}=opts;
+  const fit = w ? `textLength="${w}" lengthAdjust="spacingAndGlyphs"` : '';
+  return `<text transform="translate(${x} ${y}) skewX(${slant})" text-anchor="${anchor}" font-family="${family}" font-size="${size}" font-weight="${weight}" letter-spacing="${spacing}" fill="${fill}" ${fit}>${esc(s)}</text>`;
+}
+function line(x1,y1,x2,y2,color,width=1,extra='') {return path(`M${x1} ${y1}L${x2} ${y2}`,'none',color,width,extra);}
+function projection(w,h,q) {
+  const [x,y,u,v,s,t,a,b]=q, dx=u-s,dy=v-t,ex=a-s,ey=b-t;
+  const cx=x-u+s-a,cy=y-v+t-b, det=dx*ey-ex*dy;
+  const g=(cx*ey-ex*cy)/det, k=(dx*cy-cx*dy)/det;
+  return `matrix3d(${(u-x+g*u)/w},${(v-y+g*v)/w},0,${g/w},${(a-x+k*a)/h},${(b-y+k*b)/h},0,${k/h},0,0,1,0,${x},${y},0,1)`;
+}
+function layer(markup,w=960,h=540,q=null,style='') {
+  return `<svg class="layer" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="${q?'transform:'+projection(w,h,q)+';':''}${style}">${markup}</svg>`;
+}
+function grad(id,colors,x2='100%',y2='100%') {
+  return `<linearGradient id="${id}" x2="${x2}" y2="${y2}">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+function placeholder(x,y,w,h,round=0,kind='host',rim=true) {
+  const radius=round===true?'50%':round+'px';
+  const inner=kind==='host'? `<rect width="160" height="160" fill="url(#studio)"/><path d="M0 5H160M0 88H160M22 0V98M139 0V98" stroke="#e5e2e3" stroke-width="4" opacity=".65"/><path d="M-8 160L13 123Q26 110 59 105H101Q136 111 150 131L169 160Z" fill="#a39eaf"/><circle cx="80" cy="69" r="34" fill="#c6c1c5"/>` :
+  `<rect width="160" height="160" fill="url(#footage)"/><path d="M0 131L44 75L69 102L111 45L160 102V160H0" fill="#68747c" opacity=".55"/><circle cx="118" cy="35" r="12" fill="#dad0ba" opacity=".65"/>`;
+  return `<div class="placeholder" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${radius};${rim?'border:1.5px solid '+(C.rim||'#edd281')+';':''}"><svg width="100%" height="100%" viewBox="0 0 160 160" preserveAspectRatio="none">${inner}</svg></div>`;
+}
+function definitions(extra='') {
+  let seed=23;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  let grain='';for(let i=0;i<700;i++){const g=rand()>.5?'#fff':'#000';grain+=rect(rand()*64,rand()*64,.6+rand(),.6+rand(),g,0,`opacity="${rand()*.045}"`);}
+  const imgs=Object.keys(ART).map(k=>`<image id="art-${k}" width="1" height="1" preserveAspectRatio="none" href="${ART[k]}"/>`).join('');
+  document.querySelector('#defs').innerHTML=imgs+grad('studio',['#807e87','#c7c2c4','#797682'])+grad('footage',['#aab5bf','#77808d','#c9c1ac'])+
+    `<pattern id="grain" width="64" height="64" patternUnits="userSpaceOnUse">${grain}</pattern><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><circle cx="3" cy="3" r="1.25" fill="#fff" opacity=".08"/></pattern>`+extra;
+}
+
+const duration=4;
+// Relative travel of the two number strips, sampled at 15 Hz starting at F18.
+const travel=[[0,12,53,131,233,329,408,466,509,541,563,577,586,590,591],
+              [0,19,88,218,389,550,680,776,848,900,938,963,978,985,985]];
+const mask='<linearGradient id="fade" x2="0%" y2="100%"><stop stop-color="#000"/><stop offset=".1" stop-color="#fff"/><stop offset=".91" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="reel"><rect x="330" y="125" width="250" height="237" fill="url(#fade)"/></mask>';
+definitions(mask+grad('night',C.night,'0%','100%')+grad('tower',C.tower)+grad('year',C.year,'0%','100%')+'<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#0c0c11" opacity=".26"/></pattern>');
+function skyline(f) {
+  const view=f<9?0:f<19?1:f<32?2:3;
+  let s=rect(0,0,960,540,'url(#night)');
+  for(let i=0;i<14;i++){
+    const x=(i*83+view*61)%1050-50, w=44+(i*37)%90, y=100+(i*47+view*57)%226;
+    s+=rect(x,y,w,540-y,'url(#tower)');
+    for(let j=8;j<w;j+=9)s+=line(x+j,y+4,x+j,540,'#494147',.8,'opacity=".32"');
+  }
+  return s+rect(0,0,960,540,'url(#hatch)');
+}
+function glyph(ch,x,y,w=72,h=155) {
+  if(DIGITS[ch])return path(DIGITS[ch],C.number,'none',0,`fill-rule="evenodd" transform="translate(${x} ${y}) scale(${w/72} ${h/155})"`);
+  return `<g transform="translate(${x} ${y}) scale(1 ${h/150})">`+type(ch,0,150,188,C.number,w,{anchor:'start',family:'Impact, sans-serif',weight:900})+'</g>';
+}
+function bigYear(year) {
+  let s='';String(year).split('').forEach((c,i)=>{
+    const x=129+195*i;
+    s+=`<g transform="translate(${x} 57) scale(1 1.55)">`+type(c,0,244,305,'url(#year)',138,{anchor:'start',family:'Impact, sans-serif',weight:900})+'</g>';
+  });return s;
+}
+function reel(f,i) {
+  const start=String(CONFIG.from).padStart(2,'0')[i],end=String(CONFIG.to).padStart(2,'0')[i];
+  const steps=(Number(start)-Number(end)+10)%10;
+  const idx=clamp(f-18,0,14),a=Math.floor(idx),curve=travel[i],offset=mix(curve[a],curve[Math.min(14,a+1)],idx-a)/curve.at(-1)*steps*197;
+  let s='';for(let j=0;j<=steps;j++){const y=166+offset-j*197;if(y<363&&y+155>125)s+=glyph(String((Number(start)-j+10)%10),394+i*96,y);}
+  return s;
+}
+function draw(f) {
+  if(f>=48)return layer(rect(0,0,960,540,'#000'))+placeholder(155,0,650,540,0,'footage',false);
+  const year=f<9?CONFIG.years[1]:f<10?CONFIG.years[1]-1:f<20?CONFIG.years[0]:f<22?CONFIG.years[0]+1:f<24?CONFIG.years[0]+2:CONFIG.years[1];
+  let s=skyline(f)+'<g opacity=".70">'+bigYear(year)+'</g>';
+  if(f<11){
+    const y=f<9?0:f<10?-96:-484;
+    let nums='';String(CONFIG.cash).split('').forEach((c,i)=>nums+=glyph(c,362+i*88,166));
+    s+=`<g transform="translate(0 ${y})">`+type(CONFIG.cashLabel,480,134,30,C.label,277,{slant:-8,weight:450})+
+      `<g style="filter:drop-shadow(0 0 8px #dfd89748)">${nums}</g>`+type(CONFIG.cashUnit,655,316,58,C.label,45,{slant:-7})+type(CONFIG.coin,305,310,67,'#bc955d',48,{weight:850})+type(CONFIG.en[0],480,519,16,'#888687',414,{family:'Times New Roman',weight:400,spacing:2})+'</g>';
+  }
+  if(f>=10) {
+    const shift=f<11?312:f<12?191:f<13?36:f<14?3:0;
+    let digits=reel(f,0)+reel(f,1);
+    if(f<12)digits=glyph('6',394,166)+glyph(f<11?'7':'9',490,166)+glyph('9',394,363)+glyph('0',490,363);
+    s+=`<g transform="translate(0 ${shift})">`+type(CONFIG.label,480,134,30,C.label,154,{slant:-8,weight:450})+
+      `<g mask="url(#reel)" style="filter:drop-shadow(0 0 9px #f5f2ad60)">${digits}</g>`+
+      type(CONFIG.unit,604,318,56,C.label,44,{slant:-7,weight:850})+type(CONFIG.en[1],480,519,16,'#999497',255,{family:'Times New Roman',weight:400,spacing:2})+'</g>';
+  }
+  return layer(s);
+}
+
+let lastSample = -1;
+function renderAt(seconds) {
+  const frame = Math.min(duration * 30 - 1, Math.max(0, Math.floor(seconds * 30 + 1e-3)));
+  if(frame !== lastSample) { scene.innerHTML = draw(frame / 2); lastSample = frame; }
+  stage.dataset.frame = frame;
+}
+window.renderAt = renderAt;
+DemoShell.register(({speed}) => {
+  const clock={seconds:0};
+  renderAt(0);
+  return gsap.timeline().to(clock,{seconds:duration,duration,ease:'none',onUpdate:()=>renderAt(clock.seconds)}).timeScale(speed);
+});
+</script></body></html>

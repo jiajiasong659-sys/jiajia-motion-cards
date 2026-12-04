@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双边三层伤亡区间对照</title>
+<script>
+const CONFIG = {
+  "rows": [
+    {
+      "label": "军队阵亡人数",
+      "en": "Number of Military Fatalities",
+      "left": [
+        "200,000",
+        "300,000"
+      ],
+      "right": [
+        "100,000",
+        "150,000"
+      ]
+    },
+    {
+      "label": "平民死亡人数",
+      "en": "Civilian Death Toll",
+      "left": [
+        "1,000"
+      ],
+      "right": [
+        "15,000"
+      ]
+    },
+    {
+      "label": "战争伤亡人数",
+      "en": "War Casualties",
+      "left": [
+        "1,000,000",
+        "1,500,000"
+      ],
+      "right": [
+        "500,000",
+        "700,000"
+      ]
+    }
+  ],
+  "sides": [
+    {
+      "short": "俄",
+      "flag": "RU"
+    },
+    {
+      "short": "乌",
+      "flag": "UA"
+    }
+  ],
+  "note": "注：数字是我根据媒体报道估算的，没有权威性",
+  "chapter": {
+    "code": "score",
+    "title": "人的因素",
+    "en": "Human",
+    "sub": "伤亡情况",
+    "icon": "♙",
+    "colors": [
+      "#9b4054",
+      "#411b3b",
+      "#e6c1c9"
+    ],
+    "w": 142
+  },
+  "colors": {
+    "red": "#532723",
+    "redEnd": "#3f1010",
+    "blue": "#10213a",
+    "blueEnd": "#0c1031",
+    "band": "#343336",
+    "inactive": "#222222",
+    "num": "#eee8df",
+    "frame": "#f6e9d5",
+    "top": "#302f34"
+  },
+  "presenter": {
+    "body": "#d5d1dc",
+    "face": "#c5ae9b",
+    "hair": "#413d44",
+    "collar": "#eeeaec",
+    "mark": "",
+    "bodyPath": ""
+  },
+  "flags": {
+    "RU": [
+      "#efefed",
+      "#234395",
+      "#ab193a"
+    ],
+    "UA": [
+      "#336bb2",
+      "#f4cc34"
+    ]
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<style>
+#stage{border-radius:0;background:#222}
+#drawing{display:block;width:960px;height:540px;font-family:"PingFang SC","Hiragino Sans GB",sans-serif}
+.cn{font-weight:500;font-style:normal;letter-spacing:1.3px}
+.en{font-family:"Arial",sans-serif;font-weight:700;letter-spacing:.8px}
+.num{font-family:"DIN Condensed","Arial Narrow",sans-serif;font-weight:700}
+.badge-title{font-weight:900;letter-spacing:1px}
+</style></head><body>
+<main id="stage" aria-label="双边三层伤亡区间对照"><svg id="drawing" viewBox="0 0 960 540" role="img" aria-label="双边三层伤亡区间对照"></svg></main>
+<script>
+const $ = id => document.getElementById(id);
+const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rect = (x,y,w,h,r,fill,extra='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+const txt = (x,y,value,size,fill,extra='') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central" ${extra}>${safe(value)}</text>`;
+const group = (id,body,attrs='') => `<g id="${id}" ${attrs}>${body}</g>`;
+const path = (d,fill,extra='') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const grad = (id,a,b) => `<linearGradient id="${id}" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const sizeText = (x,y,s,size,w,color,cls='') => txt(x,y,s,size,color,`class="${cls}" textLength="${w}" lengthAdjust="spacingAndGlyphs"`);
+const clamp = x => Math.max(0,Math.min(1,x));
+const ramp = (f,a,b) => clamp((f-a)/(b-a));
+function smooth(f,a,b){const x=ramp(f,a,b);return x*x*(3-2*x);}
+const opacity = (id,v) => $(id).style.opacity=clamp(v);
+const transform = (id,v) => $(id).setAttribute('transform',v);
+function values(f,keys){
+  if(f<=keys[0][0])return keys[0].slice(1);
+  for(let i=1;i<keys.length;i++){
+    const a=keys[i-1],b=keys[i];
+    if(f<=b[0])return b.slice(1).map((x,j)=>a[j+1]+(x-a[j+1])*ramp(f,a[0],b[0]));
+  }
+  return keys.at(-1).slice(1);
+}
+const ink = CONFIG.colors;
+function field(){
+  let books='';
+  const bookColors=['#586273','#9c8e98','#ded8d0','#8c7779','#6e7884','#b7b8b8'];
+  for(let bay=0;bay<8;bay++){
+    for(let row=0;row<2;row++){
+      for(let i=0;i<7;i++){
+        const x=30+bay*125+i*12,y=17+row*128,h=66+(bay*17+i*11+row*19)%35;
+        books+=rect(x,y+99-h,9,h,1,bookColors[(i*5+bay+row)%6]);
+      }
+    }
+  }
+  return rect(0,0,960,540,0,'#c6c0b5')+rect(8,4,944,410,0,'#242124')+books+
+    Array.from({length:9},(_,i)=>rect(i*122,2,8,254,0,'#d8d6cf')).join('')+
+    [2,119,246,414].map(y=>rect(0,y,960,10,0,'#bbb9b3')).join('')+
+    rect(0,422,960,118,0,'#b5aca4');
+}
+function bust(x,y,w,h) {
+  // All sizes are relative to the video slot. Supply a local SVG path or change the badge colours in CONFIG.
+  const b=CONFIG.presenter;
+  return `<g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">`+
+    path(b.bodyPath||'M-4 104 Q0 71 30 66 L42 61 H58 L70 66 Q97 70 104 104Z',b.body)+
+    rect(43,48,16,17,3,b.face)+
+    path('M34 35 Q31 9 51 9 Q72 9 69 38 L72 64 Q61 59 59 57 H40 L31 65Z',b.hair)+
+    `<ellipse cx="51" cy="36" rx="15" ry="21" fill="${b.face}"/>`+
+    path('M41 61 L50 69 L60 61 L64 66 L52 76 L47 71 L39 67Z',b.collar)+
+    (b.mark?txt(50,86,b.mark,8,b.hair):'')+'</g>';
+}
+function flag(x,y,w,h,code,wave=false){
+  const bands=CONFIG.flags[code]||['#bbb','#555'];
+  const stripes=bands.map((c,i)=>rect(0,i*h/bands.length,w,h/bands.length+.25,0,c)).join('');
+  if(!wave)return `<g transform="translate(${x} ${y})">${stripes}</g>`;
+  const curves=bands.map((c,i)=>{
+    const top=h*i/bands.length,bot=h*(i+1)/bands.length+.2;
+    return path(`M0 ${top} C${w*.28} ${top-h*.12} ${w*.7} ${top+h*.14} ${w} ${top+h*.07} l-3 ${h/bands.length} C${w*.61} ${bot+h*.16} ${w*.23} ${bot-h*.1} 0 ${bot}Z`,c);
+  }).join('');
+  return `<g transform="translate(${x} ${y})">${curves}`+path(`M0 0 Q${w*.3} -4 ${w} 3 l-3 ${h} Q${w*.35} ${h-4} 0 ${h}Z`,'url(#silk)')+'</g>';
+}
+function chapter(){
+  const b=CONFIG.chapter;
+  if(!b)return '';
+  const colors=b.colors,w=b.w;
+  let mark='',plate='',label='';
+  if(b.code==='asset'){
+    mark=path('M14 421V343','none','stroke="#929695" stroke-width="1.2"')+flag(15,350,45,26,'RU',true)+
+      sizeText(37,401,'俄',30,34,'#394550','badge-title');
+    let chips='';
+    for(let i=0;i<30;i++){
+      const x=(i*43)%w,y=414+(i*17)%65;
+      chips+=path(`M${x} ${y}l8 -4 -4 9 11 -6`,'none','stroke="#c0e7f3" stroke-width=".6" opacity=".65"');
+    }
+    plate=path('M-6 424L6 414 16 417 20 411 36 415 50 412 68 415 82 410 99 415 121 413 131 421 126 435 131 447 127 455 129 474 120 482 105 478 102 485 91 481 80 486 69 481 59 485 41 480 23 484 12 480 6 486 -3 478Z','url(#chapterFill)','stroke="#86c0d2" stroke-width="1.5"')+chips+
+      rect(7,423,w-14,51,4,'none','stroke="#cfe4e6" stroke-opacity=".43"')+rect(10,426,w-20,45,3,'none','stroke="#b8d1d5" stroke-opacity=".38"');
+    label=sizeText(65,446,b.title,23,93,colors[2],'cn')+sizeText(64,464,b.en,8,61,colors[2],'en');
+  }else{
+    if(b.code==='rate'){
+      mark='<circle cx="29" cy="397" r="19" fill="#1b1c1d" stroke="#7d7d7d" stroke-width=".8"/><ellipse cx="29" cy="397" rx="7" ry="12" fill="none" stroke="#888"/><circle cx="29" cy="397" r="12" fill="none" stroke="#888"/>'+path('M17 397h24 M20 390q9 5 18 0 M20 404q9 -5 18 0','none','stroke="#888" stroke-width=".8"');
+    }else{
+      mark=path('M13 419l3 -6 3 -40 -4 -7 4 -7 8 -5 13 1 8 6 -1 8 -5 6 -2 39 6 5Z','#848481','stroke="#a2a19e" stroke-width=".8"')+
+        path('M18 364q12 6 27 1 M22 375l-2 34 M35 378l-3 34','none','stroke="#606260"');
+    }
+    plate=path(`M-5 421 H${w-10} Q${w-6} 421 ${w-5} 426 L${w+3} 477 Q${w+3} 483 ${w-3} 483 H-5Z`,'url(#chapterFill)');
+    if(b.code==='score'){
+      const chars=Array.from(b.title);
+      label=txt(36,451,chars.shift(),50,colors[2],'font-family="Songti SC,serif" font-weight="bold" font-style="italic"')+
+        sizeText(90,447,chars.join(''),25,69,colors[2],'cn')+txt(106,468,b.en,8,colors[2],'class="en"');
+    }else{
+      label=sizeText(w/2-3,448,b.title,27,w-39,colors[2],'badge-title')+txt(w/2-1,468,b.en,8,colors[2],'letter-spacing="1.2"');
+    }
+  }
+  return path('M-8 369 H53 Q56 369 57 373 L86 502 Q87 506 82 506 H-8Z','#151318bb','stroke="#ababaa" stroke-width=".5"')+
+    mark+plate+label+txt(42,494,b.sub,11,'#aba3a3','font-weight="700" letter-spacing="2"');
+}
+function baseDefs(){
+  const c=CONFIG.chapter;
+  return `<defs id="defs"><clipPath id="roundHost"><circle cx="50" cy="50" r="49"/></clipPath>
+  <linearGradient id="silk"><stop stop-color="#000" stop-opacity=".26"/><stop offset=".22" stop-color="#fff" stop-opacity=".18"/><stop offset=".43" stop-color="#000" stop-opacity=".32"/><stop offset=".72" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#111" stop-opacity=".24"/></linearGradient>`+
+  (c?grad('chapterFill',...c.colors):'')+'</defs>';
+}
+function mount(defs,scene){$('drawing').innerHTML=baseDefs()+defs+scene;}
+function play(duration,paint){
+  window.renderAt=seconds=>paint(Math.round(Math.max(0,Math.min(duration,Number(seconds)||0))*15000)/1000);
+  DemoShell.register(({speed})=>{
+    const clock={seconds:0};
+    window.renderAt(0);
+    return gsap.timeline().to(clock,{seconds:duration,duration,ease:'none',onUpdate:()=>window.renderAt(clock.seconds)}).timeScale(speed);
+  });
+}
+
+const bands=[34,177.5,323], xPos=[64,655.5];
+const revealFrames=[[99,20],[187,161],[277,251]];
+const defs=`<defs>${grad('left',ink.red,ink.redEnd)}${grad('right',ink.blue,ink.blueEnd)}${grad('redRim','#d94f51','#421c25')}${grad('blueRim','#29244c','#7668cf')}
+<filter id="numGlow" x="-.2" y="-.4" width="1.4" height="1.8"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+function mediaScene(index){
+  // Six replaceable, low-contrast geometric footage slots; keep the original cuts underneath the overlay.
+  const tones=[['#48464c','#343137','#77777d'],['#454642','#252a29','#62717b'],['#595450','#333135','#77736e'],['#666965','#383936','#615956'],['#29292d','#1c1d1e','#52515b'],['#46413e','#272526','#68565b'],['#85898b','#585c61','#a3a8ab']];
+  const [bg,shade,light]=tones[index];
+  let art=rect(0,0,960,540,0,bg);
+  if(index===0||index===1){
+    for(let j=0;j<6;j++)for(let i=-1;i<17;i++){
+      const x=i*(44+j*2)+(j%2)*16,y=60+j*52-i*6;
+      art+=rect(x,y,40+j,48,1,(i+j)%3?shade:light,'opacity=".58"')+rect(x+4,y+5,28,29,0,bg);
+    }
+  }else{
+    art+=path('M0 237L94 197 148 215 260 174 310 183 413 154 605 195 744 170 960 214V540H0Z',shade);
+    for(let i=0;i<35;i++){
+      const x=(i*137)%990,y=190+(i*31)%245;
+      art+=rect(x,y,9+i%17,20+i%39,1,i%3===0?bg:light,'opacity=".46"');
+    }
+    if(index===5)art+=path('M534 0L635 55 673 540H505Z',light,'opacity=".42"');
+  }
+  return art+rect(0,0,960,540,0,'#100e12','opacity=".38"');
+}
+function scoreCell(r,s){
+  const row=CONFIG.rows[r],side=CONFIG.sides[s],x=xPos[s],y=bands[r],labelX=s===0?x+56:x+181,numX=s===0?x+168:x+69;
+  const nums=s===0?row.left:row.right;
+  const number=nums.length===1?
+    sizeText(numX-44,y+26,'≈',26,20,ink.num,'num')+sizeText(numX,y+66,nums[0],52,Math.min(107,nums[0].length*17),ink.num,'num'):
+    sizeText(numX,y+37,nums[0],34,nums[0].length*13.6,ink.num,'num')+sizeText(numX,y+62,'～',26,26,ink.num,'num')+sizeText(numX,y+87,nums[1],34,nums[1].length*13.6,ink.num,'num');
+  const stamp=txt(labelX,y+52,side.short,69,'#a99e95','font-weight="950" opacity=".22" font-style="italic"')+
+    sizeText(labelX,y+95,row.label,11,65,'#bdb6ab','cn');
+  const cell=`${r}${s}`;
+  return group('cell'+cell,rect(x,y,237.5,125.5,3,'#141315','fill-opacity=".86" stroke="#7d7771" stroke-opacity=".6"')+
+    stamp+rect(numX-48,y+22,96,83,2,'#8c857f','opacity=".22"')+
+    group('face'+cell,rect(x,y,237.5,125.5,3,s===0?'url(#left)':'url(#right)',`fill-opacity=".89" stroke="${ink.frame}" stroke-width="1.7"`)+
+    stamp+flag(labelX-21,y+36,s===0?52:40,29,side.flag,true)+`<g opacity=".43" filter="url(#numGlow)">${number}</g>`+number));
+}
+const scoreScene=bands.map((y,r)=>{
+  const row=CONFIG.rows[r];
+  return group('row'+r,group('label'+r,rect(54,y-8,849,142,9,ink.band,'opacity=".67"')+
+    group('title'+r,sizeText(480,y+48,row.label,48,264,'#efefec','cn')+
+    txt(480,y+92,row.en,14,'#e9e6e0','class="en" letter-spacing="1.5"')))+
+    scoreCell(r,0)+scoreCell(r,1));
+}).join('');
+mount(defs,Array.from({length:7},(_,i)=>group('broll'+i,mediaScene(i))).join('')+
+  group('studio',field()+bust(253,-38,456,617))+group('black',rect(0,0,960,540,0,'#17161b','opacity=".12"'))+
+  group('matrix',scoreScene)+rect(0,0,13,540,0,'url(#redRim)','id="redEdge"')+
+  rect(947,0,13,540,0,'url(#blueRim)','id="blueEdge"')+group('chapter',chapter())+
+  sizeText(125,524,CONFIG.note,10,221,'#e7e4df','cn'));
+function paintScore(f){
+  const state=f<20?0:f<44?1:f<59?2:f<118?3:f<178?4:f<237?5:f<266?2:f<296?5:6;
+  const studio=(f>=203&&f<237)||f>=315;
+  for(let i=0;i<7;i++)opacity('broll'+i,i===state&&!studio?1:0);
+  opacity('studio',studio?1:0);
+  const final=smooth(f,296,302),third=smooth(f,200,205);
+  transform('matrix',`translate(0 ${values(f,[[200,0],[201,-2],[202,-21],[203,-36],[204,-42],[205,-43],[297,-43],[298,-35],[299,-22],[300,-10],[301,-2],[302,0]])[0]})`);
+  for(let r=0;r<3;r++){
+    const appear=[1,smooth(f,118,125),third][r],retire=[smooth(f,118,125),third,0][r];
+    opacity('row'+r,appear);
+    opacity('label'+r,(1-retire)*(1-final));
+    opacity('title'+r,1-.68*smooth(f,revealFrames[r][1],revealFrames[r][1]+4));
+    for(let s=0;s<2;s++){
+      const tag=`${r}${s}`,a=revealFrames[r][s];
+      opacity('face'+tag,smooth(f,a,a+4));
+      const gray=retire*(1-final);
+      $('cell'+tag).style.filter=`grayscale(${gray}) brightness(${1-.34*gray})`;
+    }
+  }
+  opacity('chapter',1-smooth(f,296,302));
+  opacity('redEdge',f>=59&&f<118||f>=178&&f<203||f>=266?1:0);
+  opacity('blueEdge',f<59||f>=142&&f<178||f>=237&&f<266||f>=298?1:0);
+}
+play(26,paintScore);
+
+</script></body></html>

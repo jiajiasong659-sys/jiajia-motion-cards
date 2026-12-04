@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>佳佳AI享乐派 · 会员专属对标动效知识库</title>
+<style>
+  :root {
+    --bg: #0E1013;
+    --card: #16191F;
+    --border: rgba(255,255,255,0.10);
+    --text: #F4F1EA;
+    --muted: rgba(244,241,234,0.65);
+    --gold: #F5B83D;
+    --gold-dim: rgba(245,184,61,0.16);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 "PingFang SC", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  /* 会员口令门禁 */
+  #gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 20%, rgba(245,184,61,0.10), transparent 55%), var(--bg);
+  }
+  #gate[hidden] { display: none; }
+  .gate-box {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid rgba(245,184,61,0.35);
+    border-radius: 16px;
+    padding: 36px 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(245,184,61,0.08);
+    text-align: center;
+  }
+  .gate-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .gate-box h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+  .gate-box p {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gate-form input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0B0D10;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    text-align: center;
+  }
+  .gate-form input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,184,61,0.18);
+  }
+  .gate-form button {
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--gold);
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .gate-form button:hover { filter: brightness(1.06); }
+  #gate-err {
+    min-height: 20px;
+    margin-top: 10px;
+    color: #ff7b7b;
+    font-size: 13px;
+  }
+  /* 主画廊 */
+  main {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 40px clamp(16px, 4vw, 56px) 72px;
+  }
+  main[hidden] { display: none; }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-tag {
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 40px);
+    letter-spacing: -0.03em;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .toolbar input, .toolbar select {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .toolbar input { width: 220px; }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--gold); }
+  .count-pill {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr));
+    gap: 28px 22px;
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: border-color .2s ease;
+  }
+  article:hover { border-color: rgba(245,184,61,0.45); }
+  iframe {
+    border: 0;
+    background: #0B0D10;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+  }
+  h2 {
+    font-size: 18px;
+    margin: 12px 0 4px;
+    color: var(--text);
+  }
+  article p {
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-size: 13.5px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    font-size: 13px;
+  }
+  a {
+    color: var(--gold);
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; }
+  .copy-slug {
+    margin-left: auto;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .copy-slug:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-badge">佳佳 AI 享乐派 · 会员专属</div>
+    <h1>佳佳对标动效知识库</h1>
+    <p>收录 189+ 张 16:9 精工活播动效卡<br>请输入抖音会员粉丝群置顶访问口令</p>
+    <form class="gate-form" id="gate-form">
+      <input id="pass-input" type="password" placeholder="输入会员访问口令" autocomplete="off" required>
+      <button type="submit">进入在线活播画廊</button>
+    </form>
+    <div id="gate-err"></div>
+  </div>
+</div>
+
+<main id="app" hidden>
+  <header>
+    <div>
+      <div class="brand-tag">佳佳 AI 享乐派 · 会员专属在线活播画廊</div>
+      <h1>佳佳对标动效知识库</h1>
+    </div>
+    <div class="toolbar">
+      <input id="search-input" type="search" placeholder="搜动效标题 / 场景 / 卡名…">
+      <select id="intent-select" aria-label="口播语义">
+        <option value="">全部口播语义</option>
+        <option value="hook_compare">对比开场</option>
+        <option value="progressive_flow">流程展开</option>
+        <option value="data_impact">数据冲击</option>
+        <option value="demo_focus">操作聚焦</option>
+        <option value="list_check">清单划除</option>
+        <option value="emphasis_text">文字强调</option>
+        <option value="cta_end">片尾引导</option>
+      </select>
+      <span class="count-pill" id="count-pill">0 张</span>
+    </div>
+  </header>
+  <section>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="倾斜作品墙与账号数据" data-src="./demos/fred-hero-wall-stat/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>倾斜作品墙与账号数据</h2><p>开场先亮成果，再给出账号数据佐证。</p><nav><a href="./demos/fred-hero-wall-stat/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-hero-wall-stat">复制卡名 · fred-hero-wall-stat</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="双 KPI 接力与工作台" data-src="./demos/fred-dual-kpi-workbench/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双 KPI 接力与工作台</h2><p>演示从人工发需求到 AI 独立交付。</p><nav><a href="./demos/fred-dual-kpi-workbench/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-dual-kpi-workbench">复制卡名 · fred-dual-kpi-workbench</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="痛点划除与决策三联卡" data-src="./demos/fred-strikethrough-trio/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>痛点划除与决策三联卡</h2><p>列出省掉的苦差事，或在片尾逐条抬升决策价值。</p><nav><a href="./demos/fred-strikethrough-trio/index.html">独立播放</a><a href="./demos/fred-strikethrough-trio/index.html?mode=pain">痛点模式</a><a href="./demos/fred-strikethrough-trio/index.html?mode=closing">收尾模式</a><button type="button" class="copy-slug" data-slug="fred-strikethrough-trio">复制卡名 · fred-strikethrough-trio</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="预览标红与局部返修" data-src="./demos/fred-review-timeline-fix/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>预览标红与局部返修</h2><p>演示从标记问题到确认局部返修完成。</p><nav><a href="./demos/fred-review-timeline-fix/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-review-timeline-fix">复制卡名 · fred-review-timeline-fix</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="五行双列时间总账" data-src="./demos/fred-time-ledger-summary/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>五行双列时间总账</h2><p>逐行交代人工和后台时间，再收成总计。</p><nav><a href="./demos/fred-time-ledger-summary/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-time-ledger-summary">复制卡名 · fred-time-ledger-summary</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="四路并行流水线" data-src="./demos/fred-parallel-pipelines/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四路并行流水线</h2><p>用 2×2 工作流说明多任务并行与生产吞吐。</p><nav><a href="./demos/fred-parallel-pipelines/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-parallel-pipelines">复制卡名 · fred-parallel-pipelines</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="双实拍与满宽红条" data-src="./demos/fred-contrast-bar-reveal/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双实拍与满宽红条</h2><p>把一天到两天的占用与 15 分钟人工投入放在同一画面。</p><nav><a href="./demos/fred-contrast-bar-reveal/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-contrast-bar-reveal">复制卡名 · fred-contrast-bar-reveal</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="24 小时表盘与连续出片" data-src="./demos/fred-clock-24h-pipeline/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>24 小时表盘与连续出片</h2><p>用半小时人工投入与连续出片解释全天自动化产能。</p><nav><a href="./demos/fred-clock-24h-pipeline/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-clock-24h-pipeline">复制卡名 · fred-clock-24h-pipeline</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="六步导航与声波字幕对齐" data-src="./demos/fred-step-bar-waveform-align/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>六步导航与声波字幕对齐</h2><p>讲到配音或字幕校准时，用播放头和带时间码的文本格展示对齐过程。</p><nav><a href="./demos/fred-step-bar-waveform-align/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-step-bar-waveform-align">复制卡名 · fred-step-bar-waveform-align</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="20 小时到 30 分钟" data-src="./demos/fred-before-after-arrow/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>20 小时到 30 分钟</h2><p>在流程讲解收束时，划去旧耗时，再揭示新的人工投入。</p><nav><a href="./demos/fred-before-after-arrow/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-before-after-arrow">复制卡名 · fred-before-after-arrow</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="跨夜剪辑与发布里程碑" data-src="./demos/fred-overnight-timeline/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>跨夜剪辑与发布里程碑</h2><p>按时间还原从夜间交办、剪完到发布的六个节点。</p><nav><a href="./demos/fred-overnight-timeline/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-overnight-timeline">复制卡名 · fred-overnight-timeline</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="效率、质量、速度三列指标" data-src="./demos/fred-three-pillar-metrics/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>效率、质量、速度三列指标</h2><p>案例收尾时，逐列交代投入、传播效果与出片速度。</p><nav><a href="./demos/fred-three-pillar-metrics/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-pillar-metrics">复制卡名 · fred-three-pillar-metrics</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="规则手册与决定日志" data-src="./demos/fred-rules-log-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>规则手册与决定日志</h2><p>把两条口头反馈收到手册里，再展示规则累计与最新记录。</p><nav><a href="./demos/fred-rules-log-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-rules-log-card">复制卡名 · fred-rules-log-card</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="两个原因与翻面纠正" data-src="./demos/fred-two-reasons-drop/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>两个原因与翻面纠正</h2><p>先指出两个常见问题，再分别翻面揭示对应做法。</p><nav><a href="./demos/fred-two-reasons-drop/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-two-reasons-drop">复制卡名 · fred-two-reasons-drop</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="逐项自检与逐秒扫片" data-src="./demos/fred-audit-check-sweep/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>逐项自检与逐秒扫片</h2><p>讲交付验收时，先给出逐项检查结果，再展示逐秒看片的证据。</p><nav><a href="./demos/fred-audit-check-sweep/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-audit-check-sweep">复制卡名 · fred-audit-check-sweep</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="对标拆片与逐项纠偏" data-src="./demos/fred-benchmark-checklist-diff/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>对标拆片与逐项纠偏</h2><p>用同屏对比逐项说明片子差在哪、改到哪。</p><nav><a href="./demos/fred-benchmark-checklist-diff/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-benchmark-checklist-diff">复制卡名 · fred-benchmark-checklist-diff</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="三项人工分工与逐字稿迭代" data-src="./demos/fred-three-roles-cards/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三项人工分工与逐字稿迭代</h2><p>说明自己负责哪三件事，再用实际修改意见和版本历史展示改稿过程。</p><nav><a href="./demos/fred-three-roles-cards/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-roles-cards">复制卡名 · fred-three-roles-cards</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="绕远曲线与代码直达" data-src="./demos/fred-detour-vs-shortcut/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>绕远曲线与代码直达</h2><p>对照让 AI 操作剪辑界面与直接写代码两条路径。</p><nav><a href="./demos/fred-detour-vs-shortcut/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-detour-vs-shortcut">复制卡名 · fred-detour-vs-shortcut</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="三款 AI 编程工具横评开场" data-src="./demos/fred-three-tools-opening/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三款 AI 编程工具横评开场</h2><p>在开场依次点出三个比较对象，落到观众要解决的选择题。</p><nav><a href="./demos/fred-three-tools-opening/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-tools-opening">复制卡名 · fred-three-tools-opening</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="四部分大纲导览" data-src="./demos/fred-four-part-roadmap/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四部分大纲导览</h2><p>介绍节目结构时，用四个象限对应四段口播，并让刚讲过的部分退暗。</p><nav><a href="./demos/fred-four-part-roadmap/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-four-part-roadmap">复制卡名 · fred-four-part-roadmap</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="额度波动时间线与警示卡" data-src="./demos/fred-fluctuation-timeline-chart/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>额度波动时间线与警示卡</h2><p>讲额度或表现反复变化，用节点对应每次变化，在异常点补上警示。</p><nav><a href="./demos/fred-fluctuation-timeline-chart/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-fluctuation-timeline-chart">复制卡名 · fred-fluctuation-timeline-chart</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="三档订阅价格与权益矩阵" data-src="./demos/fred-pricing-tier-matrix/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三档订阅价格与权益矩阵</h2><p>按预算从低到高对齐价格、额度和附赠项目，展示每档的购买取舍。</p><nav><a href="./demos/fred-pricing-tier-matrix/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-pricing-tier-matrix">复制卡名 · fred-pricing-tier-matrix</button></nav></article>
+<article data-intent="cta_end" data-collection="stage3"><iframe loading="lazy" title="三栏抄作业决策与三端分工" data-src="./demos/fred-decision-cheat-sheet/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三栏抄作业决策与三端分工</h2><p>先按需求给出工具选择，再揭示三端分工与共用规则。</p><nav><a href="./demos/fred-decision-cheat-sheet/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-decision-cheat-sheet">复制卡名 · fred-decision-cheat-sheet</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="素材四格与成片镜头计数" data-src="./demos/fred-media-grid-counter/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>素材四格与成片镜头计数</h2><p>从素材规模讲到筛选结果，用两个计数交代投入与产出。</p><nav><a href="./demos/fred-media-grid-counter/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-media-grid-counter">复制卡名 · fred-media-grid-counter</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="鼓点扫描与逐字歌词对齐" data-src="./demos/fred-beat-bars-sync/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>鼓点扫描与逐字歌词对齐</h2><p>解释剪辑如何跟住鼓点，再放大预览展示歌词落字。</p><nav><a href="./demos/fred-beat-bars-sync/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-beat-bars-sync">复制卡名 · fred-beat-bars-sync</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="六版迭代与云端算力" data-src="./demos/fred-version-rail-gpu/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>六版迭代与云端算力</h2><p>回顾修改版本，依次展示两类修错和最终出片算力。</p><nav><a href="./demos/fred-version-rail-gpu/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-version-rail-gpu">复制卡名 · fred-version-rail-gpu</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="四项 MV 效果封装为 Skill" data-src="./demos/fred-four-card-skill-pack/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四项 MV 效果封装为 Skill</h2><p>讲完制作过程后，汇总可供下次复用的四种效果。</p><nav><a href="./demos/fred-four-card-skill-pack/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-four-card-skill-pack">复制卡名 · fred-four-card-skill-pack</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="误区划除与职务纠偏" data-src="./demos/fred-myth-bust-fact-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>误区划除与职务纠偏</h2><p>先划掉流传说法，再逐项交代官方口径与例外。</p><nav><a href="./demos/fred-myth-bust-fact-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-myth-bust-fact-card">复制卡名 · fred-myth-bust-fact-card</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="公告荧光笔与公开声明" data-src="./demos/fred-press-highlight-quote/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>公告荧光笔与公开声明</h2><p>引用公告原文时扫亮关键句，切到声明模式可突出一句回应。</p><nav><a href="./demos/fred-press-highlight-quote/index.html">独立播放</a><a href="./demos/fred-press-highlight-quote/index.html?mode=doc">公告模式</a><a href="./demos/fred-press-highlight-quote/index.html?mode=quote">声明模式</a><button type="button" class="copy-slug" data-slug="fred-press-highlight-quote">复制卡名 · fred-press-highlight-quote</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="股价暴跌面积折线" data-src="./demos/fred-stock-drop-area-chart/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>股价暴跌面积折线</h2><p>沿价格曲线讲清从高点到低点的跌幅。</p><nav><a href="./demos/fred-stock-drop-area-chart/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-stock-drop-area-chart">复制卡名 · fred-stock-drop-area-chart</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="估值重定价滑杆" data-src="./demos/fred-valuation-slider-compare/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>估值重定价滑杆</h2><p>比较两套估值逻辑，用滑块落点表现市场定价的改变。</p><nav><a href="./demos/fred-valuation-slider-compare/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-valuation-slider-compare">复制卡名 · fred-valuation-slider-compare</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="三层影响与逐条结论" data-src="./demos/fred-three-tier-impact-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三层影响与逐条结论</h2><p>分层讲影响，先揭示三个变化，再逐条给出行业结论。</p><nav><a href="./demos/fred-three-tier-impact-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-tier-impact-bars">复制卡名 · fred-three-tier-impact-bars</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="左右盲测聚焦与翻牌揭晓" data-src="./demos/fred-blind-test-reveal/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>左右盲测聚焦与翻牌揭晓</h2><p>先让观众猜 A、B，再分别放大两个作品，最后翻牌揭晓模型。</p><nav><a href="./demos/fred-blind-test-reveal/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-blind-test-reveal">复制卡名 · fred-blind-test-reveal</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="黑白分屏章节转场" data-src="./demos/fred-split-chapter-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>黑白分屏章节转场</h2><p>切换盲测轮次时，用大编号和裁切标题隔开前后两个示例。</p><nav><a href="./demos/fred-split-chapter-card/index.html">独立播放</a><a href="./demos/fred-split-chapter-card/index.html?mode=01">章节 01</a><a href="./demos/fred-split-chapter-card/index.html?mode=03">章节 03</a><button type="button" class="copy-slug" data-slug="fred-split-chapter-card">复制卡名 · fred-split-chapter-card</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="双卡诊断与挤字划错" data-src="./demos/fred-two-flaws-callout/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双卡诊断与挤字划错</h2><p>先演示小字如何塞满画面，再用容器收窄、折行和红线指出第二个问题。</p><nav><a href="./demos/fred-two-flaws-callout/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-two-flaws-callout">复制卡名 · fred-two-flaws-callout</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="三条剪辑规则与成果" data-src="./demos/fred-rules-check-result/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三条剪辑规则与成果</h2><p>读出三条可执行的约束，逐条勾选后展示它们带来的排版结果。</p><nav><a href="./demos/fred-rules-check-result/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-rules-check-result">复制卡名 · fred-rules-check-result</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="百分比区间与双支柱结论" data-src="./demos/fred-range-stat-verdict/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>百分比区间与双支柱结论</h2><p>用错峰计数给出能力区间，或切到双卡说明决定结果的两个因素。</p><nav><a href="./demos/fred-range-stat-verdict/index.html">独立播放</a><a href="./demos/fred-range-stat-verdict/index.html?mode=range">区间结论</a><a href="./demos/fred-range-stat-verdict/index.html?mode=pillars">双支柱结论</a><button type="button" class="copy-slug" data-slug="fred-range-stat-verdict">复制卡名 · fred-range-stat-verdict</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="首日爆发数据看板" data-src="./demos/fred-bento-launch-metrics/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>首日爆发数据看板</h2><p>用同一块看板依次交代销量、媒体评分和社会热度。</p><nav><a href="./demos/fred-bento-launch-metrics/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-bento-launch-metrics">复制卡名 · fred-bento-launch-metrics</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="两套 AI 的分叉对照" data-src="./demos/fred-concept-fork-compare/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>两套 AI 的分叉对照</h2><p>先解释沿用的旧概念，再逐项划去新概念不包含的做法。</p><nav><a href="./demos/fred-concept-fork-compare/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-concept-fork-compare">复制卡名 · fred-concept-fork-compare</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="源头、传导与买单" data-src="./demos/fred-three-step-causal-chain/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>源头、传导与买单</h2><p>解释上游需求怎样经过中间环节，最终改变消费者的支出。</p><nav><a href="./demos/fred-three-step-causal-chain/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-step-causal-chain">复制卡名 · fred-three-step-causal-chain</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="PS5 逆周期价格曲线与调价明细" data-src="./demos/fred-counter-trend-chart-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>PS5 逆周期价格曲线与调价明细</h2><p>先交代通常的价格走势，再用实际曲线和四笔变动给出反例。</p><nav><a href="./demos/fred-counter-trend-chart-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-counter-trend-chart-bars">复制卡名 · fred-counter-trend-chart-bars</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="三个时代的创作门槛" data-src="./demos/fred-three-era-timeline/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三个时代的创作门槛</h2><p>按过去、现在和未来讲清创作门槛的变化，保留前一代供横向比较。</p><nav><a href="./demos/fred-three-era-timeline/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-era-timeline">复制卡名 · fred-three-era-timeline</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="史上最大的 IPO · 横向排行" data-src="./demos/fred-horizontal-ranking-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>史上最大的 IPO · 横向排行</h2><p>在同一张榜上先铺开历史标的，再用榜首和第二名交代募资差距。</p><nav><a href="./demos/fred-horizontal-ranking-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-horizontal-ranking-bars">复制卡名 · fred-horizontal-ranking-bars</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="四期收入增长柱图" data-src="./demos/fred-exponential-bar-growth/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四期收入增长柱图</h2><p>逐期报收入，在观众看清前三期后，用末期金柱交代增长幅度。</p><nav><a href="./demos/fred-exponential-bar-growth/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-exponential-bar-growth">复制卡名 · fred-exponential-bar-growth</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="一枚银币与九枚金币" data-src="./demos/fred-multiplier-coin-grid/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>一枚银币与九枚金币</h2><p>讲同一批客户的消费变化，用可数的币阵把留存率换成倍数。</p><nav><a href="./demos/fred-multiplier-coin-grid/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-multiplier-coin-grid">复制卡名 · fred-multiplier-coin-grid</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="净亏损构成与结论回扣" data-src="./demos/fred-stacked-bar-breakdown/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>净亏损构成与结论回扣</h2><p>先拆开亏损总额，讲完原因后再回到同一图表收束结论。</p><nav><a href="./demos/fred-stacked-bar-breakdown/index.html">独立播放</a><a href="./demos/fred-stacked-bar-breakdown/index.html?mode=breakdown">分项拆解</a><a href="./demos/fred-stacked-bar-breakdown/index.html?mode=recap">结论回扣</a><button type="button" class="copy-slug" data-slug="fred-stacked-bar-breakdown">复制卡名 · fred-stacked-bar-breakdown</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="募资与承诺金额 · 百格占比" data-src="./demos/fred-waffle-ratio-grid/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>募资与承诺金额 · 百格占比</h2><p>先给两个金额和一百格共同分母，再让观众看见能覆盖多少。</p><nav><a href="./demos/fred-waffle-ratio-grid/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-waffle-ratio-grid">复制卡名 · fred-waffle-ratio-grid</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="AI 工具三层楼全景地图" data-src="./demos/fred-layered-stack-map/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>AI 工具三层楼全景地图</h2><p>先交代模型、Agent 和平台的分工，再把镜头收回当前要讲的一层。</p><nav><a href="./demos/fred-layered-stack-map/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-layered-stack-map">复制卡名 · fred-layered-stack-map</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="文字接龙与候选词概率" data-src="./demos/fred-token-prob-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>文字接龙与候选词概率</h2><p>先让观众猜句尾的字，再公开四个候选词和概率，最后把胜出的字填回原句。</p><nav><a href="./demos/fred-token-prob-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-token-prob-bars">复制卡名 · fred-token-prob-bars</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="任务时长倍增趋势线" data-src="./demos/fred-doubling-trend-line/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>任务时长倍增趋势线</h2><p>沿对数时间轴解释任务时长的增长，先读周期，再揭晓端点和测量上限。</p><nav><a href="./demos/fred-doubling-trend-line/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-doubling-trend-line">复制卡名 · fred-doubling-trend-line</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="Agent 三节点闭环" data-src="./demos/fred-agent-loop-cycle/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>Agent 三节点闭环</h2><p>先引用一句定义，再跟着大脑、工具、结果三个节点解释反馈怎样触发下一轮。</p><nav><a href="./demos/fred-agent-loop-cycle/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-agent-loop-cycle">复制卡名 · fred-agent-loop-cycle</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="模型聚合平台双枢纽" data-src="./demos/fred-hub-spoke-orbit/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>模型聚合平台双枢纽</h2><p>先报两个聚合入口，再让十二个模型围成一圈，最后回到整张工具地图。</p><nav><a href="./demos/fred-hub-spoke-orbit/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-hub-spoke-orbit">复制卡名 · fred-hub-spoke-orbit</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="文件夹里的四坑清单" data-src="./demos/fred-folder-skill-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>文件夹里的四坑清单</h2><p>用一句话引出工具包，先让观众看清四个内容，再盖章交代领取条件。</p><nav><a href="./demos/fred-folder-skill-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-folder-skill-card">复制卡名 · fred-folder-skill-card</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="夜间请求波峰与时段高亮" data-src="./demos/fred-hourly-spike-window/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>夜间请求波峰与时段高亮</h2><p>报出总量后，把注意力引向一个安静但持续有活动的时段。</p><nav><a href="./demos/fred-hourly-spike-window/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-hourly-spike-window">复制卡名 · fred-hourly-spike-window</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="双指令与分级审计清单" data-src="./demos/fred-prompt-to-audit-list/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双指令与分级审计清单</h2><p>展示输入的两条指令，再用分级结果和逐项修复交代执行进度。</p><nav><a href="./demos/fred-prompt-to-audit-list/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-prompt-to-audit-list">复制卡名 · fred-prompt-to-audit-list</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="终端访问日志与三次封禁" data-src="./demos/fred-terminal-log-callouts/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>终端访问日志与三次封禁</h2><p>讲一次反复发生的异常，用左侧日志说明节奏，右侧逐次给出处理结果。</p><nav><a href="./demos/fred-terminal-log-callouts/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-terminal-log-callouts">复制卡名 · fred-terminal-log-callouts</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="浅底四宫格战果复盘" data-src="./demos/fred-light-kpi-quad/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>浅底四宫格战果复盘</h2><p>在复盘末尾口播四项结果，让每张卡在对应数字被念到时出现。</p><nav><a href="./demos/fred-light-kpi-quad/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-light-kpi-quad">复制卡名 · fred-light-kpi-quad</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="七步流水线与联动预览" data-src="./demos/fred-vertical-pipeline-preview/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>七步流水线与联动预览</h2><p>讲解剪辑流程时，逐步给出每一步的产物，最后退回全流程总览。</p><nav><a href="./demos/fred-vertical-pipeline-preview/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-vertical-pipeline-preview">复制卡名 · fred-vertical-pipeline-preview</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="侧悬六项验收清单" data-src="./demos/fred-sidecar-checklist-ticks/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>侧悬六项验收清单</h2><p>播放样片时，逐条核对事先规定的六项要求。</p><nav><a href="./demos/fred-sidecar-checklist-ticks/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-sidecar-checklist-ticks">复制卡名 · fred-sidecar-checklist-ticks</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="三选手双设备评分揭晓" data-src="./demos/fred-three-way-score-reveal/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三选手双设备评分揭晓</h2><p>盲测结束后，先揭晓选手身份，再公布该选手的得分。</p><nav><a href="./demos/fred-three-way-score-reveal/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-way-score-reveal">复制卡名 · fred-three-way-score-reveal</button></nav></article>
+<article data-intent="cta_end" data-collection="stage3"><iframe loading="lazy" title="评论区发送胶囊" data-src="./demos/fred-comment-cta-pill/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>评论区发送胶囊</h2><p>片尾给出一个短关键词，引导观众到评论区发送。</p><nav><a href="./demos/fred-comment-cta-pill/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-comment-cta-pill">复制卡名 · fred-comment-cta-pill</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="六章节测评导览" data-src="./demos/fred-six-chapter-grid/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>六章节测评导览</h2><p>开场快速预告六个测评环节，让观众提前建立章节顺序。</p><nav><a href="./demos/fred-six-chapter-grid/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-six-chapter-grid">复制卡名 · fred-six-chapter-grid</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="双型号规格与降价对比" data-src="./demos/fred-spec-price-table/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双型号规格与降价对比</h2><p>先交代型号定位，再按讲解顺序比较上下文、旧价、新价与价差。</p><nav><a href="./demos/fred-spec-price-table/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-spec-price-table">复制卡名 · fred-spec-price-table</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="代际分数变迁双卡" data-src="./demos/fred-gen-score-delta/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>代际分数变迁双卡</h2><p>并排解释两组新旧成绩，把持平与下降的结论落在各自的分数下方。</p><nav><a href="./demos/fred-gen-score-delta/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-gen-score-delta">复制卡名 · fred-gen-score-delta</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="强在哪与弱在哪" data-src="./demos/fred-pros-cons-split/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>强在哪与弱在哪</h2><p>在实测之后按口播顺序列出三项优势、三项短板，再补一句竞品比较。</p><nav><a href="./demos/fred-pros-cons-split/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-pros-cons-split">复制卡名 · fred-pros-cons-split</button></nav></article>
+<article data-intent="cta_end" data-collection="stage3"><iframe loading="lazy" title="三类人群选型建议" data-src="./demos/fred-light-buying-guide/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三类人群选型建议</h2><p>片尾依次点名三类人群，先给使用条件，再揭晓各自的选择。</p><nav><a href="./demos/fred-light-buying-guide/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-light-buying-guide">复制卡名 · fred-light-buying-guide</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="利润涨两倍，市值跌七成" data-src="./demos/fred-bar-vs-drop-split/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>利润涨两倍，市值跌七成</h2><p>同一家公司利润增长、市值下跌时，先讲两条数据，再把它们放回同一画面。</p><nav><a href="./demos/fred-bar-vs-drop-split/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-bar-vs-drop-split">复制卡名 · fred-bar-vs-drop-split</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="港股涨跌分化" data-src="./demos/fred-diverging-pct-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>港股涨跌分化</h2><p>同日指数微涨而个股大跌时，依次揭晓各标的相对零轴的方向和幅度。</p><nav><a href="./demos/fred-diverging-pct-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-diverging-pct-bars">复制卡名 · fred-diverging-pct-bars</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="双节点资金循环" data-src="./demos/fred-two-node-money-loop/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双节点资金循环</h2><p>解释投资款如何经采购回到投资方，沿资金去向和回流分别讲一遍。</p><nav><a href="./demos/fred-two-node-money-loop/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-two-node-money-loop">复制卡名 · fred-two-node-money-loop</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="议息日历与美债利率" data-src="./demos/fred-macro-calendar-gauge/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>议息日历与美债利率</h2><p>先交代政策事件，再说明市场利率的位置和区间。</p><nav><a href="./demos/fred-macro-calendar-gauge/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-macro-calendar-gauge">复制卡名 · fred-macro-calendar-gauge</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="明年预期缺口" data-src="./demos/fred-expectation-gap-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>明年预期缺口</h2><p>讲清业务仍在增长时，市场为何会因增幅低于原先预期而重新定价。</p><nav><a href="./demos/fred-expectation-gap-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-expectation-gap-bars">复制卡名 · fred-expectation-gap-bars</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="四款工具，最终选它" data-src="./demos/fred-four-pick-winner/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四款工具，最终选它</h2><p>横评结束时，让观众先认出四个候选，再把注意力收在最终选择上。</p><nav><a href="./demos/fred-four-pick-winner/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-four-pick-winner">复制卡名 · fred-four-pick-winner</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="隔离墙与指令通行" data-src="./demos/fred-isolation-firewall/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>隔离墙与指令通行</h2><p>解释权限边界时，先让三条页面操作穿墙，再从两侧演示被拦截的请求。</p><nav><a href="./demos/fred-isolation-firewall/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-isolation-firewall">复制卡名 · fred-isolation-firewall</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="这个代价，值得" data-src="./demos/fred-tradeoff-balance-scale/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>这个代价，值得</h2><p>要讲清少拿一点数据可以换回什么，把两项收益分两拍压到天平右边。</p><nav><a href="./demos/fred-tradeoff-balance-scale/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-tradeoff-balance-scale">复制卡名 · fred-tradeoff-balance-scale</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="定时运行，零 Token" data-src="./demos/fred-cron-zero-cost-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>定时运行，零 Token</h2><p>流程已定义好时，演示换链接、定时触发、到点提醒，以及多跑几轮的 Token 计数。</p><nav><a href="./demos/fred-cron-zero-cost-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-cron-zero-cost-card">复制卡名 · fred-cron-zero-cost-card</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="融资树图 · 最大块最后揭晓" data-src="./demos/fred-treemap-reveal/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>融资树图 · 最大块最后揭晓</h2><p>先报总额，再揭晓最大出资方。中间留出猜测最大份额的时间。</p><nav><a href="./demos/fred-treemap-reveal/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-treemap-reveal">复制卡名 · fred-treemap-reveal</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="光束汇聚 · 投票权与股权" data-src="./demos/fred-converging-beams/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>光束汇聚 · 投票权与股权</h2><p>解释股权相同的人为什么能集中更多投票权。</p><nav><a href="./demos/fred-converging-beams/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-converging-beams">复制卡名 · fred-converging-beams</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="从营收到净利润 · 财务瀑布图" data-src="./demos/fred-waterfall-profit-chart/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>从营收到净利润 · 财务瀑布图</h2><p>把营收逐项扣到净利润，最后强调净利率。</p><nav><a href="./demos/fred-waterfall-profit-chart/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-waterfall-profit-chart">复制卡名 · fred-waterfall-profit-chart</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="五列规范逐项解锁" data-src="./demos/fred-five-slot-unlock/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>五列规范逐项解锁</h2><p>连续讲五条设计规范，每讲一条，保留前一条的示例，再点亮下一列。</p><nav><a href="./demos/fred-five-slot-unlock/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-five-slot-unlock">复制卡名 · fred-five-slot-unlock</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="一套底座 · 三种应用场景" data-src="./demos/fred-one-to-three-fanout/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>一套底座 · 三种应用场景</h2><p>先展示可复用组件与设计规范，再分支说明三种应用。</p><nav><a href="./demos/fred-one-to-three-fanout/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-one-to-three-fanout">复制卡名 · fred-one-to-three-fanout</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="五联竖卡与双项总账" data-src="./demos/fred-five-reel-kpi-strip/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>五联竖卡与双项总账</h2><p>先给出同一件商品的五种成片，再报出总耗时和消耗积分。</p><nav><a href="./demos/fred-five-reel-kpi-strip/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-five-reel-kpi-strip">复制卡名 · fred-five-reel-kpi-strip</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="一张商品图拆成五个场景" data-src="./demos/fred-one-to-five-split-tree/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>一张商品图拆成五个场景</h2><p>讲清一张源图如何衍生出五个可并行投放的场景，再点出值得加预算的一条。</p><nav><a href="./demos/fred-one-to-five-split-tree/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-one-to-five-split-tree">复制卡名 · fred-one-to-five-split-tree</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="多模态输入容量规格墙" data-src="./demos/fred-multimodal-spec-rows/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>多模态输入容量规格墙</h2><p>介绍工具可同时参考的图片、视频和音频数量，以及单段时长上限。</p><nav><a href="./demos/fred-multimodal-spec-rows/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-multimodal-spec-rows">复制卡名 · fred-multimodal-spec-rows</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="双方案耗时与单秒价对决" data-src="./demos/fred-speed-unit-price-duel/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双方案耗时与单秒价对决</h2><p>先交代两种模型的等待时间，再用多场景批量投放和单条精修解释单秒成本。</p><nav><a href="./demos/fred-speed-unit-price-duel/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-speed-unit-price-duel">复制卡名 · fred-speed-unit-price-duel</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="快讯与深度的制作时差" data-src="./demos/fred-fast-vs-deep-cards/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>快讯与深度的制作时差</h2><p>需要说明追热点的两难时，先给出快讯的发布时间，再把深度制作的工序换算成总耗时。</p><nav><a href="./demos/fred-fast-vs-deep-cards/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-fast-vs-deep-cards">复制卡名 · fred-fast-vs-deep-cards</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="双路并行调研窗口" data-src="./demos/fred-dual-track-research/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双路并行调研窗口</h2><p>口播从下达指令转向取材时，让左右窗口分别承接一手资料和同题样本。</p><nav><a href="./demos/fred-dual-track-research/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-dual-track-research">复制卡名 · fred-dual-track-research</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="早晚两个节点的累计播放曲线" data-src="./demos/fred-cumulative-growth-curve/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>早晚两个节点的累计播放曲线</h2><p>复盘同一天的增长时，在早上的里程碑停一拍，再沿同一条曲线报晚上的结果。</p><nav><a href="./demos/fred-cumulative-growth-curve/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-cumulative-growth-curve">复制卡名 · fred-cumulative-growth-curve</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="23 个任务单的并发甘特图" data-src="./demos/fred-parallel-gantt-tasks/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>23 个任务单的并发甘特图</h2><p>解释多个任务如何同时推进时，用相同起点与竖带指出哪些任务共用派出时刻。</p><nav><a href="./demos/fred-parallel-gantt-tasks/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-parallel-gantt-tasks">复制卡名 · fred-parallel-gantt-tasks</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="马与马鞍的 Agent 等式" data-src="./demos/fred-analogy-equation-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>马与马鞍的 Agent 等式</h2><p>用一个熟悉的比喻讲清抽象概念，再用等号给出定义。</p><nav><a href="./demos/fred-analogy-equation-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-analogy-equation-card">复制卡名 · fred-analogy-equation-card</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="Token 缓存命中的成本对比" data-src="./demos/fred-token-cache-cost-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>Token 缓存命中的成本对比</h2><p>给出同一计量单位下的两种报价，让长条与极短条呈现代价差距。</p><nav><a href="./demos/fred-token-cache-cost-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-token-cache-cost-bars">复制卡名 · fred-token-cache-cost-bars</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="五行提示词与行内示例抽屉" data-src="./demos/fred-five-rule-prompt-drawer/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>五行提示词与行内示例抽屉</h2><p>先念完五个提示词要素，再逐项给出能直接照写的例句。</p><nav><a href="./demos/fred-five-rule-prompt-drawer/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-five-rule-prompt-drawer">复制卡名 · fred-five-rule-prompt-drawer</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="三个常见问题与排错动作" data-src="./demos/fred-faq-pill-troubleshoot/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三个常见问题与排错动作</h2><p>教程收尾时先列出三个常见卡点，再对每个卡点给出下一步操作。</p><nav><a href="./demos/fred-faq-pill-troubleshoot/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-faq-pill-troubleshoot">复制卡名 · fred-faq-pill-troubleshoot</button></nav></article>
+<article data-intent="cta_end" data-collection="stage3"><iframe loading="lazy" title="十点轨道与片尾跃迁" data-src="./demos/fred-dot-track-leap-end/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>十点轨道与片尾跃迁</h2><p>从听众刚刚完成的两件事出发，用越过队列的一跳落到鼓励语。</p><nav><a href="./demos/fred-dot-track-leap-end/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-dot-track-leap-end">复制卡名 · fred-dot-track-leap-end</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="逐句翻页与七页叠牌" data-src="./demos/fred-slide-deck-chaos/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>逐句翻页与七页叠牌</h2><p>用翻页数量和重叠的厚度，说明频繁换画面如何打断一段口播。</p><nav><a href="./demos/fred-slide-deck-chaos/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-slide-deck-chaos">复制卡名 · fred-slide-deck-chaos</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="伪后台 UI 三段推镜" data-src="./demos/fred-mock-ui-zoom-callout/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>伪后台 UI 三段推镜</h2><p>逐个指出演示界面里需要观众核查的按钮、进度和数据。</p><nav><a href="./demos/fred-mock-ui-zoom-callout/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-mock-ui-zoom-callout">复制卡名 · fred-mock-ui-zoom-callout</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="标题、字幕、配音三轨复读" data-src="./demos/fred-triple-channel-stack/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>标题、字幕、配音三轨复读</h2><p>把同一句口播拆到三个通道，演示哪一层重复、删掉后留下什么。</p><nav><a href="./demos/fred-triple-channel-stack/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-triple-channel-stack">复制卡名 · fred-triple-channel-stack</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="四条反例划除与规范黑卡" data-src="./demos/fred-four-strike-rule-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四条反例划除与规范黑卡</h2><p>先列出需要删掉的四种做法，再把每一条改写成以后可复用的剪辑规则。</p><nav><a href="./demos/fred-four-strike-rule-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-four-strike-rule-card">复制卡名 · fred-four-strike-rule-card</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="横竖双端展板与播放量揭示" data-src="./demos/fred-dual-aspect-showcase/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>横竖双端展板与播放量揭示</h2><p>先演示横版作品，再并列展示竖版，并用播放量和点赞数收尾。</p><nav><a href="./demos/fred-dual-aspect-showcase/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-dual-aspect-showcase">复制卡名 · fred-dual-aspect-showcase</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="工时表缩叠与五期并发计数" data-src="./demos/fred-five-batch-stack/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>工时表缩叠与五期并发计数</h2><p>从单期工时切到并行产能，用五张同构工时表说明五期一起跑。</p><nav><a href="./demos/fred-five-batch-stack/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-five-batch-stack">复制卡名 · fred-five-batch-stack</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="六件组件上架与五格时间线拼装" data-src="./demos/fred-component-slot-assembly/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>六件组件上架与五格时间线拼装</h2><p>介绍可复用组件时，从货架挑选实例填入时间线，最后展示完成状态。</p><nav><a href="./demos/fred-component-slot-assembly/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-component-slot-assembly">复制卡名 · fred-component-slot-assembly</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="整期长条裂变七步与局部返修" data-src="./demos/fred-seven-step-split-bar/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>整期长条裂变七步与局部返修</h2><p>把一个大任务拆成可单独执行和自检的步骤，再演示只返修出错的一步。</p><nav><a href="./demos/fred-seven-step-split-bar/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-seven-step-split-bar">复制卡名 · fred-seven-step-split-bar</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="九宫格中心目录与首项推近" data-src="./demos/fred-nine-tile-center-hub/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>九宫格中心目录与首项推近</h2><p>开场亮出八个技巧，在中央交代观看收益，再推入第一项。</p><nav><a href="./demos/fred-nine-tile-center-hub/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-nine-tile-center-hub">复制卡名 · fred-nine-tile-center-hub</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="机械翻牌章节报幕" data-src="./demos/fred-split-flap-chapter/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>机械翻牌章节报幕</h2><p>上一节讲完时，用机械翻牌切换章节号，再揭出新标题。</p><nav><a href="./demos/fred-split-flap-chapter/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-split-flap-chapter">复制卡名 · fred-split-flap-chapter</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="Mac 三键按压与动作胶囊" data-src="./demos/fred-mac-shortcut-keycaps/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>Mac 三键按压与动作胶囊</h2><p>逐键念出快捷键，三键合按后揭示它执行的操作。</p><nav><a href="./demos/fred-mac-shortcut-keycaps/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-mac-shortcut-keycaps">复制卡名 · fred-mac-shortcut-keycaps</button></nav></article>
+<article data-intent="cta_end" data-collection="stage3"><iframe loading="lazy" title="双列八项勾选与收藏提示" data-src="./demos/fred-eight-tick-summary-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双列八项勾选与收藏提示</h2><p>教程结尾按讲解顺序复盘八项，全部勾完后再提示收藏。</p><nav><a href="./demos/fred-eight-tick-summary-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-eight-tick-summary-card">复制卡名 · fred-eight-tick-summary-card</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="从 Skill 手册到描述命中" data-src="./demos/fred-skill-yaml-lookup/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>从 Skill 手册到描述命中</h2><p>先讲清手册写什么，再演示一句需求如何从六份描述里命中一项。</p><nav><a href="./demos/fred-skill-yaml-lookup/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-skill-yaml-lookup">复制卡名 · fred-skill-yaml-lookup</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="从空泛模板到对话生成 Skill" data-src="./demos/fred-chat-first-workflow/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>从空泛模板到对话生成 Skill</h2><p>先展示直接索要模板的结果，再把真实对话里的修改要求提炼成四条规则。</p><nav><a href="./demos/fred-chat-first-workflow/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-chat-first-workflow">复制卡名 · fred-chat-first-workflow</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="长提示词四处分句聚焦" data-src="./demos/fred-prompt-clause-spotlight/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>长提示词四处分句聚焦</h2><p>一条修改指令包含多个约束时，保留上下文，用连续编号带听众逐句看。</p><nav><a href="./demos/fred-prompt-clause-spotlight/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-prompt-clause-spotlight">复制卡名 · fred-prompt-clause-spotlight</button></nav></article>
+<article data-intent="cta_end" data-collection="stage3"><iframe loading="lazy" title="三行行动句合成片尾胶囊" data-src="./demos/fred-three-line-pill-close/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三行行动句合成片尾胶囊</h2><p>把行动建议拆成三拍，最后抽出三个关键词合成一句记忆点。</p><nav><a href="./demos/fred-three-line-pill-close/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-line-pill-close">复制卡名 · fred-three-line-pill-close</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="拆解结论与三联计数白卡" data-src="./demos/fred-three-stat-summary-strip/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>拆解结论与三联计数白卡</h2><p>口播依次报出三个拆解指标时，让数字错峰计数，并保留上方结论供观众回看。</p><nav><a href="./demos/fred-three-stat-summary-strip/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-three-stat-summary-strip">复制卡名 · fred-three-stat-summary-strip</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="A/B/C 三案对比与推荐项高亮" data-src="./demos/fred-abc-recommended-choice/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>A/B/C 三案对比与推荐项高亮</h2><p>三个候选方案各有侧重时，先标出比较依据，再收成一条明确的推荐。</p><nav><a href="./demos/fred-abc-recommended-choice/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-abc-recommended-choice">复制卡名 · fred-abc-recommended-choice</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="第二集人机双行分工卡" data-src="./demos/fred-two-row-division-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>第二集人机双行分工卡</h2><p>口播要说明谁来决定主题、哪些步骤沿用既定方法时，让两行分工随对应语句依次点亮。</p><nav><a href="./demos/fred-two-row-division-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-two-row-division-card">复制卡名 · fred-two-row-division-card</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="提示词修饰胶囊与十二格序列帧" data-src="./demos/fred-prompt-pill-modifiers/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>提示词修饰胶囊与十二格序列帧</h2><p>口播要拆解一句提示词如何变成动图时，先让修饰词随输入出现，再依次展示角色、序列帧和播放结果。</p><nav><a href="./demos/fred-prompt-pill-modifiers/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-prompt-pill-modifiers">复制卡名 · fred-prompt-pill-modifiers</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="双条用户引语与痛点收束" data-src="./demos/fred-social-quote-stack/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双条用户引语与痛点收束</h2><p>需要说明用户反复遇到的同一个问题时，先给两条有署名的引语，再把共同的痛点收成一句话。</p><nav><a href="./demos/fred-social-quote-stack/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-social-quote-stack">复制卡名 · fred-social-quote-stack</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="双版本等号定价对照卡" data-src="./demos/fred-price-parity-equals-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双版本等号定价对照卡</h2><p>比较同一计量口径的新旧版本时，先报两侧单价，再用等号、分项明细和勾选结论确认两者一致。</p><nav><a href="./demos/fred-price-parity-equals-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-price-parity-equals-card">复制卡名 · fred-price-parity-equals-card</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="单季营收拆分与毛利率金环" data-src="./demos/fred-donut-revenue-split/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>单季营收拆分与毛利率金环</h2><p>报完单季总营收后，拆给观众看哪块业务贡献最大，再把环心切到毛利率。</p><nav><a href="./demos/fred-donut-revenue-split/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-donut-revenue-split">复制卡名 · fred-donut-revenue-split</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="固定售价下的成本与利润挤压条" data-src="./demos/fred-margin-squeeze-bar/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>固定售价下的成本与利润挤压条</h2><p>订阅费维持原价时，用下方两段条演示每次调用变贵后，利润还剩多少。</p><nav><a href="./demos/fred-margin-squeeze-bar/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-margin-squeeze-bar">复制卡名 · fred-margin-squeeze-bar</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="硬件周期五节点与谷峰双卡" data-src="./demos/fred-boom-bust-cycle-cards/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>硬件周期五节点与谷峰双卡</h2><p>先举出同一行业谷底亏损和波峰盈利的两笔账，再顺着五个节点解释价格如何回落。</p><nav><a href="./demos/fred-boom-bust-cycle-cards/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-boom-bust-cycle-cards">复制卡名 · fred-boom-bust-cycle-cards</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="同起点的早晚起步双曲线" data-src="./demos/fred-early-late-divergence/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>同起点的早晚起步双曲线</h2><p>讲每天多练一点的累计效果时，用共用起点的金灰双线展开，最后标出纵向差距。</p><nav><a href="./demos/fred-early-late-divergence/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-early-late-divergence">复制卡名 · fred-early-late-divergence</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="布兰南与李维斯的双轨时间轴" data-src="./demos/fred-dual-lifeline-timeline/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>布兰南与李维斯的双轨时间轴</h2><p>对比两门生意能做多久时，把第一次获利、个人终点与仍在销售的产品放在同一条年代轴上。</p><nav><a href="./demos/fred-dual-lifeline-timeline/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-dual-lifeline-timeline">复制卡名 · fred-dual-lifeline-timeline</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="28 天分类日历与重置总账" data-src="./demos/fred-28day-calendar-tally/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>28 天分类日历与重置总账</h2><p>复盘一段时间里各类事件发生了几次，同时交代总数由哪些分项构成。</p><nav><a href="./demos/fred-28day-calendar-tally/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-28day-calendar-tally">复制卡名 · fred-28day-calendar-tally</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="重度与轻度用户的额度补回对照" data-src="./demos/fred-quota-refill-contrast/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>重度与轻度用户的额度补回对照</h2><p>解释同一条额度重置规则，为什么会给两种使用习惯带来不同收益。</p><nav><a href="./demos/fred-quota-refill-contrast/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-quota-refill-contrast">复制卡名 · fred-quota-refill-contrast</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="先砍后还的三阶段额度柱" data-src="./demos/fred-cut-and-restore-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>先砍后还的三阶段额度柱</h2><p>拆解“翻倍”所用的比较基准，按原额度、拟削减额度、最终额度揭晓变化。</p><nav><a href="./demos/fred-cut-and-restore-bars/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-cut-and-restore-bars">复制卡名 · fred-cut-and-restore-bars</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="双入口合流与共享额度消耗" data-src="./demos/fred-shared-pool-drain/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双入口合流与共享额度消耗</h2><p>讲解两个入口合并计量后，哪类操作会消耗共享余额，以及哪个入口仍然豁免。</p><nav><a href="./demos/fred-shared-pool-drain/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="fred-shared-pool-drain">复制卡名 · fred-shared-pool-drain</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="Luna Ultra · 双侧发光开场" data-src="./demos/luna-bilateral-glow-opener/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>Luna Ultra · 双侧发光开场</h2><p>人物居中开场，左侧用小窗给出场景，右侧按口播依次亮出三个诉求，末词以暖黄强调。</p><nav><a href="./demos/luna-bilateral-glow-opener/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="luna-bilateral-glow-opener">复制卡名 · luna-bilateral-glow-opener</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="年份倒滚与五处 CT 价签" data-src="./demos/xiaolin-year-rollback-price-tags/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>年份倒滚与五处 CT 价签</h2><p>同一次检查先报旧价，再逐部位降到现价，适合讲不同项目的两期价格。</p><nav><a href="./demos/xiaolin-year-rollback-price-tags/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-year-rollback-price-tags">复制卡名 · xiaolin-year-rollback-price-tags</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="双年份透视数据翻牌墙" data-src="./demos/xiaolin-3d-metric-flip-matrix/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双年份透视数据翻牌墙</h2><p>先单讲基期的三个指标，再引入第二年份镜像对照，最后让观众看到六个格阵的整体变化。</p><nav><a href="./demos/xiaolin-3d-metric-flip-matrix/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-3d-metric-flip-matrix">复制卡名 · xiaolin-3d-metric-flip-matrix</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="GPS 阶梯字母与品牌翻牌" data-src="./demos/xiaolin-letter-acronym-pop/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>GPS 阶梯字母与品牌翻牌</h2><p>先在讲述者手势附近逐字给出缩写，再把三个字母对应到各自品牌，适合首次介绍一组简称。</p><nav><a href="./demos/xiaolin-letter-acronym-pop/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-letter-acronym-pop">复制卡名 · xiaolin-letter-acronym-pop</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="双侧概念卡与书法展开" data-src="./demos/xiaolin-bilateral-concept-pills/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双侧概念卡与书法展开</h2><p>讲“两项条件”时把概念放在人物左右。环境与人才可继续展开，整机国产与自主研发则保持短标签。</p><nav><a href="./demos/xiaolin-bilateral-concept-pills/index.html">独立播放</a><a href="./demos/xiaolin-bilateral-concept-pills/index.html?mode=environment">环境与人才</a><a href="./demos/xiaolin-bilateral-concept-pills/index.html?mode=development">整机与研发</a><button type="button" class="copy-slug" data-slug="xiaolin-bilateral-concept-pills">复制卡名 · xiaolin-bilateral-concept-pills</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="医院阵营徽章与实景切换" data-src="./demos/xiaolin-split-badge-compare/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>医院阵营徽章与实景切换</h2><p>同一口播中比较国内外就诊量，先建立红绿身份，再让徽章跟到对应的场景里。</p><nav><a href="./demos/xiaolin-split-badge-compare/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-split-badge-compare">复制卡名 · xiaolin-split-badge-compare</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="耳朵百格阵与佩戴率高亮" data-src="./demos/xiaolin-icon-grid-ratio/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>耳朵百格阵与佩戴率高亮</h2><p>用 100 个耳朵代表听障人群，以首行五枚粉色耳朵承接口播中“不到 5%”的佩戴率。</p><nav><a href="./demos/xiaolin-icon-grid-ratio/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-icon-grid-ratio">复制卡名 · xiaolin-icon-grid-ratio</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="两次石油危机与历史油价标尺" data-src="./demos/xiaolin-crisis-line-timeline/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>两次石油危机与历史油价标尺</h2><p>讲解多轮价格冲击时，让折线先到达跳涨点，再用竖排事件名和箭头交代原因。</p><nav><a href="./demos/xiaolin-crisis-line-timeline/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-crisis-line-timeline">复制卡名 · xiaolin-crisis-line-timeline</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="汇率从 4.3 跳至 7.5" data-src="./demos/xiaolin-fx-devaluation-counter/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>汇率从 4.3 跳至 7.5</h2><p>用在一句话说清贬值幅度的段落。先交代报价方向，再让中央数字和颜色一起变化。</p><nav><a href="./demos/xiaolin-fx-devaluation-counter/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-fx-devaluation-counter">复制卡名 · xiaolin-fx-devaluation-counter</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="黑色星期五 · 透视线框报幕" data-src="./demos/xiaolin-wireframe-event-title/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>黑色星期五 · 透视线框报幕</h2><p>在历史转折点交代日期、事件名，随后切到数据画面接续讲解。</p><nav><a href="./demos/xiaolin-wireframe-event-title/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-wireframe-event-title">复制卡名 · xiaolin-wireframe-event-title</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="荷兰病 · 五步因果传导" data-src="./demos/xiaolin-causal-glass-flow/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>荷兰病 · 五步因果传导</h2><p>把多步经济传导拆成相邻节点，逐次交接金色高亮，最后用红色结果卡收束。</p><nav><a href="./demos/xiaolin-causal-glass-flow/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-causal-glass-flow">复制卡名 · xiaolin-causal-glass-flow</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="三次货币抹零与跨代换算" data-src="./demos/xiaolin-currency-zero-slash-timeline/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三次货币抹零与跨代换算</h2><p>适合解释多次改币、单位更替及数量级累积。先看单次换算，再俯看整条时间轴。</p><nav><a href="./demos/xiaolin-currency-zero-slash-timeline/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-currency-zero-slash-timeline">复制卡名 · xiaolin-currency-zero-slash-timeline</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="手绘圈注财富自由定义板" data-src="./demos/xiaolin-annotated-definition-card/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>手绘圈注财富自由定义板</h2><p>用一段定义依次圈出生活水平、工作和购买力三个限定条件。</p><nav><a href="./demos/xiaolin-annotated-definition-card/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-annotated-definition-card">复制卡名 · xiaolin-annotated-definition-card</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="平均月开销的纳入与剔除" data-src="./demos/xiaolin-expense-scope-pills/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>平均月开销的纳入与剔除</h2><p>说明统计口径，先给出月开销问题，再区分日常支出与单列的大项。</p><nav><a href="./demos/xiaolin-expense-scope-pills/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-expense-scope-pills">复制卡名 · xiaolin-expense-scope-pills</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="三档利率聚光对照" data-src="./demos/xiaolin-three-rate-compare-cards/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三档利率聚光对照</h2><p>并列两种存款期限与通胀，再将五年期作为当前讲述的比较对象。</p><nav><a href="./demos/xiaolin-three-rate-compare-cards/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-three-rate-compare-cards">复制卡名 · xiaolin-three-rate-compare-cards</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="双卡相减与实际收益率" data-src="./demos/xiaolin-two-card-net-return/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双卡相减与实际收益率</h2><p>解释从名义回报到实际收益率的扣减过程。</p><nav><a href="./demos/xiaolin-two-card-net-return/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-two-card-net-return">复制卡名 · xiaolin-two-card-net-return</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="财富自由公式组装与案例演算" data-src="./demos/xiaolin-live-formula-board/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>财富自由公式组装与案例演算</h2><p>推导多个变量后，分别演示全国平均、一线家庭和固定预算的反向求解。</p><nav><a href="./demos/xiaolin-live-formula-board/index.html">独立播放</a><a href="./demos/xiaolin-live-formula-board/index.html?mode=assembly">公式组装</a><a href="./demos/xiaolin-live-formula-board/index.html?mode=cases">案例演算</a><button type="button" class="copy-slug" data-slug="xiaolin-live-formula-board">复制卡名 · xiaolin-live-formula-board</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="万达商业与万达院线双股面积对照" data-src="./demos/xiaolin-dual-stock-area-compare/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>万达商业与万达院线双股面积对照</h2><p>同一段行情先看单股回落，再换共同量级比较两条走势。</p><nav><a href="./demos/xiaolin-dual-stock-area-compare/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-dual-stock-area-compare">复制卡名 · xiaolin-dual-stock-area-compare</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="上市计划三步走 · 解锁步骤牌" data-src="./demos/xiaolin-three-step-unlock-cards/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>上市计划三步走 · 解锁步骤牌</h2><p>战略拆成三步时，在前后章节用同一排牌提示已揭晓和待揭晓的步骤。</p><nav><a href="./demos/xiaolin-three-step-unlock-cards/index.html">独立播放</a><a href="./demos/xiaolin-three-step-unlock-cards/index.html?mode=divest">第二步 · 拆资产</a><a href="./demos/xiaolin-three-step-unlock-cards/index.html?mode=investors">第三步 · 拉投资人</a><button type="button" class="copy-slug" data-slug="xiaolin-three-step-unlock-cards">复制卡名 · xiaolin-three-step-unlock-cards</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="万达股权树 · 商管拆分与控股比例" data-src="./demos/xiaolin-equity-tree-split/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>万达股权树 · 商管拆分与控股比例</h2><p>讲业务分拆时保留母子层级，再用同一棵树交代持股比例与外部投资人。</p><nav><a href="./demos/xiaolin-equity-tree-split/index.html">独立播放</a><a href="./demos/xiaolin-equity-tree-split/index.html?mode=split">商管分拆</a><a href="./demos/xiaolin-equity-tree-split/index.html?mode=ownership">控制权变更</a><button type="button" class="copy-slug" data-slug="xiaolin-equity-tree-split">复制卡名 · xiaolin-equity-tree-split</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="四次递交 · 失败累积轨道" data-src="./demos/xiaolin-four-attempt-fail-rail/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四次递交 · 失败累积轨道</h2><p>讲多次递交、落选或试错时，日期留在轨道上，右侧画面反馈每次结果。</p><nav><a href="./demos/xiaolin-four-attempt-fail-rail/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-four-attempt-fail-rail">复制卡名 · xiaolin-four-attempt-fail-rail</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="招股书取证 · 年内溢利与分派股息" data-src="./demos/xiaolin-financial-table-spotlight/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>招股书取证 · 年内溢利与分派股息</h2><p>引用同一份财报的表格和说明文字，先锁定对应年份与利润，再翻到分红金额。</p><nav><a href="./demos/xiaolin-financial-table-spotlight/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-financial-table-spotlight">复制卡名 · xiaolin-financial-table-spotlight</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="万达负债率 · 巨幅年份与双位数滚轮" data-src="./demos/xiaolin-backdrop-year-kpi-roll/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>万达负债率 · 巨幅年份与双位数滚轮</h2><p>从回笼金额转到负债率时，让背景交代年份，前景逐位滚动至新百分比。</p><nav><a href="./demos/xiaolin-backdrop-year-kpi-roll/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-backdrop-year-kpi-roll">复制卡名 · xiaolin-backdrop-year-kpi-roll</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="斜轴主机里程碑与累计销量" data-src="./demos/xiaolin-diagonal-milestone-curve/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>斜轴主机里程碑与累计销量</h2><p>从三代硬件的更替，讲到同一款产品持续多年的销量。</p><nav><a href="./demos/xiaolin-diagonal-milestone-curve/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-diagonal-milestone-curve">复制卡名 · xiaolin-diagonal-milestone-curve</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="年度与季度双极净利润柱图" data-src="./demos/xiaolin-bipolar-profit-bars/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>年度与季度双极净利润柱图</h2><p>按年度或季度揭示发行空窗的亏损，以及大作上线后的盈利峰值。</p><nav><a href="./demos/xiaolin-bipolar-profit-bars/index.html">独立播放</a><a href="./demos/xiaolin-bipolar-profit-bars/index.html?mode=annual">年度</a><a href="./demos/xiaolin-bipolar-profit-bars/index.html?mode=quarterly">季度</a><button type="button" class="copy-slug" data-slug="xiaolin-bipolar-profit-bars">复制卡名 · xiaolin-bipolar-profit-bars</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="股价锚点与收购溢价带" data-src="./demos/xiaolin-buyout-premium-band/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>股价锚点与收购溢价带</h2><p>把收购方的报价和现价钉在同一条股价轴上，直观看到出价差额。</p><nav><a href="./demos/xiaolin-buyout-premium-band/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-buyout-premium-band">复制卡名 · xiaolin-buyout-premium-band</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="四招战略手牌与收购揭晓" data-src="./demos/xiaolin-tactical-deck-unlock/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四招战略手牌与收购揭晓</h2><p>从已揭示的三种打法平移到问号牌，再揭晓最后一招。</p><nav><a href="./demos/xiaolin-tactical-deck-unlock/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-tactical-deck-unlock">复制卡名 · xiaolin-tactical-deck-unlock</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="AB 股与两级控制权饼图" data-src="./demos/xiaolin-dual-class-pie-detach/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>AB 股与两级控制权饼图</h2><p>用持股比例、投票权和第二层持有人解释少数股份如何取得控制权。</p><nav><a href="./demos/xiaolin-dual-class-pie-detach/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-dual-class-pie-detach">复制卡名 · xiaolin-dual-class-pie-detach</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="三方竞价与高价落选" data-src="./demos/xiaolin-bidding-tower-race/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三方竞价与高价落选</h2><p>按轮次升柱并保留旧报价，对照出价、支付条款和最终选择。</p><nav><a href="./demos/xiaolin-bidding-tower-race/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-bidding-tower-race">复制卡名 · xiaolin-bidding-tower-race</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="债股融资与双担保人" data-src="./demos/xiaolin-debt-equity-guarantor/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>债股融资与双担保人</h2><p>把交易资金拆成债和股，再追问出资人及担保主体。</p><nav><a href="./demos/xiaolin-debt-equity-guarantor/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-debt-equity-guarantor">复制卡名 · xiaolin-debt-equity-guarantor</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="上市壳的双向融资星图" data-src="./demos/xiaolin-bilateral-spoke-shell/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>上市壳的双向融资星图</h2><p>以同一个上市主体串起债、股和收购，再切换私有化假设。</p><nav><a href="./demos/xiaolin-bilateral-spoke-shell/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-bilateral-spoke-shell">复制卡名 · xiaolin-bilateral-spoke-shell</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="双阵营三阶段刻度轨" data-src="./demos/xiaolin-dual-faction-phase-rail/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双阵营三阶段刻度轨</h2><p>沿同一把年份尺依次复盘两方历程，最后拉远，把四组节点按日期放在一起。</p><nav><a href="./demos/xiaolin-dual-faction-phase-rail/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-dual-faction-phase-rail">复制卡名 · xiaolin-dual-faction-phase-rail</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="双边三层伤亡区间对照" data-src="./demos/xiaolin-bilateral-tier-scorecard/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双边三层伤亡区间对照</h2><p>分军队阵亡、平民死亡、战争伤亡三个口径逐边报数，再把六张区间卡放回主讲人两侧。</p><nav><a href="./demos/xiaolin-bilateral-tier-scorecard/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-bilateral-tier-scorecard">复制卡名 · xiaolin-bilateral-tier-scorecard</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="冻结本金与收益分流" data-src="./demos/xiaolin-frozen-asset-siphon-flow/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>冻结本金与收益分流</h2><p>锁住本金，沿利息、未来利息担保和被否决的本金抵押三条支路解释资金去向。</p><nav><a href="./demos/xiaolin-frozen-asset-siphon-flow/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-frozen-asset-siphon-flow">复制卡名 · xiaolin-frozen-asset-siphon-flow</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="三层费率与贷款条件抽屉" data-src="./demos/xiaolin-stacked-rate-terms-drawer/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三层费率与贷款条件抽屉</h2><p>按口播依次摆出三笔费率，再收拢成窄列，把镜头右侧留给贷款条款。</p><nav><a href="./demos/xiaolin-stacked-rate-terms-drawer/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-stacked-rate-terms-drawer">复制卡名 · xiaolin-stacked-rate-terms-drawer</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="法律依据裁决章与退税抽屉" data-src="./demos/xiaolin-guilty-stamp-drawer/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>法律依据裁决章与退税抽屉</h2><p>先并列两项依据，点名失效项，再揭示它牵动的收入份额与金额。</p><nav><a href="./demos/xiaolin-guilty-stamp-drawer/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-guilty-stamp-drawer">复制卡名 · xiaolin-guilty-stamp-drawer</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="关税收入、退款与净收入面积图" data-src="./demos/xiaolin-net-tariff-area-chart/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>关税收入、退款与净收入面积图</h2><p>在同一零轴上比较收入和退款，最后追踪两者相抵后的净额。</p><nav><a href="./demos/xiaolin-net-tariff-area-chart/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-net-tariff-area-chart">复制卡名 · xiaolin-net-tariff-area-chart</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="三段法案与 150 天过渡斜轨" data-src="./demos/xiaolin-oblique-policy-rail/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三段法案与 150 天过渡斜轨</h2><p>沿一条斜轨讲清旧依据失效、临时条款接手，以及到期当天新条款生效的过程。</p><nav><a href="./demos/xiaolin-oblique-policy-rail/index.html">独立播放</a><a href="./demos/xiaolin-oblique-policy-rail/index.html?mode=bridge">旧法与过渡条款</a><a href="./demos/xiaolin-oblique-policy-rail/index.html?mode=succession">调查与新法接续</a><button type="button" class="copy-slug" data-slug="xiaolin-oblique-policy-rail">复制卡名 · xiaolin-oblique-policy-rail</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="双税率与分组国家矩阵" data-src="./demos/xiaolin-split-rate-country-grid/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双税率与分组国家矩阵</h2><p>先说两档费率，再随镜头逐组点亮各档涵盖的经济体。</p><nav><a href="./demos/xiaolin-split-rate-country-grid/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-split-rate-country-grid">复制卡名 · xiaolin-split-rate-country-grid</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="四方角色与输赢判词牌架" data-src="./demos/xiaolin-four-role-verdict-rack/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>四方角色与输赢判词牌架</h2><p>按讲述顺序揭开四方角色与判词，保留此前角色的位置供观众对照。</p><nav><a href="./demos/xiaolin-four-role-verdict-rack/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-four-role-verdict-rack">复制卡名 · xiaolin-four-role-verdict-rack</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="GDP 行业表倾转与右缘百分比剥离" data-src="./demos/xiaolin-angled-table-detach-kpi/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>GDP 行业表倾转与右缘百分比剥离</h2><p>从密集的行业数据中抽出能源、非油制造业与政府活动三项占比。</p><nav><a href="./demos/xiaolin-angled-table-detach-kpi/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-angled-table-detach-kpi">复制卡名 · xiaolin-angled-table-detach-kpi</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="沙特枢纽航线与五大经济特区" data-src="./demos/xiaolin-emerald-hub-map-arcs/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>沙特枢纽航线与五大经济特区</h2><p>先展示枢纽如何连通亚欧非，再落到经济特区的位置和用途。</p><nav><a href="./demos/xiaolin-emerald-hub-map-arcs/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-emerald-hub-map-arcs">复制卡名 · xiaolin-emerald-hub-map-arcs</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="2030 愿景三层战略蓝图" data-src="./demos/xiaolin-three-tier-blueprint-stack/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>2030 愿景三层战略蓝图</h2><p>在章节转场重新定位当前层级，交代决策、资金与产业链的关系。</p><nav><a href="./demos/xiaolin-three-tier-blueprint-stack/index.html">独立播放</a><a href="./demos/xiaolin-three-tier-blueprint-stack/index.html?mode=intro">首轮展开</a><a href="./demos/xiaolin-three-tier-blueprint-stack/index.html?mode=stack">三层回扣</a><button type="button" class="copy-slug" data-slug="xiaolin-three-tier-blueprint-stack">复制卡名 · xiaolin-three-tier-blueprint-stack</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="日元双线扩轴与相关性反转" data-src="./demos/xiaolin-cropped-correlation-break/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>日元双线扩轴与相关性反转</h2><p>先用两条同步曲线建立判断，再把横轴推到最近，展示分歧与新的解释变量。</p><nav><a href="./demos/xiaolin-cropped-correlation-break/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-cropped-correlation-break">复制卡名 · xiaolin-cropped-correlation-break</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="从单向因果到一因双果" data-src="./demos/xiaolin-causal-inversion-fork/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>从单向因果到一因双果</h2><p>先重现旧的单向解释，再用共同风险因素串起两种结果。</p><nav><a href="./demos/xiaolin-causal-inversion-fork/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-causal-inversion-fork">复制卡名 · xiaolin-causal-inversion-fork</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="汇率干预金额与两次回弹" data-src="./demos/xiaolin-fx-intervention-bounce/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>汇率干预金额与两次回弹</h2><p>先报历次干预金额，再回看两段下挫和反弹，说明短期干预的作用期限。</p><nav><a href="./demos/xiaolin-fx-intervention-bounce/index.html">独立播放</a><a href="./demos/xiaolin-fx-intervention-bounce/index.html?mode=amount">历次干预金额</a><a href="./demos/xiaolin-fx-intervention-bounce/index.html?mode=review">下挫与反弹</a><button type="button" class="copy-slug" data-slug="xiaolin-fx-intervention-bounce">复制卡名 · xiaolin-fx-intervention-bounce</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="和解明细逐行弹出与诉讼总账" data-src="./demos/xiaolin-settlement-pills-rollup/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>和解明细逐行弹出与诉讼总账</h2><p>把原表里分散的五笔和解款逐项引到前景，再切出总额。</p><nav><a href="./demos/xiaolin-settlement-pills-rollup/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-settlement-pills-rollup">复制卡名 · xiaolin-settlement-pills-rollup</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="三枚硬币依次翻牌与收入合计" data-src="./demos/xiaolin-three-coin-vault-rollup/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三枚硬币依次翻牌与收入合计</h2><p>依次介绍三类产品，保留三张产品卡，再把总收入放到上方。</p><nav><a href="./demos/xiaolin-three-coin-vault-rollup/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-three-coin-vault-rollup">复制卡名 · xiaolin-three-coin-vault-rollup</button></nav></article>
+<article data-intent="demo_focus" data-collection="stage3"><iframe loading="lazy" title="条文聚光与豁免名单" data-src="./demos/xiaolin-clause-exemption-spotlight/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>条文聚光与豁免名单</h2><p>并读原文和译文，先指出禁令，再逐字定位例外适用人群。</p><nav><a href="./demos/xiaolin-clause-exemption-spotlight/index.html">独立播放</a><a href="./demos/xiaolin-clause-exemption-spotlight/index.html?mode=code">法典第 208 / 202 条</a><a href="./demos/xiaolin-clause-exemption-spotlight/index.html?mode=act">稳定币法案</a><button type="button" class="copy-slug" data-slug="xiaolin-clause-exemption-spotlight">复制卡名 · xiaolin-clause-exemption-spotlight</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="AI 牌桌 · 资本与算力关系矩阵" data-src="./demos/xiaolin-ai-capital-layer-matrix/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>AI 牌桌 · 资本与算力关系矩阵</h2><p>讲清谁投了谁、谁向谁买算力，再切换视角点名生态中的个体。</p><nav><a href="./demos/xiaolin-ai-capital-layer-matrix/index.html">独立播放</a><a href="./demos/xiaolin-ai-capital-layer-matrix/index.html?mode=matrix">双主线</a><a href="./demos/xiaolin-ai-capital-layer-matrix/index.html?mode=recap">全景与上市焦点</a><button type="button" class="copy-slug" data-slug="xiaolin-ai-capital-layer-matrix">复制卡名 · xiaolin-ai-capital-layer-matrix</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="三份公告的共同条款" data-src="./demos/xiaolin-clause-highlight-cut/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三份公告的共同条款</h2><p>三份融资或合作公告连切后，抽出各家共享的限定词，揭示承诺的口径。</p><nav><a href="./demos/xiaolin-clause-highlight-cut/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-clause-highlight-cut">复制卡名 · xiaolin-clause-highlight-cut</button></nav></article>
+<article data-intent="list_check" data-collection="stage3"><iframe loading="lazy" title="火烧连营 · 三张风险牌" data-src="./demos/xiaolin-three-flame-risk-cards/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>火烧连营 · 三张风险牌</h2><p>口播依次列举算力需求、电力供应和公司暴雷三项连锁风险。</p><nav><a href="./demos/xiaolin-three-flame-risk-cards/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-three-flame-risk-cards">复制卡名 · xiaolin-three-flame-risk-cards</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="AI 产业链 · 双轨徽章开场" data-src="./demos/xiaolin-dual-rail-badge-opener/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>AI 产业链 · 双轨徽章开场</h2><p>开篇点出行业里的玩家，随后用双轨夹出主题，把口播带入产业链分层。</p><nav><a href="./demos/xiaolin-dual-rail-badge-opener/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-dual-rail-badge-opener">复制卡名 · xiaolin-dual-rail-badge-opener</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="新闻标题与双砖估值反超" data-src="./demos/xiaolin-headline-stagger-valuation/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>新闻标题与双砖估值反超</h2><p>先让观众读融资新闻，再用同一右端点比较两家估值，用金色数字点明反超。</p><nav><a href="./demos/xiaolin-headline-stagger-valuation/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-headline-stagger-valuation">复制卡名 · xiaolin-headline-stagger-valuation</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="三砖暗场 · Gemini 聚焦" data-src="./demos/xiaolin-three-tile-dark-spotlight/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>三砖暗场 · Gemini 聚焦</h2><p>讲完两家主角后，把第三家插在中间，用同尺寸方砖的亮度差转移注意力。</p><nav><a href="./demos/xiaolin-three-tile-dark-spotlight/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-three-tile-dark-spotlight">复制卡名 · xiaolin-three-tile-dark-spotlight</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="资产涨幅 · 四级纵轴开场" data-src="./demos/xiaolin-escalating-yaxis-asset-compare/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>资产涨幅 · 四级纵轴开场</h2><p>开篇先让观众看清两条小涨幅，再引入黄金、韩国股指与两家龙头。每次压低旧曲线，都给口播的下一次反转留出空间。</p><nav><a href="./demos/xiaolin-escalating-yaxis-asset-compare/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-escalating-yaxis-asset-compare">复制卡名 · xiaolin-escalating-yaxis-asset-compare</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="内存洗牌 · 三强聚焦" data-src="./demos/xiaolin-shakeout-to-oligopoly-trio/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>内存洗牌 · 三强聚焦</h2><p>讲行业洗牌时，先让观众看见参与者的数量，再按口播点名三家胜出者。适合从历史叙述转到当下格局。</p><nav><a href="./demos/xiaolin-shakeout-to-oligopoly-trio/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-shakeout-to-oligopoly-trio">复制卡名 · xiaolin-shakeout-to-oligopoly-trio</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="内存份额 · 堆叠柱与俯视环图" data-src="./demos/xiaolin-stacked-to-tilted-donut-share/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>内存份额 · 堆叠柱与俯视环图</h2><p>先交代竞争格局如何形成，再用同一组品牌和份额回答“这一年谁最大”。俯视镜头适合接着讲三家的排名。</p><nav><a href="./demos/xiaolin-stacked-to-tilted-donut-share/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-stacked-to-tilted-donut-share">复制卡名 · xiaolin-stacked-to-tilted-donut-share</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="存储周期 · 晶圆轨道轮" data-src="./demos/xiaolin-orbital-boom-bust-wheel/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>存储周期 · 晶圆轨道轮</h2><p>口播需要解释涨价、扩产、过剩、降价如何首尾相接时使用。蓝色前三站讲繁荣，暖红后三站讲衰退，短牌给漫长的低迷留出停顿。</p><nav><a href="./demos/xiaolin-orbital-boom-bust-wheel/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-orbital-boom-bust-wheel">复制卡名 · xiaolin-orbital-boom-bust-wheel</button></nav></article>
+<article data-intent="hook_compare" data-collection="stage3"><iframe loading="lazy" title="危机地球仪与国家徽章" data-src="./demos/xiaolin-crisis-globe-flank-badges/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>危机地球仪与国家徽章</h2><p>跨地区案例开篇，先按口播点名国家，再让两排徽章沿地球上下反向滚动。</p><nav><a href="./demos/xiaolin-crisis-globe-flank-badges/index.html">独立播放</a><a href="./demos/xiaolin-crisis-globe-flank-badges/index.html?mode=opening">逐国点名</a><a href="./demos/xiaolin-crisis-globe-flank-badges/index.html?mode=recap">开场回扣</a><button type="button" class="copy-slug" data-slug="xiaolin-crisis-globe-flank-badges">复制卡名 · xiaolin-crisis-globe-flank-badges</button></nav></article>
+<article data-intent="emphasis_text" data-collection="stage3"><iframe loading="lazy" title="热钱 · 雷达概念定义" data-src="./demos/xiaolin-radar-concept-definition/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>热钱 · 雷达概念定义</h2><p>解释抽象术语时先挂双语概念，切到地图与案例，讲到第一个问题再用同一构图回扣。</p><nav><a href="./demos/xiaolin-radar-concept-definition/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-radar-concept-definition">复制卡名 · xiaolin-radar-concept-definition</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="五步战术 · 地图推演与口播伴随轨" data-src="./demos/xiaolin-five-step-tactical-rail/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>五步战术 · 地图推演与口播伴随轨</h2><p>讲解多步策略，先在地图上逐步推演，再用左侧竖轨指示当前口播对应的步骤。</p><nav><a href="./demos/xiaolin-five-step-tactical-rail/index.html">独立播放</a><a href="./demos/xiaolin-five-step-tactical-rail/index.html?mode=flow">全屏推演</a><a href="./demos/xiaolin-five-step-tactical-rail/index.html?mode=rail">图表与竖轨</a><button type="button" class="copy-slug" data-slug="xiaolin-five-step-tactical-rail">复制卡名 · xiaolin-five-step-tactical-rail</button></nav></article>
+<article data-intent="data_impact" data-collection="stage3"><iframe loading="lazy" title="外储分流仪表与资本阵营" data-src="./demos/xiaolin-reserve-gauge-drain-split/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>外储分流仪表与资本阵营</h2><p>交代一笔总储备的两项去向，分两拍标出金额，再切到左右阵营解释各方角色。</p><nav><a href="./demos/xiaolin-reserve-gauge-drain-split/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-reserve-gauge-drain-split">复制卡名 · xiaolin-reserve-gauge-drain-split</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="供应链展开与两票制压缩" data-src="./demos/xiaolin-supply-chain-layer-collapse/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>供应链展开与两票制压缩</h2><p>讲去中间商或流程降本时，先摆出每一层经手方，再用两张票据交代哪些环节可以合并。</p><nav><a href="./demos/xiaolin-supply-chain-layer-collapse/index.html">独立播放</a><a href="./demos/xiaolin-supply-chain-layer-collapse/index.html?mode=chain">供应链展开</a><a href="./demos/xiaolin-supply-chain-layer-collapse/index.html?mode=policy">两票制压缩</a><button type="button" class="copy-slug" data-slug="xiaolin-supply-chain-layer-collapse">复制卡名 · xiaolin-supply-chain-layer-collapse</button></nav></article>
+<article data-intent="progressive_flow" data-collection="stage3"><iframe loading="lazy" title="腾笼换鸟 · 双轨资金反哺" data-src="./demos/xiaolin-twin-track-value-siphon/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>腾笼换鸟 · 双轨资金反哺</h2><p>解释一笔节省下来的预算如何转投另一条业务时，让资金从上轨的金额环流进下轨的接收方。</p><nav><a href="./demos/xiaolin-twin-track-value-siphon/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="xiaolin-twin-track-value-siphon">复制卡名 · xiaolin-twin-track-value-siphon</button></nav></article>
+<article data-intent="data_impact" data-collection="archive"><iframe loading="lazy" title="倾斜作品墙与 104 条视频" data-src="./demos/tilted-output-wall/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>倾斜作品墙与 104 条视频</h2><p>开场用产量证明自动化流程确实在运行</p><nav><a href="./demos/tilted-output-wall/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="tilted-output-wall">复制卡名 · tilted-output-wall</button></nav></article>
+<article data-intent="demo_focus" data-collection="archive"><iframe loading="lazy" title="双 KPI 与提示词窗口" data-src="./demos/dual-kpi-prompt/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双 KPI 与提示词窗口</h2><p>解释人只投入几分钟，并展示实际交给 AI 的要求</p><nav><a href="./demos/dual-kpi-prompt/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="dual-kpi-prompt">复制卡名 · dual-kpi-prompt</button></nav></article>
+<article data-intent="list_check" data-collection="archive"><iframe loading="lazy" title="痛点三联卡逐条划除" data-src="./demos/pain-strike-triptych/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>痛点三联卡逐条划除</h2><p>说到三项原本耗时、现在已经免掉的工作</p><nav><a href="./demos/pain-strike-triptych/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="pain-strike-triptych">复制卡名 · pain-strike-triptych</button></nav></article>
+<article data-intent="demo_focus" data-collection="archive"><iframe loading="lazy" title="预览窗与分段标红时间条" data-src="./demos/review-preview-segments/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>预览窗与分段标红时间条</h2><p>演示看片时在哪一段提出修改，说明需要人工把关的原因</p><nav><a href="./demos/review-preview-segments/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="review-preview-segments">复制卡名 · review-preview-segments</button></nav></article>
+<article data-intent="data_impact" data-collection="archive"><iframe loading="lazy" title="双列时间总账与汇总白卡" data-src="./demos/two-column-time-ledger/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双列时间总账与汇总白卡</h2><p>分项交代人和 AI 的时间，再把时长收成总数</p><nav><a href="./demos/two-column-time-ledger/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="two-column-time-ledger">复制卡名 · two-column-time-ledger</button></nav></article>
+<article data-intent="hook_compare" data-collection="archive"><iframe loading="lazy" title="双实拍与满宽红进度条" data-src="./demos/dual-footage-time-contrast/index.html?embed=1&amp;controls=1" allowfullscreen></iframe><h2>双实拍与满宽红进度条</h2><p>把传统流程的全天占用与自动化的短时投入放在同屏比较</p><nav><a href="./demos/dual-footage-time-contrast/index.html">独立播放</a><button type="button" class="copy-slug" data-slug="dual-footage-time-contrast">复制卡名 · dual-footage-time-contrast</button></nav></article>
+  </section>
+</main>
+
+<script>
+const EXPECTED_HASH = "1bbfb2e2a6ece549b8bc40b1acca85416cecacafa6399ac6e1d993e907a71068";
+const STORAGE_KEY = "jiajia_gallery_unlock_" + EXPECTED_HASH.slice(0, 12);
+const gate = document.getElementById("gate");
+const app = document.getElementById("app");
+const form = document.getElementById("gate-form");
+const passInput = document.getElementById("pass-input");
+const gateErr = document.getElementById("gate-err");
+const controls = document.getElementById("intent-select");
+const searchInput = document.getElementById("search-input");
+const countPill = document.getElementById("count-pill");
+const cards = [...document.querySelectorAll("article")];
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+const previews = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting || target.closest("article").hidden) continue;
+    target.src = target.dataset.src;
+    previews.unobserve(target);
+  }
+}, { rootMargin: "300px 0px" });
+
+function update() {
+  const kw = searchInput.value.trim().toLowerCase();
+  const intent = controls.value;
+  let visible = 0;
+  for (const card of cards) {
+    const isStage3 = card.dataset.collection === "stage3";
+    const text = (card.textContent || "").toLowerCase();
+    const match = isStage3 && (!intent || card.dataset.intent === intent) && (!kw || text.includes(kw));
+    card.hidden = !match;
+    const demo = card.querySelector("iframe");
+    if (match) {
+      visible++;
+      if (!demo.hasAttribute("src")) previews.observe(demo);
+    } else {
+      previews.unobserve(demo);
+      demo.removeAttribute("src");
+    }
+  }
+  countPill.textContent = visible + " 张";
+}
+
+function unlock() {
+  gate.hidden = true;
+  app.hidden = false;
+  update();
+}
+
+if (localStorage.getItem(STORAGE_KEY) === "1") {
+  unlock();
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const val = passInput.value.trim();
+  const h = await sha256Hex(val);
+  if (h === EXPECTED_HASH) {
+    localStorage.setItem(STORAGE_KEY, "1");
+    gateErr.textContent = "";
+    unlock();
+  } else {
+    gateErr.textContent = "口令不正确，请核对抖音会员粉丝群置顶公告";
+    passInput.select();
+  }
+});
+
+controls.addEventListener("change", update);
+searchInput.addEventListener("input", update);
+
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".copy-slug");
+  if (!btn) return;
+  const slug = btn.dataset.slug;
+  try {
+    await navigator.clipboard.writeText(slug);
+    const old = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => btn.textContent = old, 1400);
+  } catch {}
+});
+</script>
+</body>
+</html>

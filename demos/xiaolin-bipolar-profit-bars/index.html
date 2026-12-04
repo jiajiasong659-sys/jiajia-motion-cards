@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年度与季度双极净利润柱图</title>
+<script>
+const CONFIG = {
+  "brand": "R",
+  "presenter": "小 Lin",
+  "colors": {
+    "motif": "#201223",
+    "rim": "#9665aa",
+    "annualBg": "#100c12",
+    "axis": "#aaa6a8",
+    "grid": "#34303a",
+    "muted": "#8c8994",
+    "white": "#eeeef0"
+  },
+  "covers": [
+    {
+      "system": "PC",
+      "lines": ["grand", "theft", "auto"],
+      "tones": ["#5f6d60", "#ce9555", "#384450", "#ae7b61"],
+      "edge": "#a39c93",
+      "strip": "#ececea"
+    },
+    {
+      "system": "PlayStation 2",
+      "lines": ["grand", "theft", "auto III"],
+      "tones": ["#b54327", "#778580", "#151c20", "#cda775"],
+      "edge": "#53545a",
+      "strip": "#25252a"
+    },
+    {
+      "system": "PlayStation 3",
+      "lines": ["grand", "theft", "auto IV"],
+      "tones": ["#3e505e", "#a68873", "#5a4140", "#c1a789"],
+      "edge": "#dad7cc",
+      "strip": "#efeddf"
+    },
+    {
+      "system": "PS5",
+      "lines": ["grand", "theft", "auto V"],
+      "tones": ["#ba785c", "#92aab8", "#e7ad72", "#47534f"],
+      "edge": "#345e9f",
+      "strip": "#f3f0e8"
+    }
+  ],
+  "unit": "百万美元",
+  "annual": {
+    "title": "Take – Two 年净利润",
+    "caption": "Take-Two Annual Net Profit",
+    "dates": [
+      [170, "1999"],
+      [249, "2000"],
+      [328, "2001"],
+      [407, "2002"],
+      [486, "2003"],
+      [565, "2004"],
+      [644, "2005"],
+      [723, "2006"],
+      [802, "2007"]
+    ],
+    "bars": [
+      [148.0, 44.5, 18],
+      [228.3, 44.5, 7],
+      [308.6, 44.5, -10],
+      [388.9, 44.5, 79],
+      [469.2, 44.5, 109],
+      [549.5, 44.5, 73],
+      [629.8, 44.5, 41],
+      [710.1, 44.5, -206],
+      [790.4, 44.5, -155]
+    ],
+    "gainTop": "#4d6d9b",
+    "gainBase": "#2c51a5",
+    "lossTop": "#904546",
+    "lossBase": "#cf7171"
+  },
+  "quarterly": {
+    "title": "Take – Two 季度净利润",
+    "caption": "Take-Two Quarterly Net Profit",
+    "dates": [
+      [164.0, "2000 Q1"],
+      [270.7, "2002 Q1"],
+      [377.4, "2004 Q1"],
+      [484.1, "2006 Q1"],
+      [590.8, "2008 Q1"],
+      [697.5, "2010 Q1"]
+    ],
+    "bars": [
+      [94, 9, 4],
+      [108, 8, 4],
+      [121, 8, 2],
+      [134, 8, 4],
+      [146, 10, 13],
+      [160, 8, 6],
+      [173, 9, -13],
+      [186, 8, 3],
+      [199, 9, 12],
+      [212, 8, 12],
+      [225, 9, -17],
+      [252, 8, -7],
+      [239, 8, -2],
+      [264, 8, 52],
+      [278, 8, 14],
+      [290, 9, 7],
+      [304, 8, 34],
+      [316, 8, 76],
+      [330, 8, 22],
+      [342, 10, 7],
+      [356, 8, 40],
+      [369, 9, 48],
+      [382, 8, -22],
+      [395, 9, -22],
+      [408, 8, 95],
+      [422, 8, 84],
+      [434, 8, -12],
+      [448, 8, -44],
+      [460, 9, 29],
+      [474, 8, -44],
+      [486, 8, -77],
+      [500, 8, -140],
+      [513, 9, -21],
+      [526, 8, -33],
+      [539, 7, -78],
+      [552, 8, -90],
+      [565, 9, -10],
+      [578, 8, -58],
+      [591, 9, 148],
+      [604, 8, 79],
+      [618, 8, -23],
+      [630, 8, -77],
+      [644, 8, -15],
+      [656, 8, -84],
+      [670, 8, -34],
+      [686, 20, -52],
+      [715, 15, 7],
+      [735, 9, 40],
+      [748, 8, 5],
+      [761, 9, 62],
+      [774, 8, -33],
+      [787, 9, -12],
+      [800, 8, -72],
+      [814, 8, 21],
+      [826, 8, -102]
+    ],
+    "gainTop": "#3e5686",
+    "gainBase": "#25418f",
+    "lossTop": "#763d3d",
+    "lossBase": "#b26c71"
+  },
+  "money": {
+    "denomination": "100",
+    "first": "憋大招",
+    "second": "憋更大招",
+    "shades": ["#94b99a", "#78a57c", "#c2d8b9", "#558e65"],
+    "side": "#366544",
+    "ink": "#d7ead8"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>#stage {background:#000;border-radius:0;box-shadow:none;isolation:isolate} #stage {font-family:"Avenir Next Condensed","PingFang SC",sans-serif}</style>
+</head><body><main id="stage" aria-label="年度与季度双极净利润柱图"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+// Every transform is evaluated from source-relative time, including reverse scrubs.
+const stage = document.getElementById('stage');
+const ns = 'http://www.w3.org/2000/svg';
+const clamp = (v, lo=0, hi=1) => Math.min(hi, Math.max(lo, v));
+const mix = (a,b,p) => a+(b-a)*p;
+function sample(keys, frame) {
+  let i=1;
+  while (i<keys.length && keys[i][0]<frame) i++;
+  if (i===keys.length) return keys[i-1].slice(1);
+  const a=keys[i-1], b=keys[i], p=clamp((frame-a[0])/(b[0]-a[0]));
+  return a.slice(1).map((v,j)=>mix(v,b[j+1],p));
+}
+function el(type, attrs={}, parent) {
+  const node=document.createElementNS(ns,type);
+  for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  if(parent) parent.appendChild(node);
+  return node;
+}
+function layer(markup='',w=960,h=540) {
+  const svg=el('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h},stage);
+  svg.style.cssText='position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0';
+  svg.innerHTML=markup;
+  return svg;
+}
+function show(node,on) { node.style.visibility=on?'visible':'hidden'; }
+function esc(str) { return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])); }
+function txt(x,y,value,size,fill='#eee',attrib='') {
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" '+attrib+'>'+esc(value)+'</text>';
+}
+function box(x,y,w,h,fill,r=0,extra='') {return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+extra+'/>';}
+function line(x,y,X,Y,color,width=1,extra='') {return '<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';}
+const center='text-anchor="middle"';
+function place(svg,x,y,w=+svg.getAttribute('width'),h=+svg.getAttribute('height')) {
+  svg.style.transform='translate('+x+'px,'+y+'px) scale('+w/svg.getAttribute('width')+','+h/svg.getAttribute('height')+')';
+}
+// Map a chart-space rectangle onto the four measured screen corners (TL, TR, BR, BL).
+function pin(svg, quad, rect=[0,0,+svg.getAttribute('width'),+svg.getAttribute('height')]) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=quad, [x,y,w,h]=rect;
+  const dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2;
+  const sx=x0-x1+x2-x3, sy=y0-y1+y2-y3, det=dx1*dy2-dx2*dy1;
+  const g=(sx*dy2-dx2*sy)/det, j=(dx1*sy-sx*dy1)/det;
+  const a=(x1-x0+g*x1)/w,b=(y1-y0+g*y1)/w,c=(x3-x0+j*x3)/h,d=(y3-y0+j*y3)/h;
+  svg.style.transform='matrix3d('+[a,b,0,g/w,c,d,0,j/h,0,0,1,0,x0-a*x-c*y,y0-b*x-d*y,0,1-g*x/w-j*y/h].join(',')+')';
+}
+function studio() {
+  let books='';
+  for(let col=0;col<8;col++) for(let row=0;row<2;row++) {
+    const x=18+col*119,y=15+row*107;
+    books+=box(x,y,111,95,'#56616a');
+    for(let k=0;k<9;k++) {
+      const h=45+((k*29+col*19+row*17)%44);
+      books+=box(x+3+k*12,y+90-h,9,h,['#9fa9ad','#b8bcc2','#747d91','#829695','#c1aea0'][((k+col)*7+row)%5]);
+    }
+  }
+  return box(0,0,960,540,'#b9bfc1')+books+box(0,255,960,175,'#3c4247')+
+    box(0,432,960,108,'#a7aaab')+box(34,372,150,42,'#8a949b',9)+box(742,372,112,39,'#6c7477',8)+
+    '<path d="M374 154 Q374 39 462 37 Q556 12 571 144 L595 310 L370 311Z" fill="#282b33"/>'+
+    '<path d="M191 540 Q249 382 304 312 Q331 289 402 279 L467 298 L542 273 Q625 279 651 336 L706 540Z" fill="#d7dbe5"/>'+
+    '<path d="M418 265 L422 240 H523 L530 270 L479 311Z" fill="#cba48f"/>'+
+    '<path d="M397 157 Q391 94 460 78 Q503 66 549 119 L554 172 Q546 236 483 261 Q426 252 407 208Z" fill="#e0baa6"/>'+
+    '<path d="M394 159 Q378 95 422 65 Q509 13 553 112 Q519 91 498 74 Q437 107 394 159Z" fill="#292b31"/>'+
+    '<path d="M412 268 Q427 282 477 301 Q502 290 531 264 L536 283 Q513 311 480 320 Q443 315 400 285Z" fill="#39434d"/>'+
+    txt(480,408,CONFIG.presenter,18,'#788391',center+' letter-spacing="3"');
+}
+function portrait(key,round=false) {
+  const w=round?136:144,h=round?136:196,r=round?68:6,id='crop-'+key;
+  const frame=layer('<defs><clipPath id="'+id+'">'+box(0,0,w,h,'white',r)+'</clipPath></defs><g clip-path="url(#'+id+')"><svg width="'+w+'" height="'+h+'" viewBox="'+(round?'247 8 471 471':'288 4 388 530')+'" preserveAspectRatio="xMidYMid slice">'+studio()+'</svg></g>'+box(.6,.6,w-1.2,h-1.2,'none',r,'stroke="'+CONFIG.colors.rim+'" stroke-width="1.2"'),w,h);
+  frame.style.filter='drop-shadow(0 0 3px #65436a)';return frame;
+}
+function pattern(id,size,color=CONFIG.colors.motif) {
+  const scale=size/62.5;
+  const symbol=(x,y,solid)=>{
+    const stamp=CONFIG.brand==='R'
+      ? '<path d="M1 20 4 1h10q6 0 5 6-.5 3.3-4 4.2 2.4.5 2.1 4.8l.3 4h-4l-.3-5q.3-2.1-2.3-2.1H6.4L5.2 20ZM7.1 9h5.5q2.5-.1 2.7-2.6.1-2-2-2H8Z" fill-rule="evenodd"/>'
+      : txt(0,19,CONFIG.brand,21,solid?color:'none','font-family="Arial" font-style="italic" font-weight="900"');
+    return '<g transform="translate('+x+' '+y+')"><g fill="'+(solid?color:'none')+'" stroke="'+color+'" stroke-width=".85">'+stamp+'</g><path d="M20.6 18.7l3-5.5 1 5.7 5.5.3-4.3 4.1.5 5.5-4.4-2.7-5 2.8 1.8-5.8-3.6-3.6Z" fill="'+(solid?'none':color)+'" stroke="'+color+'" stroke-width=".8"/></g>';
+  };
+  return '<pattern id="'+id+'" width="'+(125*scale)+'" height="'+(113*scale)+'" patternUnits="userSpaceOnUse"><g transform="scale('+scale+')">'+symbol(0,0,false)+symbol(62.5,0,true)+symbol(27.5,56.5,true)+symbol(90,56.5,false)+'</g></pattern>';
+}
+function cover(x,y,w,h,i) {
+  const item=CONFIG.covers[i], tones=item.tones;
+  let art='';
+  for(let row=0;row<4;row++)for(let col=0;col<3;col++) {
+    const x0=3+col*31,y0=18+row*27;
+    const base=tones[(col*2+row)%tones.length], accent=tones[(col+row+2)%tones.length];
+    art+=box(x0,y0,30,26,base)+
+      '<path d="M'+x0+' '+(y0+24)+'l12 -18 10 8 7 -6v17Z" fill="'+accent+'"/>'+
+      '<circle cx="'+(x0+8+col*3)+'" cy="'+(y0+7+row)+'" r="3.4" fill="#e2b993"/>';
+  }
+  return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 99 132" preserveAspectRatio="none">'+
+    box(0,0,99,132,item.edge,3)+box(3,4,93,124,'#17171c',1)+box(4,4,91,12,item.strip)+txt(7,13,item.system,9,item.edge,'font-weight="bold"')+art+
+    item.lines.map((v,j)=>txt(50,55+j*17,v,21,'#f5f4ea',center+' font-weight="900" font-family="Impact,Arial" stroke="#141217" stroke-width="3" paint-order="stroke" letter-spacing="-1"')).join('')+
+    box(76,112,15,11,'#d5a634')+txt(83,121,CONFIG.brand,10,'#171410',center+' font-weight="900"')+'</svg>';
+}
+const annualCamera = [
+  [35, 190.0, 154.4, 672.6, 173.5, 612.5, 360.2, 44.5, 321.8],
+  [42, 183.8, 154.1, 665.5, 173.2, 604.0, 359.6, 37.4, 321.4],
+  [50, 176.9, 153.9, 657.4, 172.9, 594.4, 359.0, 29.3, 320.8],
+  [59, 169.0, 153.5, 648.4, 172.5, 583.5, 358.3, 20.2, 320.2]
+];
+const middleCamera = [
+  [43, 171.31, 141.56, 1358.14, 141.56, 1130.92, 417.52, 251.86, 417.52],
+  [44, 171.31, 141.56, 1358.14, 141.56, 1130.92, 417.52, 251.86, 417.52],
+  [45, 171.31, 141.56, 1358.14, 141.56, 1130.92, 417.52, 251.86, 417.52],
+  [55, 171.31, 141.56, 1358.14, 141.56, 1130.92, 417.52, 251.86, 417.52],
+  [56, 171.31, 141.56, 1358.14, 141.56, 1130.92, 417.52, 251.86, 417.52],
+  [58, 159.8, 141.56, 1346.63, 141.56, 1122.39, 417.52, 243.34, 417.52],
+  [60, 133.64, 141.56, 1320.47, 141.56, 1103.02, 417.52, 223.96, 417.52],
+  [62, 106.43, 141.56, 1293.26, 141.56, 1082.87, 417.52, 203.81, 417.52],
+  [64, 79.23, 141.56, 1266.06, 141.56, 1062.71, 417.52, 183.66, 417.52],
+  [66, 54.11, 141.56, 1240.94, 141.56, 1044.11, 417.52, 165.05, 417.52],
+  [68, 26.91, 141.56, 1213.73, 141.56, 1023.96, 417.52, 144.9, 417.52],
+  [70, 1.79, 141.56, 1188.62, 141.56, 1005.36, 417.52, 126.3, 417.52],
+  [72, -13.9, 141.56, 1172.92, 141.56, 993.73, 417.52, 114.67, 417.52],
+  [74, -20.18, 141.56, 1166.65, 141.56, 989.08, 417.52, 110.02, 417.52],
+  [75, -20.18, 141.56, 1166.65, 141.56, 989.08, 417.52, 110.02, 417.52],
+  [76, -226.41, 141.56, 960.42, 141.56, 836.34, 417.52, -42.72, 417.52],
+  [77, -440.94, 141.56, 745.89, 141.56, 677.44, 417.52, -201.62, 417.52],
+  [78, -534.36, 141.56, 652.47, 141.56, 608.24, 417.52, -270.82, 417.52],
+  [82, -534.36, 141.56, 652.47, 141.56, 608.24, 417.52, -270.82, 417.52],
+  [90, -534.36, 141.56, 652.47, 141.56, 608.24, 417.52, -270.82, 417.52],
+  [92, -534.36, 141.56, 652.47, 141.56, 608.24, 417.52, -270.82, 417.52],
+  [94, -543.69, 141.56, 643.14, 141.56, 601.33, 417.52, -277.73, 417.52],
+  [96, -572.45, 141.56, 614.38, 141.56, 580.03, 417.52, -299.03, 417.52],
+  [98, -601.98, 141.56, 584.84, 141.56, 558.16, 417.52, -320.9, 417.52],
+  [100, -624.52, 141.56, 562.3, 141.56, 541.46, 417.52, -337.6, 417.52],
+  [102, -642.4, 141.56, 544.43, 141.56, 528.22, 417.52, -350.84, 417.52],
+  [104, -655.62, 141.56, 531.21, 141.56, 518.43, 417.52, -360.63, 417.52],
+  [106, -657.95, 141.56, 528.88, 141.56, 516.7, 417.52, -362.36, 417.52]
+];
+const cashCamera = [
+  [132, 384.1, 79.33, 1059.92, 142.4, 1059.92, 533.61, 384.1, 667.94],
+  [145, 384.1, 79.33, 1059.92, 142.4, 1059.92, 533.61, 384.1, 667.94],
+  [147, 382.29, 79.16, 1059.16, 142.33, 1059.16, 533.76, 382.29, 668.3],
+  [149, 364.17, 77.46, 1051.58, 141.62, 1051.58, 535.26, 364.17, 671.9],
+  [151, 335.6, 74.8, 1039.75, 140.52, 1039.75, 537.62, 335.6, 677.58],
+  [153, 312.15, 72.61, 1030.12, 139.62, 1030.12, 539.53, 312.15, 682.24],
+  [155, 293.34, 70.85, 1022.46, 138.9, 1022.46, 541.05, 293.34, 685.98],
+  [157, 283.4, 69.93, 1018.43, 138.53, 1018.43, 541.85, 283.4, 687.96],
+  [160, 283.13, 69.9, 1018.32, 138.52, 1018.32, 541.87, 283.13, 688.01],
+  [171, 283.13, 69.9, 1018.32, 138.52, 1018.32, 541.87, 283.13, 688.01],
+  [172, 195.18, 61.69, 983.31, 135.25, 983.31, 548.83, 195.18, 705.49],
+  [173, -3.16, 43.18, 908.22, 128.24, 908.22, 563.76, -3.16, 744.91],
+  [174, -242.68, 20.83, 824.07, 120.39, 824.07, 580.49, -242.68, 792.52],
+  [175, -545.87, -7.47, 726.62, 111.29, 726.62, 599.86, -545.87, 852.79],
+  [184, -545.87, -7.47, 726.62, 111.29, 726.62, 599.86, -545.87, 852.79],
+  [186, -551.89, -8.03, 724.78, 111.12, 724.78, 600.22, -551.89, 853.99],
+  [188, -562.1, -8.98, 721.67, 110.83, 721.67, 600.84, -562.1, 856.01],
+  [190, -572.32, -9.94, 718.56, 110.54, 718.56, 601.46, -572.32, 858.05],
+  [192, -580.86, -10.73, 715.97, 110.3, 715.97, 601.97, -580.86, 859.74],
+  [194, -589.4, -11.53, 713.38, 110.06, 713.38, 602.49, -589.4, 861.44]
+];
+const isQuarter=new URLSearchParams(location.search).get('mode')==='quarterly';
+const c=CONFIG.colors, data=isQuarter?CONFIG.quarterly:CONFIG.annual;
+const mapRect=[200,160,480,230], zero=isQuarter?269.5:246.5;
+function officeCutaway() {
+  const figure=(x,y,scale,coat,hair,collar)=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><path d="M-50 103Q-44 52-20 49l20 7 17-6q29 7 39 55Z" fill="'+coat+'"/><path d="M-13 49l14 6 15-9 -2 21 -15 12Z" fill="'+collar+'"/><ellipse cy="22" rx="20" ry="25" fill="#d2a78b"/><path d="M-21 19q-3-32 20-30 24 0 24 25l-7 4-4-15Q1 14-9 6l-9 18Z" fill="'+hair+'"/></g>';
+  return box(0,0,960,540,'#a9ab81')+box(153,0,614,540,'#d5cfaa')+box(191,0,251,340,'#a7abad')+box(785,0,125,540,'#74725a')+
+    figure(245,24,2.8,'#484a44','#393932','#86887c')+figure(490,39,4.8,'#252930','#c7b977','#a82365')+
+    figure(938,38,3.9,'#535952','#c1b891','#e0c9ae')+figure(758,310,4.4,'#393b44','#292925','#444554');
+}
+const scene=layer(isQuarter?studio():officeCutaway());
+const lobby=layer(box(0,0,960,540,'#cdbd9e')+box(144,0,546,422,'#666249')+
+  box(697,0,53,540,'#9b794e')+box(0,325,195,215,'#b38b56',22)+box(749,300,218,240,'#d5ba94',23)+
+  '<path d="M213 -5h362l-61 331 -15 209H211l67-246 -86 21Z" fill="#403e39"/>'+box(278,330,225,210,'#a8a49b')+box(608,338,136,65,'#817761',9));
+const backdrop=layer('<defs>'+pattern('wall',isQuarter?62:64,c.motif)+'<pattern id="weave" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(42)">'+box(0,0,1,5,'#6c6073',0,'opacity=".065"')+'</pattern></defs>'+
+  box(0,0,960,540,isQuarter?'#000':c.annualBg)+(!isQuarter?'<g transform="scale(1.3)" opacity=".038">'+studio()+'</g>':'')+
+  '<g transform="translate(40 1)">'+box(-80,-2,1050,545,'url(#wall)')+'</g>'+(isQuarter?'':box(0,0,960,540,'url(#weave)')));
+const left=isQuarter?91:117.5,right=isQuarter?840:842,bottom=isQuarter?453.5:470;
+const stepY=isQuarter?77:111.5;
+let grid=line(left,isQuarter?78:113,left,bottom,c.axis,.8)+line(left,bottom,right,bottom,c.axis,.9);
+for(let n=isQuarter?2:1;n>=-2;n--) {
+  let y=zero-n*stepY;
+  grid+=line(left,y,right,y,n===0?c.axis:c.grid,n===0?1:.65);
+  const value=n*(isQuarter?50:100);
+  grid+=txt(left-9,y+3.5,value<0?'('+(-value)+')':value,10,c.muted,'text-anchor="end" letter-spacing=".6"');
+}
+const labelY=isQuarter?472:489;
+data.dates.forEach(([x,d])=>grid+=txt(x,labelY,d,10,c.muted,center+' letter-spacing=".6"'));
+const mid=isQuarter?467:480;
+grid+=txt(mid,isQuarter?71:74,data.title,25,c.white,center+' font-weight="450" font-style="italic" letter-spacing="2"')+
+  txt(mid,isQuarter?89:91,data.caption,8,c.muted,center+' letter-spacing="1.7"')+line(mid-37,isQuarter?38:40,mid+37,isQuarter?38:40,c.muted,.6)+txt(mid,isQuarter?40:42,'✧',15,c.muted,center)+
+  txt(right,isQuarter?110:127,CONFIG.unit,12,c.white,'text-anchor="end" font-style="italic"');
+const gradient=(id,top,base)=>'<linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+top+'"/><stop offset="1" stop-color="'+base+'"/></linearGradient>';
+const chart=layer('<defs>'+gradient('gain',data.gainTop,data.gainBase)+gradient('loss',data.lossTop,data.lossBase)+gradient('offGain','#24282d','#222222')+gradient('offLoss','#282424','#393537')+'</defs>'+grid);
+const bars=data.bars.map(([x,w,height])=>{
+  const y=height>0?zero-height:zero,gradientId=height>=0?'Gain':'Loss',h=Math.abs(height);
+  const g=el('g',{},chart);
+  el('rect',{x,y,width:w,height:h,fill:'url(#off'+gradientId+')'},g);
+  const front=el('rect',{x,y,width:w,height:h,fill:'url(#'+gradientId.toLowerCase()+')'},g);
+  return {x,height,g,front};
+});
+const covers=isQuarter?[[254,1],[583,2]].map(([x,i])=>{
+  const g=el('g',{},chart);g.innerHTML=line(x,269,x,143,'#9d97a5',.7)+cover(x-18,99,37,49,i);
+  return g;
+}):[];
+// Banknote positions and fall delays are fixed at creation so replays agree at every frame.
+const cash=layer('');const notes=[];
+function random(i) {const n=Math.sin(i*83.17+9.5)*17235.254;return n-Math.floor(n);}
+if(isQuarter) for(let i=0;i<139;i++) {
+  const g=el('g',{},cash);
+  g.innerHTML='<path d="M-21 -7l41 -2 3 10 -42 4Z" fill="'+CONFIG.money.side+'"/><path d="M-21 -7l37-4 5 8 -40 4Z" fill="'+CONFIG.money.shades[i%4]+'" stroke="#73977b" stroke-width=".7"/><ellipse rx="5" ry="2.7" cy="-4.6" fill="none" stroke="#356e46"/>'+txt(-17,-3,CONFIG.money.denomination,4.4,'#355a3e','font-weight="bold"')+line(11,-8,17,-3,'#f1eadc',3);
+  const u=random(i*3),v=random(i*3+1),w=random(i*3+2);
+  notes.push({g,x:(u-.5)*410,y:25-20*u-v*(105*(1-Math.abs(2*u-1))),angle:(w-.5)*54,delay:i%5===0?3+w*5:w*1.45,fall:2.3+v*2.6});
+}
+const lastPile=isQuarter?cash.cloneNode(true):null;
+if(lastPile)stage.insertBefore(lastPile,cash);
+const callout=layer(txt(0,0,'',69,CONFIG.money.ink,center+' font-weight="900" stroke="#5c5331" stroke-width="3" paint-order="stroke"'));
+const presenter=portrait('profit',!isQuarter);place(presenter,isQuarter?31:27,isQuarter?305:390);
+const openingChart=[200,160,680,160,680,390,200,390];
+function draw(f) {
+  const live=isQuarter?f<1:f<3, leaving=!isQuarter&&f>=60;
+  show(scene,live);show(lobby,leaving);show(backdrop,!live&&!leaving);show(chart,!live&&!leaving);
+  if(lastPile)show(lastPile,f>=172&&f<175);
+  show(presenter,isQuarter?f>=1:f>=19);show(cash,isQuarter&&f>=132);show(callout,isQuarter&&f>=146);
+  if(live||leaving)return;
+  const angle=isQuarter&&f>=43&&f<107;
+  const camera=isQuarter?(angle?sample(middleCamera,f):f>=132?sample(cashCamera,f):openingChart):f>=35?sample(annualCamera,f):openingChart;
+  pin(chart,camera,mapRect);
+  if(isQuarter&&f>=107&&f<132)chart.style.transform='translate(15px,-13px)';
+  const growth=isQuarter?1:sample([[3,0],[4,.145],[5,.548],[6,.82],[7,.951],[8,.997],[9,1]],f)[0];
+  for(const {x,height,g,front} of bars) {
+    g.setAttribute('transform','translate(0 '+zero+') scale(1 '+growth+') translate(0 '+(-zero)+')');
+    let intensity=1;
+    if(isQuarter&&f>=44&&f<110) {
+      const first=x>=263&&x<=373, second=x>=591&&x<=609;
+      if(f<76) {
+        const red=height<0&&x>=382;
+        intensity=first?1:red?clamp((f-57)/3):0;
+        if(f<45)intensity=mix(1,intensity,clamp(f-43));
+      } else if(f<79) intensity=1;
+      else {
+        intensity=second?1:height<0&&x>609?clamp((f-92)/3):0;
+        if(f>=108) intensity=mix(intensity,1,clamp((f-108)/2));
+      }
+    }
+    front.style.opacity=intensity;
+  }
+  covers.forEach((g,i)=>{
+    const start=i?76:44,p=clamp((f-start+1)/3);g.style.opacity=p*clamp((113-f)/4);
+    g.setAttribute('transform','translate(0 '+((1-p)**2*124)+')');
+  });
+  if(isQuarter&&f>=132) {
+    const second=f>=172, age=f-(second?172:132);
+    const origin=second?sample([[172,700],[173,596],[174,478],[175,395],[184,395],[194,375]],f)[0]:
+      sample([[132,345],[146,345],[154,268],[159,254],[171,254]],f)[0];
+    if(second&&f<175) {
+      const oldX=sample([[172,154],[173,-35],[174,-269],[175,-500]],f)[0];
+      notes.forEach((n,i)=>lastPile.children[i].setAttribute('transform','translate('+(oldX+n.x)+' '+(350+n.y)+') rotate('+n.angle+') scale(1.16 1.23)'));
+    }
+    for(const n of notes) {
+      const drop=clamp((age-n.delay)/n.fall);
+      n.g.style.opacity=clamp((age-n.delay)*1.4);
+      n.g.setAttribute('transform','translate('+(origin+n.x+Math.sin(n.angle)*24*(1-drop))+' '+(350+n.y-(141+Math.abs(n.angle)*3.5)*(1-drop*drop))+') rotate('+(n.angle+(1-drop)*145)+') scale(1.16 1.23)');
+    }
+    const word=second?CONFIG.money.second:CONFIG.money.first;
+    const full=second?f>=194:f>=156;
+    const steps=second?[[185,193,292],[188,260,257],[190,332,219],[194,445,193]]:
+      [[147,167,293],[150,206,256],[153,249,215],[156,349,187]];
+    const index=steps.findLastIndex(([start])=>f>=start);
+    const glyph=callout.firstElementChild;
+    glyph.textContent=full?word:word.slice(0,1);
+    if(index>=0) {
+      const [start,x,y]=steps[index];
+      const dx=full?0:(f-start)*(second?2.4:13.2);
+      const width=full?(second?685:730):745;
+      place(callout,x-dx,y,width,540);
+    }
+    callout.style.opacity=index>=0?1:0;
+  }
+}
+
+const duration=isQuarter?13:5;
+function renderAt(seconds) {
+  const frame=clamp(Number(seconds)||0,0,duration)*15;
+  // GSAP quantizes its clock; preserve exact source-frame cuts at integer samples.
+  const nearest=Math.round(frame);
+  draw(Math.abs(frame-nearest)<0.00002 ? nearest : frame);
+}
+window.renderAt=renderAt;
+DemoShell.register(({speed})=>{
+  const clock={seconds:0};
+  renderAt(0);
+  return gsap.timeline().to(clock,{seconds:duration,duration,ease:'none',onUpdate:()=>renderAt(clock.seconds)}).timeScale(speed);
+});
+</script></body></html>

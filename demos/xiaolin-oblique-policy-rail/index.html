@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三段法案与 150 天过渡斜轨</title><link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0; background:#08080a; isolation:isolate}
+.plane {position:absolute; inset:0; transform-origin:0 0; will-change:transform; pointer-events:none}
+.plane > svg {width:960px; height:540px; overflow:visible; display:block}
+</style></head><body>
+<main id="stage" aria-label="三段法案与 150 天过渡斜轨"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const CONFIG = {
+  "cardTitle": "三段法案与 150 天过渡斜轨",
+  "laws": [
+    {
+      "title": "IEEPA",
+      "date": "2.24"
+    },
+    {
+      "title": "122条款",
+      "detail": "所有国家10%",
+      "branchDate": "3.12",
+      "end": "7.24"
+    },
+    {
+      "title": "301条款",
+      "detail": "60个经济体",
+      "extra": "加征10%/12.5%"
+    }
+  ],
+  "year": "2026",
+  "question": "什么税率？",
+  "oldCaption": "旧关税",
+  "newCaption": "新关税",
+  "verdict": "违法",
+  "span": "150天",
+  "branch": {
+    "title": "准备301",
+    "items": [
+      "立案60件",
+      "调查经济体60个"
+    ]
+  },
+  "notice": "301关税生效",
+  "allFault": "全都有问题",
+  "statute": {
+    "head": "88 STAT.  ]　　　 PUBLIC LAW 93–618—JAN. 3, 1975",
+    "section": "Sec. 122.  Balance-of-payments authority.",
+    "entries": [
+      "Sec. 121.  Steps to be taken toward GATT revision.",
+      "Sec. 122.  Balance-of-payments authority.",
+      "Sec. 123.  Compensation authority.",
+      "Sec. 124.  Two-year residual negotiating authority.",
+      "Sec. 125.  Termination and withdrawal authority.",
+      "Sec. 126.  Reciprocal nondiscriminatory treatment.",
+      "CHAPTER 3.—HEARINGS AND ADVICE CONCERNING NEGOTIATIONS",
+      "Sec. 131.  International Trade Commission advice.",
+      "Sec. 132.  Advice from departments and agencies.",
+      "Sec. 133.  Public hearings.",
+      "Sec. 134.  Prerequisites for offers.",
+      "Sec. 135.  Advice from private sector.",
+      "CHAPTER 4.—OFFICE OF THE SPECIAL REPRESENTATIVE FOR TRADE NEGOTIATIONS",
+      "Sec. 141.  Office of the Special Representative for Trade Negotiations.",
+      "CHAPTER 5.—CONGRESSIONAL PROCEDURES WITH RESPECT TO PRESIDENTIAL ACTIONS",
+      "Sec. 151.  Bills implementing trade agreements on nontariff barriers.",
+      "Sec. 152.  Resolutions disapproving certain actions.",
+      "Sec. 153.  Resolutions relating to extension of waiver authority under section 402.",
+      "Sec. 154.  Special rules relating to congressional procedures.",
+      "CHAPTER 6.—CONGRESSIONAL LIAISON AND REPORTS",
+      "Sec. 161.  Congressional delegates to negotiations.",
+      "Sec. 162.  Transmission of agreements to Congress.",
+      "Sec. 163.  Reports.",
+      "CHAPTER 7.—UNITED STATES INTERNATIONAL TRADE COMMISSION",
+      "Sec. 171.  Change of name of Tariff Commission.",
+      "Sec. 172.  Organization of the Commission.",
+      "Sec. 173.  Voting record of commissioners.",
+      "Sec. 174.  Representation in court proceedings.",
+      "Sec. 175.  Independent budget and authorization of appropriations.",
+      "TITLE II—RELIEF FROM INJURY CAUSED BY IMPORT COMPETITION",
+      "CHAPTER 1.—IMPORT RELIEF"
+    ],
+    "lines": [
+      "国际收支出现“根本性问题”时，总统可",
+      "加征最高15%的临时关税，期限最长",
+      "150天；如需延期，须经国会批准。"
+    ]
+  },
+  "release": {
+    "office": "OFFICE of the UNITED STATES TRADE REPRESENTATIVE",
+    "date": "March 12, 2026",
+    "head": [
+      "USTR Initiates 60 Section 301 Investigations",
+      "Relating to Failures to Take Action on Forced",
+      "Labor"
+    ],
+    "short": [
+      "USTR Takes Action in Forced Labor",
+      "Section 301 Investigations"
+    ],
+    "body": [
+      "WASHINGTON — Today, the United States Trade Representative initiated investigations of 60 economies under",
+      "Section 301(b) of the Trade Act of 1974. The investigations will determine whether acts, policies, and practices of",
+      "each of these economies related to the failure to impose and effectively enforce a ban on the importation of goods",
+      "produced with forced labor are unreasonable or discriminatory and burden or restrict U.S. commerce.",
+      "The list of economies subject to these investigations is below.",
+      "Despite the international consensus against forced labor, governments have failed to impose and effectively enforce",
+      "measures banning goods produced with forced labor from entering their markets. For too long, American workers and",
+      "firms have been forced to compete against foreign producers who may have an artificial cost advantage gained from",
+      "the scourge of forced labor, said Ambassador Greer. These investigations will determine whether foreign governments",
+      "have taken sufficient steps to prohibit the importation of goods produced with forced labor and how their failure",
+      "to eradicate these abhorrent practices impacts U.S. workers and businesses.",
+      "Background",
+      "Section 301 of the Trade Act of 1974 is designed to address unfair foreign practices affecting U.S. commerce."
+    ],
+    "translation": [
+      "调查各经济体是否有效禁止强迫劳动商品进口，以及其执行",
+      "不力是否损害美国商业。"
+    ]
+  },
+  "economies": [
+    [
+      "CN",
+      "中国",
+      "China"
+    ],
+    [
+      "CH",
+      "瑞士",
+      "Switzerland"
+    ],
+    [
+      "VN",
+      "越南",
+      "Vietnam"
+    ],
+    [
+      "AU",
+      "澳大利亚",
+      "Australia"
+    ],
+    [
+      "JP",
+      "日本",
+      "Japan"
+    ],
+    [
+      "BR",
+      "巴西",
+      "Brazil"
+    ],
+    [
+      "MX",
+      "墨西哥",
+      "Mexico"
+    ],
+    [
+      "EC",
+      "厄瓜多尔",
+      "Ecuador"
+    ],
+    [
+      "IN",
+      "印度",
+      "India"
+    ],
+    [
+      "GB",
+      "英国",
+      "United Kingdom"
+    ],
+    [
+      "AR",
+      "阿根廷",
+      "Argentina"
+    ],
+    [
+      "CA",
+      "加拿大",
+      "Canada"
+    ]
+  ],
+  "colors": {
+    "titleLight": "#f2aaac",
+    "title": "#c86368",
+    "titleDark": "#8c262c",
+    "goldLight": "#fcf5cd",
+    "gold": "#dec23f",
+    "border": "#c1a8ac",
+    "old": "#283c76",
+    "bridge": "#49316f",
+    "newBand": "#773073",
+    "ring": "#5783ae"
+  },
+  "footage": [
+    {
+      "kind": "court",
+      "name": "上诉与法槌",
+      "palette": [
+        "#c4ad89",
+        "#513426",
+        "#e2cca2"
+      ]
+    },
+    {
+      "kind": "studio",
+      "name": "演播室讲述人",
+      "palette": [
+        "#464445",
+        "#a7a19a",
+        "#e5dfd7"
+      ]
+    },
+    {
+      "kind": "keys",
+      "name": "键盘特写",
+      "palette": [
+        "#29252b",
+        "#868386",
+        "#d6d2cd"
+      ]
+    },
+    {
+      "kind": "screens",
+      "name": "调查工作站",
+      "palette": [
+        "#07150d",
+        "#122616",
+        "#75c748"
+      ]
+    },
+    {
+      "kind": "podium",
+      "name": "新闻发布会",
+      "palette": [
+        "#342f32",
+        "#43526b",
+        "#ddd9cd"
+      ]
+    },
+    {
+      "kind": "factory",
+      "name": "工厂生产线",
+      "palette": [
+        "#353430",
+        "#62666d",
+        "#bdc4c3"
+      ]
+    },
+    {
+      "kind": "office",
+      "name": "进口企业办公室",
+      "palette": [
+        "#696a6b",
+        "#818b95",
+        "#dddedd"
+      ]
+    }
+  ],
+  "cameraA": [
+    [
+      0,
+      285,
+      325,
+      0.82
+    ],
+    [
+      12,
+      285,
+      325,
+      0.82
+    ],
+    [
+      45,
+      283,
+      320,
+      0.8
+    ],
+    [
+      137,
+      282,
+      320,
+      0.8
+    ],
+    [
+      345,
+      339,
+      310,
+      1.2
+    ],
+    [
+      358,
+      338,
+      301,
+      1.18
+    ],
+    [
+      373,
+      335,
+      267,
+      1.01
+    ],
+    [
+      381,
+      335,
+      265,
+      1
+    ],
+    [
+      382,
+      -29,
+      302,
+      1.86
+    ],
+    [
+      434,
+      -20,
+      295,
+      1.86
+    ],
+    [
+      435,
+      335,
+      265,
+      1
+    ],
+    [
+      460,
+      335,
+      265,
+      1
+    ],
+    [
+      463,
+      348,
+      236,
+      1.06
+    ],
+    [
+      465,
+      397,
+      165,
+      1.23
+    ],
+    [
+      485,
+      410,
+      153,
+      1.25
+    ],
+    [
+      488,
+      366,
+      174,
+      1.25
+    ],
+    [
+      490,
+      261,
+      241,
+      1.24
+    ],
+    [
+      494,
+      221,
+      268,
+      1.23
+    ]
+  ],
+  "cameraB": [
+    [
+      0,
+      413,
+      278,
+      1.28
+    ],
+    [
+      29,
+      414,
+      278,
+      1.28
+    ],
+    [
+      47,
+      397,
+      302,
+      1.29
+    ],
+    [
+      48,
+      376,
+      332,
+      1.5
+    ],
+    [
+      49,
+      338,
+      422,
+      1.82
+    ],
+    [
+      80,
+      320,
+      445,
+      1.8
+    ],
+    [
+      126,
+      310,
+      455,
+      1.8
+    ],
+    [
+      391,
+      -160,
+      447,
+      1.79
+    ],
+    [
+      396,
+      -249,
+      489,
+      1.8
+    ],
+    [
+      419,
+      -244,
+      491,
+      1.8
+    ],
+    [
+      420,
+      252,
+      330,
+      1
+    ],
+    [
+      437,
+      252,
+      330,
+      1
+    ],
+    [
+      448,
+      265,
+      381,
+      0.82
+    ],
+    [
+      491,
+      264,
+      381,
+      0.82
+    ],
+    [
+      494,
+      115,
+      425,
+      0.98
+    ],
+    [
+      499,
+      -117,
+      513,
+      1.19
+    ],
+    [
+      511,
+      -124,
+      517,
+      1.2
+    ],
+    [
+      539,
+      -137,
+      521,
+      1.21
+    ]
+  ],
+  "presenter": {
+    "art": "studio",
+    "name": "讲述人",
+    "palette": {
+      "skin": "#e6b69b",
+      "shade": "#cd9888",
+      "lip": "#ac625f",
+      "hair": "#332b2b",
+      "wall": "#a4a09b",
+      "shelf": "#e4ded6",
+      "blouse": "#d8d7df",
+      "collar": "#ece9eb",
+      "fold": "#b9b8c3"
+    },
+    "books": [
+      "#817a76",
+      "#87909a",
+      "#8f7c78",
+      "#c4c0bc",
+      "#9a8f9c",
+      "#7d8783"
+    ]
+  },
+  "after": "之后",
+  "texture": [
+    "the purposes of this section, the President may",
+    "the balance of international payments",
+    "the United States Trade Act of 1974"
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const clamp = n => Math.max(0, Math.min(1, n));
+const ramp = (f, a, b) => clamp((f - a) / (b - a));
+const ease = (f, a, b) => { const p = ramp(f,a,b); return p*p*(3-2*p); };
+const mix = (a,b,p) => a + (b-a)*p;
+const blend = (a,b,p) => a.map((v,i)=>mix(v,b[i],p));
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const C = CONFIG.colors;
+const ink = val => val.startsWith('@') ? 'url(#'+val.slice(1)+')' : val;
+function box(x,y,w,h,fill,r=0,extra='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${ink(fill)}" ${extra}/>`;
+}
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+}
+function label(x,y,content,size,color,opts={}) {
+  const {weight=650,face='PingFang SC, sans-serif',anchor='middle',spacing=0,extra='',width}=opts;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${face}" font-size="${size}" font-weight="${weight}" fill="${ink(color)}" letter-spacing="${spacing}" ${width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':''} ${extra}>${esc(content)}</text>`;
+}
+const group = (id,body,attrs='')=>`<g ${id?'id="'+id+'"':''} ${attrs}>${body}</g>`;
+const path = (d,fill,extra='')=>`<path d="${d}" fill="${ink(fill)}" ${extra}/>`;
+const grad = (id,stops,diagonal=false)=>`<linearGradient id="${id}" x2="${diagonal?'100%':'0%'}" y2="100%">${stops.map(([offset,color,opacity=1])=>`<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+const op = (id,v) => { $(id).style.opacity=String(clamp(v)); };
+const show = (id,visible) => { $(id).style.display=visible?'':'none'; };
+const tr = (id,value) => $(id).setAttribute('transform',value);
+function layer(id,body) {
+  return `<div class="plane" id="${id}"><svg viewBox="0 0 960 540" aria-hidden="true">${body}</svg></div>`;
+}
+function mount(defs,body) {
+  $('stage').innerHTML=`<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>`+body;
+}
+// Project a measured rectangle onto its four observed image corners (TL, TR, BR, BL).
+function project(id,[x,y,w,h],q) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q;
+  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+  const dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  const det=dx1*dy2-dx2*dy1, g=(dx3*dy2-dx2*dy3)/det, h1=(dx1*dy3-dx3*dy1)/det;
+  const a=(x1-x0+g*x1)/w, b=(y1-y0+g*y1)/w;
+  const c=(x3-x0+h1*x3)/h, d=(y3-y0+h1*y3)/h;
+  $(id).style.transform=`matrix3d(${a},${b},0,${g/w},${c},${d},0,${h1/h},0,0,1,0,${x0-a*x-c*y},${y0-b*x-d*y},0,${1-g*x/w-h1*y/h})`;
+}
+function corners(x,y,w,h){return [x,y,x+w,y,x+w,y+h,x,y+h];}
+function sampled(f,rows) {
+  if(f<=rows[0][0])return rows[0].slice(1);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1], b=rows[i];
+    if(f<=b[0])return blend(a.slice(1),b.slice(1),ramp(f,a[0],b[0]));
+  }
+  return rows.at(-1).slice(1);
+}
+function setup(duration,draw) {
+  const paint = seconds => {
+    const frame=Math.min(duration,Math.max(0,Number(seconds)||0))*15;
+    // GSAP rounds its seconds clock. Snap only round-off at an exact source sample.
+    draw(Math.abs(frame-Math.round(frame))<.0001 ? Math.round(frame) : frame);
+  };
+  window.renderAt = seconds => {
+    const t=Math.max(0,Math.min(duration,Number(seconds)||0));
+    DemoShell.seek(t);
+    paint(t);
+  };
+  paint(0);
+  DemoShell.register(({speed})=>{
+    const clock={t:0};
+    paint(0);
+    return gsap.timeline().to(clock,{t:duration,duration,ease:'none',onUpdate:()=>paint(clock.t)}).timeScale(speed);
+  });
+}
+
+
+// The portrait is a reusable vector symbol. Skin, hair, wardrobe and studio colors come from CONFIG.
+const P = CONFIG.presenter;
+const tone = P.palette;
+function studioParts() {
+  const shelf = Array.from({length:32},(_,i)=>{
+    const x=(i%16)*16+4, y=i<16?68:148, h=24+(i*17)%39;
+    return box(x,y-h,8+i%5,h,P.books[i%P.books.length],1)+box(x+1,y-h+5,6,2,tone.shelf);
+  }).join('');
+  const room=box(0,0,240,340,tone.wall)+shelf+
+    [68,149].map(y=>box(0,y,240,6,tone.shelf)).join('')+
+    [4,58,180,234].map(x=>box(x,0,4,160,tone.shelf)).join('');
+  const person=
+    path('M52 215 Q63 169 60 118 Q53 57 82 36 Q98 23 120 26 Q175 18 182 94 Q185 122 199 175 L214 218Z',tone.hair)+
+    path('M39 340 L43 222 Q46 193 76 185 L101 173 L105 143 L139 142 L145 173 L170 183 Q196 188 206 210 L227 340Z',tone.blouse)+
+    path('M103 144 L140 141 L145 174 L125 204 L99 174Z',tone.skin)+
+    path('M103 145 Q122 159 140 144 L140 155 Q123 168 102 157Z',tone.shade)+
+    path('M83 85 Q84 53 115 49 Q144 44 158 73 Q167 92 158 115 Q152 140 128 151 Q113 155 100 142 Q85 132 79 109 Q70 111 72 97 Q72 88 80 92Z',tone.skin)+
+    path('M75 91 Q68 60 85 42 Q117 16 145 37 Q166 43 169 79 Q155 76 149 62 Q143 53 128 50 Q114 59 96 64 Q85 70 83 97 L77 104Z',tone.hair)+
+    path('M144 52 Q167 76 160 111 Q155 144 177 164 Q186 174 187 188 Q207 166 189 134 Q177 108 177 80Z',tone.hair)+
+    path('M83 86 Q95 79 107 84 M128 81 Q142 77 151 84','none',`stroke="${tone.hair}" stroke-width="2.4" stroke-linecap="round"`)+
+    path('M85 94 Q95 85 105 93 Q96 100 85 94 M128 92 Q138 83 150 91 Q140 98 128 92','#f1dfd5')+
+    path('M85 94 Q95 85 105 93 M128 92 Q138 83 150 91','none',`stroke="${tone.hair}" stroke-width="1.7"`)+
+    `<circle cx="96" cy="93" r="3.3" fill="${tone.hair}"/><circle cx="139" cy="91" r="3.3" fill="${tone.hair}"/>`+
+    path('M119 93 Q118 102 115 111 Q119 113 123 111','none',`stroke="${tone.shade}" stroke-width="2"`)+
+    path('M105 124 Q116 120 122 122 Q129 119 137 121 Q122 135 105 124',tone.lip)+
+    path('M98 170 L123 201 L105 229 L83 182Z M144 169 L158 181 L135 204 L123 201Z',tone.collar)+
+    path('M121 201 L135 204 L160 252 L143 250 L125 218 L117 281 L102 271Z',tone.collar)+
+    path('M63 210 L53 305 M188 207 L197 307 M125 237 L123 340','none',`stroke="${tone.fold}" stroke-width="1.3"`);
+  const suited=group('',suitArt(P.palette.hair,'#364251','#896064',P.palette.skin),'transform="translate(10 10) scale(1.27 1.5)"');
+  return {room,person:P.art==='suit'?suited:person};
+}
+function suitArt(hair='#c69b64',jacket='#25344c',tie='#ac3531',skin='#d7a279',mood='neutral') {
+  return path('M8 220 L13 147 Q15 121 47 116 L72 108 L102 110 L135 120 Q160 128 162 153 L174 220Z',jacket)+
+    path('M65 111 L85 162 L111 112Z','#d8d3cc')+path('M82 123 L89 122 L96 151 L86 180 L80 151Z',tie)+
+    path('M65 111 L48 125 L58 137 L51 143 L84 183Z M109 110 L130 122 L119 135 L125 143 L89 179Z','#39424b')+
+    path('M65 91 L103 91 L103 112 Q88 125 68 109Z',skin)+
+    path('M48 52 Q49 17 83 16 Q117 15 120 48 L117 78 Q112 100 96 108 Q78 118 62 101 Q52 92 49 75 Q40 75 40 61 Q40 53 48 56Z',skin)+
+    path('M46 62 Q35 36 52 22 Q55 12 76 11 Q98 0 118 15 L109 19 Q123 23 123 47 L118 61 L110 38 Q80 47 55 39Z',hair)+
+    path('M52 61 Q62 55 71 61 M91 60 Q101 54 110 59 M58 67 L68 66 M94 65 L105 64 M82 66 L79 79 L87 79'+(mood==='treasury'||mood==='consumer'?' M70 94 Q83 82 99 94':' M71 90 Q84 99 99 87'),'none','stroke="#674d42" stroke-width="2.3" stroke-linecap="round"');
+}
+function sharedDefs() {
+  const stars=Array.from({length:32},(_,i)=>label(16+(i%8)*42+(Math.floor(i/8)%2)*10,30+Math.floor(i/8)*36,'★',21,'#8b8d91')).join('');
+  const flag=box(0,0,960,540,'#777274')+Array.from({length:7},(_,i)=>path(`M0 ${i*82} Q250 ${i*82-47} 490 ${i*82-3} T960 ${i*82-28} v40 Q730 ${i*82+86} 490 ${i*82+37} T0 ${i*82+40}Z`,'#6a2023')).join('')+box(0,0,355,282,'#252d42')+stars;
+  return `<symbol id="studio" viewBox="0 0 240 340">${studioParts().room+studioParts().person}</symbol><symbol id="states" viewBox="0 0 960 540">${flag}</symbol><symbol id="official" viewBox="0 0 175 220">${suitArt()}</symbol>
+  <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#85838c" opacity=".23"/></pattern>
+  <radialGradient id="shade"><stop offset="45%" stop-color="#040407" stop-opacity="0"/><stop offset="100%" stop-color="#040407" stop-opacity=".65"/></radialGradient>
+  <filter id="glow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#fff" flood-opacity=".55"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  `+grad('heading',[[0,C.titleLight],[48,C.title],[100,C.titleDark]],true)+grad('gold',[[0,C.goldLight],[100,C.gold]],true);
+}
+const use=(id,x,y,w,h,fit='xMidYMid slice')=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${id==='studio'?'0 0 240 340':id==='states'?'0 0 960 540':'0 0 175 220'}" preserveAspectRatio="${fit}" overflow="hidden"><use href="#${id}" width="${id==='studio'?240:id==='states'?960:175}" height="${id==='studio'?340:id==='states'?540:220}"/></svg>`;
+function portrait(id,x,y,w,h,circle=false) {
+  const r=circle?w/2:6;
+  return `<defs><clipPath id="${id}-crop">${box(x,y,w,h,'white',r)}</clipPath></defs>`+
+    group(id,(circle?'':[8,6,4,2].map((d,i)=>box(x-d,y-d,w+2*d,h+2*d,'#e2d8d0',r+d,`opacity="${[.035,.06,.095,.17][i]}"`)).join(''))+box(x,y,w,h,tone.wall,r)+
+      group('',circle?use('studio',x-w*.07,y-h*.06,w*1.14,h*1.37,'xMidYMin slice'):use('studio',x,y,w,h,'xMidYMin slice'),`clip-path="url(#${id}-crop)"`)+
+      box(x,y,w,h,'none',r,'stroke="#e1d4ca" stroke-opacity=".7"'),`aria-label="${esc(P.name)}"`);
+}
+function wideStudio() {
+  const {room,person}=studioParts();
+  return box(0,0,960,540,tone.wall)+group('',room,'transform="scale(4 2.1)"')+
+    box(0,330,960,210,'#392e29')+box(0,435,960,105,'#a9a29b')+
+    group('',person,'transform="translate(229 -45) scale(2.1)"');
+}
+function ornament(x,y,w=64) {
+  return group('',path('M-32 0H-6 Q-1 0 0 -5 Q1 0 6 0H32 M-9 0Q-8 -5 -4 -2L0 1L4 -2Q8 -5 9 0 M0 -7L2 -4L0 -2L-2 -4Z','none','stroke="#b1a697" stroke-width=".7"') ,`transform="translate(${x} ${y}) scale(${w/64})" opacity=".55"`);
+}
+function panel(x,y,w,h) {
+  const corner=path('M0 -22Q0 0 5 -2Q2 -12 9 -8Q12 -4 6 -4Q9 0 24 0 M2 -12L4 -15L5 -12L4 -10Z','none','stroke="#968f85" stroke-width=".6"');
+  return box(x,y,w,h,'#070707',9,`stroke="${C.border}" stroke-width="1.4"`)+
+    group('',corner,`transform="translate(${x+9} ${y+h-9})"`)+group('',corner,`transform="translate(${x+w-9} ${y+h-9}) scale(-1 1)"`);
+}
+function flagBackdrop() {
+  return box(0,0,960,540,'#030304')+group('',use('states',0,0,960,540),'opacity=".17" filter="url(#soft)"')+box(0,0,960,540,'@shade');
+}
+
+// Illustrative cutaways are kept separate from the measured graphics.
+function cutaway(item) {
+  const {kind,palette:[base,mid,light]}=item;
+  const rect=(x,y,w,h,c)=>box(x,y,w,h,c);
+  const figure=(x,y,s,i=0)=>group('',suitArt(i%2?'#4d4039':'#b7a088',[mid,'#353d4b','#313840'][i%3]),`transform="translate(${x} ${y}) scale(${s})"`);
+  let art='';
+  if(kind==='studio') return wideStudio();
+  if(kind==='decree'||kind==='podium') {
+    art=use('states',0,0,960,540)+figure(kind==='decree'?400:340,0,3)+
+      (kind==='decree'?group('',rect(0,0,235,276,light)+box(8,8,219,260,'none',1,'stroke="#8b8391"')+label(118,100,'✦',58,mid)+[135,147,160,175].map((y,i)=>rect(24,y,186-i*15,3,mid)).join(''),'transform="translate(126 16) rotate(32 100 120)"'):'')+
+      path('M593 536L578 291L556 264L569 249L597 278L615 536Z','#26272b');
+  } else if(kind==='factory'||kind==='office'||kind==='meeting') {
+    art=rect(0,0,960,270,light)+Array.from({length:8},(_,i)=>group('',rect(i*128,12,110,160,mid)+rect(i*128+6,20,98,144,light)+rect(i*128+46,20,3,144,mid))).join('')+
+      path('M0 267L960 225V540H0Z',base)+Array.from({length:5},(_,i)=>{
+        const x=i*207-50,y=200+i%2*74;
+        return rect(x,y+69,210,16,light)+rect(x+18,y,80,54,mid)+rect(x+23,y+5,70,43,'#78848b')+figure(x+60,y-44,1.05,i);
+      }).join('');
+  } else if(kind==='customs') {
+    art=rect(0,0,960,242,light)+rect(0,218,960,322,base)+[0,1,2,3,4].map((i)=>group('',path('M0 113L26 42L216 24L253 113Z',mid)+rect(18,112,240,116,light)+rect(33,135,195,12,base),`transform="translate(${i*172-62} ${i%2*36+86})"`)).join('');
+  } else if(kind==='steel'||kind==='auto'){
+    art=rect(0,0,960,540,base)+Array.from({length:8},(_,i)=>path(`M${i*150} 0l-100 540h20l100 -540Z`,mid)).join('')+
+      (kind==='steel'?[0,1,2].map(i=>path(`M${i*60-100} ${410+i*43}L750 ${153+i*41}l50 13L0 ${477+i*45}Z`,light)).join(''):
+        path('M80 373L157 327L288 230Q319 207 393 205L639 207L790 282L938 316L957 401L82 427Z',light)+path('M242 318L325 242L594 239L688 290Z',mid)+[245,762].map(x=>`<circle cx="${x}" cy="403" r="57" fill="${base}" stroke="${mid}" stroke-width="15"/>`).join(''));
+  } else if(kind==='money'||kind==='paper'){
+    art=Array.from({length:10},(_,i)=>group('',box(0,0,240,112,light,2,`stroke="${mid}" stroke-width="4"`)+box(8,8,224,96,'none',1,`stroke="${mid}"`)+`<ellipse cx="116" cy="54" rx="35" ry="42" fill="${mid}"/>`+label(24,40,'$',24,mid),`transform="translate(${i%4*245-57} ${Math.floor(i/4)*155}) rotate(-17) scale(1.3)"`)).join('');
+  } else if(kind==='keys'||kind==='screens'){
+    art=Array.from({length:kind==='keys'?55:6},(_,i)=>group('',box(0,0,kind==='keys'?68:270,kind==='keys'?40:157,mid,4,`stroke="${light}"`)+rect(10,10,kind==='keys'?18:170,3,light),`transform="translate(${kind==='keys'?(i%11)*90:30+(i%3)*307} ${kind==='keys'?Math.floor(i/11)*74+130:80+Math.floor(i/3)*205}) rotate(-12)"`)).join('');
+  } else if(kind==='court'){
+    art=path('M0 345L165 251L320 345Z',mid)+[35,89,143,197,251].map(x=>rect(x,341,24,100,mid)).join('')+
+      group('',box(0,0,320,82,mid,24)+box(38,-24,82,134,mid,16)+box(140,29,290,26,mid,10),'transform="translate(472 71) rotate(-25)"')+figure(423,201,1.6);
+  } else { art=figure(110,104,2)+figure(495,38,2.3,1); }
+  return group('',rect(0,0,960,540,base)+art+box(0,0,960,540,'@shade'),`aria-label="${esc(item.name)}"`);
+}
+
+
+// Flag glyphs use a shared 60 × 36 coordinate system and are selected by country code.
+function flag(code,x,y,w,h){
+  const b=(fill)=>box(0,0,60,36,fill), dot=(cx,cy,r,c)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/>`;
+  const star=(cx,cy,r,c)=>path(Array.from({length:10},(_,j)=>{
+    const a=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.42:r;
+    return (j?'L':'M')+(cx+Math.cos(a)*rr)+' '+(cy+Math.sin(a)*rr);
+  }).join(' ')+'Z',c);
+  const stripes=colors=>colors.map((c,i)=>box(0,36*i/colors.length,60,36/colors.length+.1,c)).join('');
+  const white='#f6f3ed',red='#d82a37',blue='#163a74',green='#08794d',yellow='#f6d037';
+  const union=b(blue)+path('M0 0L60 36M60 0L0 36','none','stroke="white" stroke-width="7"')+path('M0 0L60 36M60 0L0 36','none',`stroke="${red}" stroke-width="2.8"`)+box(0,12.5,60,11,white)+box(24.5,0,11,36,white)+box(0,15,60,6,red)+box(27,0,6,36,red);
+  const moon=(cx,cy,r)=>dot(cx,cy,r,white)+dot(cx+r*.33,cy-r*.18,r*.82,green);
+  const signs={
+    EU:b('#163f87')+Array.from({length:12},(_,i)=>star(30+11*Math.cos(i*Math.PI/6),18+11*Math.sin(i*Math.PI/6),2,yellow)).join(''),
+    GB:union, CA:b(white)+box(0,0,12,36,red)+box(48,0,12,36,red)+path('M30 4L33 12L37 9L36 16L43 14L41 19L44 21L32 26L32 31H29L29 26L18 21L20 18L18 14L25 16L24 9L28 12Z',red),
+    MX:b(white)+box(0,0,20,36,green)+box(40,0,20,36,red)+dot(30,19,5,'#8b7543')+path('M25 21Q30 28 36 21','none','stroke="#4e773a" stroke-width="2"'),
+    IN:stripes(['#ee9139',white,green])+dot(30,18,5,blue)+dot(30,18,3.6,white)+[0,45,90,135].map(a=>group('',line(25,18,35,18,blue,.9),`transform="rotate(${a} 30 18)"`)).join(''),
+    AR:stripes(['#78afe5',white,'#78afe5'])+dot(30,18,3.3,'#d6a642'),
+    MY:stripes(Array.from({length:14},(_,i)=>i%2?white:red))+box(0,0,32,20,blue)+dot(13,10,7,yellow)+dot(15,9,6,blue)+star(24,10,5,yellow),
+    EC:b(yellow)+box(0,18,60,9,blue)+box(0,27,60,9,red)+dot(30,19,4,'#957d41'),
+    PK:b(green)+box(0,0,14,36,white)+moon(35,18,11)+star(42,11,4,white),
+    CN:b(red)+star(12,10,6,yellow)+[[19,4],[23,8],[23,13],[19,16]].map(([a,b])=>star(a,b,2,yellow)).join(''),
+    JP:b(white)+dot(30,18,10,'#b91b36'),
+    KR:b(white)+dot(30,18,8,red)+path('M22 18Q26 12 30 18T38 18A8 8 0 0 1 22 18Z',blue)+[[10,9,-50],[47,9,50],[10,26,50],[47,26,-50]].map(([a,b,r])=>group('',[-3,0,3].map(v=>line(-5,v,5,v,'#262833',1.7)).join(''),`transform="translate(${a} ${b}) rotate(${r})"`)).join(''),
+    CH:b(red)+box(25,5,10,26,white)+box(16,13,28,10,white),
+    AU:b(blue)+group('',union,'transform="scale(.48)"')+[[16,26],[44,8],[51,18],[39,20],[45,28]].map(([a,b])=>star(a,b,3,white)).join(''),
+    BR:b(green)+path('M4 18L30 3L56 18L30 33Z',yellow)+dot(30,18,9,blue)+path('M22 14Q31 14 38 22','none',`stroke="${white}" stroke-width="2"`),
+    SG:stripes([red,white])+dot(12,8,6,white)+dot(14,7,5,red)+star(21,8,2,white),
+    VN:b(red)+star(30,18,11,yellow), TH:stripes([red,white,blue,blue,white,red])
+  };
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 60 36" preserveAspectRatio="none">${signs[code]||b('#858795')}</svg>`;
+}
+
+const S=CONFIG, B=new URLSearchParams(location.search).get('mode')==='succession';
+const defs=sharedDefs()+grad('oldBand',[[0,C.old],[68,'#122547'],[100,'#080d17',.1]])+
+ grad('bridgeBand',[[0,C.bridge],[65,'#292147'],[100,'#111429',.18]])+
+ grad('newBand',[[0,C.newBand],[56,'#572452'],[100,'#150e1d',.12]])+
+ grad('vacant',[[0,'#48454a'],[100,'#141316',.08]])+
+ grad('quote',[[0,'#423263',.8],[100,'#291f38',.12]])+
+ '<pattern id="floorTiles" width="53" height="50" patternUnits="userSpaceOnUse" patternTransform="matrix(1 -.42 .72 .78 0 0)">'+box(0,0,53,50,'#09090b')+box(2,2,49,46,'#0d0d0f',2)+'</pattern>';
+const ground='transform="matrix(1 -.425 .74 .82 0 0)"';
+const upright='matrix(1 -.425 .035 1 0 0)';
+const [old,bridge,next]=S.laws;
+function band(id,x,w,title,ink,fill,center,subtitle,details=''){
+ const texture=id==='bridge'?group('',Array.from({length:6},(_,i)=>label(x+16,16+i*21,S.texture[i%S.texture.length],16,'#a49aa8',{anchor:'start',width:w-38,face:'Georgia'})).join(''),'opacity=".10"'):'';
+ return group(id,box(x,0,w,122,fill)+texture+group('',label(center,55,title,45,ink,{width:202,weight:680})+
+   (subtitle?group(id+'detail',line(center-75,75,center+75,75,ink,.65)+label(center,99,subtitle,17,ink,{spacing:1})+
+     (details?label(center,121,details,17,ink,{spacing:1}):'')):'') ,id==='old'?'id="oldName"':''));
+}
+const surface=group('',group('originalSpan',box(0,0,800,122,'@oldBand'))+
+ band('old',-700,700,old.title,'#8bb9ff','@oldBand',-195)+
+ group('afterArrow',label(29,-12,S.after,27,'#96918e')+line(75,-19,570,-19,'#928878',.9)+path('M560 -24L571 -19L560 -14','none','stroke="#928878"'))+
+ group('gap',box(0,0,670,122,'@vacant')+path('M0 0L640 122M0 122L640 0','none','stroke="#a64449" stroke-width="1"')+
+   group('question',label(327,77,S.question,52,'#d59a9c',{spacing:4})))+
+ band('bridge',0,448,bridge.title,'#cda9ff','@bridgeBand',219,bridge.detail)+
+ group('future',box(448,0,530,122,'@vacant'))+band('next',448,550,next.title,'#f6a6ef','@newBand',585,next.detail,next.extra)+
+ line(-850,0,1050,0,'#ac845f',1)+Array.from({length:30},(_,i)=>line(-630+i*60,0,-630+i*60,5,'#ac9b91',.85)).join('')+
+ label(-119,-7,S.year,16,'#9cc8da',{extra:'transform="rotate(89 -119 -7)"'})+
+ [0,60,448].map((x,i)=>group('tick'+i,line(x,0,x,122,'#84abe1',.8,i===0?'':'2 2')+label(x,143,[old.date,bridge.branchDate,bridge.end][i],i===2?24:15,i===2?'#f4dc85':'#a4d4e4',{extra:`transform="rotate(89 ${x} 143)"`}), '')).join('')+
+ group('oldNew',label(-182,168,S.oldCaption,34,'#77716c')+label(188,170,S.newCaption,34,'#b99bcc')),ground);
+function rings(id,x,y){
+ return group(id,[19,33,46,60].map((r,i)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.57}" stroke="${C.ring}" stroke-width="${1.3-i*.15}" opacity="${.78-i*.15}" fill="none"/>`).join(''));
+}
+function node(x,y,c){return `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.7" fill="${c}" stroke="#d5b475" stroke-width="1"/>`;}
+const post=group('post',line(0,0,-7,-117,'#91bde8',.9,'3 2')+
+ group('',box(-155,-268,150,141,'#2c282b',2,'stroke="#8c7775"')+use('states',-154,-267,148,139)+
+  group('',suitArt('#bfa678','#202b42','#b13d3a'),'transform="translate(-155 -268) scale(.86 .66)"')+
+  label(-80,-140,S.verdict,27,'#ed7268',{weight:900,spacing:5}),`transform="${upright}"`));
+const arc=group('span',path('M0 0 Q203 -249 448 -190','none','stroke="#bd5962" stroke-width="1.2"')+
+ path('M439 -197L448 -190L435 -188Z','#c36566')+label(222,-176,S.span,16,'#c65c64',{spacing:1,extra:'transform="rotate(-22 222 -176)"'}));
+function caseLabel(value,i) {
+ const parts=String(value).match(/^(.*?)([0-9]+)(.*)$/);
+ if(!parts)return label(72+i*11,-156+i*46,value,16,'#938851',{extra:`id="caseText${i}"`});
+ return `<text id="caseText${i}" x="${71+i*11}" y="${-156+i*46}" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="650" fill="#938851"><tspan font-size="15">${esc(parts[1])}</tspan><tspan font-family="DIN Condensed" font-size="33"> ${esc(parts[2])}</tspan><tspan font-size="15">${esc(parts[3])}</tspan></text>`;
+}
+const branch=group('cases',line(60,-26,53,-115,'#928fcd',1,'3 2')+group('',label(55,-72,S.branch.title,22,'#aba2eb')+
+ S.branch.items.map((v,i)=>group('case'+i,box(20,-183+i*46,101+i*23,39,'#100f15',1,'stroke="#9690a0" stroke-width=".7"')+
+  group('caseGold'+i,box(20,-183+i*46,101+i*23,39,'@gold',1))+caseLabel(v,i)
+ )).join(''),`transform="${upright}"`));
+const notice=group('notice',line(448,-190,448,-288,'#7d9fc1',1,'3 2')+group('',box(340,-156,213,58,'#101a34',1,'stroke="#8b8786" stroke-width=".8"')+
+ label(447,-165,S.notice,25,'#91a6f2',{spacing:2})+S.release.short.map((v,i)=>label(447,-131+i*13,v,10,'#e7e0d5',{face:'Georgia',width:i?150:191})).join(''),`transform="${upright}"`));
+const mascot=group('mascot',group('',path('M44 181L39 218L26 244L36 250L60 218L71 196L80 221L103 236L111 227L92 207L89 180Z','#273e49')+
+ group('',suitArt('#ddae5e','#234255','#aa3f34'),'transform="translate(5 42) scale(.67)"'),'transform="translate(-35 -131) scale(.68)"'));
+const rail=surface+post+arc+branch+notice+rings('ring0',0,0)+rings('ring1',60,-25.5)+rings('ring2',448,-190.4)+
+ node(0,0,'#f0dfcc')+group('point1',node(60,-25.5,'#e8e2db'))+group('point2',node(448,-190.4,'#ffe78d'))+mascot;
+function lawPage() {
+ const doc=S.statute;
+ const rows=doc.entries.map((txt,i)=>{
+   return label(526,116+i*10.5,txt,8,i===1?'#25232a':'#333135',{face:'Georgia',anchor:'start',weight:500});
+ }).join('');
+ return group('paper',box(487,33,438,630,'#bebbb4')+label(700,68,doc.head,12,'#313036',{face:'Georgia'})+rows)+
+ group('turningPage','<use href="#paper"/>')+group('magnify',box(525,123,160,11,'#c8c7c3')+label(526,132,doc.section,8,'#161619',{anchor:'start',face:'Georgia'})+
+ line(412,100,525,123,'#a9acb6',.6)+line(412,119,525,134,'#a9acb6',.6)+box(82,100,330,20,'#c6c3c0',3)+label(246,116,doc.section,17,'#292727',{face:'Georgia',width:303}))+
+ group('statuteTitle',label(87,91,bridge.title,30,'#b19bd8',{anchor:'start',weight:900}))+
+ group('quoteBox',box(30,151,417,144,'@quote',3)+label(30,181,'“',72,'#7966a3',{face:'Georgia'})+
+ doc.lines.map((v,i)=>group('quoteLine'+i,label(61,188+i*42,v,25,'#b6b0c2',{anchor:'start',width:[348,358,336][i]}))).join(''))+
+ portrait('docHost',119,295,293,206);
+}
+function releasePage(){
+ const n=S.release;
+ return box(0,0,960,540,'#141314')+box(233,-48,800,218,'#141d35')+label(272,22,n.office,11,'#d4c6ac',{anchor:'start',face:'Georgia'})+
+ n.head.map((v,i)=>label(610,59+i*34,v,30,'#f0ecdf',{face:'Georgia',width:[650,665,100][i]})).join('')+
+ label(289,211,n.date,11,'#c4b6a8',{anchor:'start'})+
+ n.body.map((text,i)=>label(290,240+i*18,text,12,'#aaa29b',{anchor:'start',width:591+i%3*12,weight:450,face:'Arial Narrow'})).join('')+
+ group('translation',box(274,279,660,78,'#171618')+
+ n.translation.map((v,i)=>label(281,311+i*35,v,26,i?'#ad4d60':'#cb9a9e',{anchor:'start',width:i?264:615})).join(''));
+}
+const economy=S.economies.map(([c,n,e],i)=>group('',box(0,0,155,116,'#101420',4,'opacity=".78"')+flag(c,49,9,53,32)+label(76,80,n,25,'#c3adc3',{spacing:3})+label(76,102,e,11,'#b5b3be'),`transform="translate(${(i%6)*168-20} ${i<6?-6:426})"`)).join('');
+mount(defs,layer('floor',box(0,0,960,540,'@floorTiles'))+layer('track',group('world',rail))+
+ layer('vignette',group('',box(0,0,960,540,'@shade'),'opacity=".62"'))+
+ layer('shots',S.footage.map((v,i)=>group('cut'+i,cutaway(v))).join(''))+
+ layer('pageBackdrop',box(0,0,960,540,'#151415')+box(0,0,960,540,'@screen'))+
+ layer('law',lawPage())+layer('release',releasePage())+layer('releaseInset',portrait('releaseHost',55,96,202,330))+
+ layer('montage',economy+portrait('centerHost',215,120,540,300)+group('allFault',box(0,0,960,540,'#180b0e',0,'opacity=".70"')+label(480,416,S.allFault,380,'#932027',{weight:900,width:1080})))+
+ layer('speaker',portrait('roundHost',0,0,150,146,true)));
+// Each camera pose gives the screen position of the 2.24 node and the scale of the rail.
+function pose(f,frames) {
+ let a=frames[0];for(const b of frames.slice(1)){if(f<b[0])return blend(a.slice(1),b.slice(1),ramp(f,a[0],b[0]));a=b;}return a.slice(1);
+}
+function draw(f){
+ const onRail=B?(f>=29&&f<127||f>=391):(f>=7&&f<138||f>=345);
+ const law=!B&&f>=190&&f<345,release=B&&f>=150&&f<256;
+ const montage=B&&f>=322&&f<391;
+ let shot=-1;
+ if(!B)shot=f<12?0:f>=138&&f<190?1:-1;
+ else shot=f<29||f>=127&&f<150?1:f>=256&&f<273?2:f>=273&&f<297?3:f>=297&&f<322?4:montage?(f<339?5:6):-1;
+ show('track',onRail);show('vignette',onRail);show('floor',onRail);show('shots',shot>=0);S.footage.forEach((_,i)=>show('cut'+i,i===shot));
+ op('shots',!B&&f<12?1-ease(f,7,12):1);
+ show('law',law);show('pageBackdrop',law);show('release',release);show('releaseInset',release&&f>=159&&f<241);
+ show('montage',montage);op('allFault',ease(f,355,359));op('centerHost',1-ease(f,354,358));
+ const speaker=onRail&&(B?f<516:f>=78&&!(f>=446&&f<=466));show('speaker',speaker);
+ const left=B&&f>=391,large=B;
+ tr('roundHost',left?'translate(44 332) scale(1.18)':large?'translate(733 321) scale(1.29)':'translate(784 366) scale(.98)');
+ if(law){
+   const intro=ease(f,196,205);tr('paper',`translate(${mix(-159,0,intro)} 0) rotate(${(1-intro)*-4} 700 100)`);
+   op('turningPage',ease(f,190,194)*(1-ease(f,201,205)));tr('turningPage',`rotate(${mix(-23,24,ease(f,194,204))} 480 200) translate(${mix(40,150,intro)} -7)`);
+   $('paper').style.opacity=String(mix(1,.46,ease(f,213,216)));op('docHost',intro);op('magnify',ease(f,213,216));op('statuteTitle',ease(f,227,233));op('quoteBox',ease(f,244,248));
+   const reading=ramp(f,246,327);
+   project('law',[82,100,330,195],f<246?corners(82,100,330,195):blend([112,95,538,95,538,359,111,416],[110,7,538,55,537,317,110,340],reading));
+   [252,282,308].forEach((start,i)=>{const txt=$('quoteLine'+i).firstChild;const content=S.statute.lines[i],count=Math.ceil(content.length*ramp(f,start,start+23));txt.textContent=content.slice(0,count);txt.setAttribute('textLength',String([348,358,336][i]*count/content.length));});
+ }
+ if(release){
+   op('translation',ease(f,187,193));op('releaseHost',ease(f,158,162)*(1-ease(f,238,241)));
+   const z=f<209?1:mix(1,1.13,ease(f,207,212)),solo=f>=241?1.33:z;
+   $('release').style.transform=`translate(${(1-solo)*650-(1-ease(f,150,157))*175}px,${(1-solo)*310}px) scale(${solo}) skewY(-2.8deg)`;
+ }
+ if(!onRail)return;
+ const camera=B?pose(f,S.cameraB):pose(f,S.cameraA);
+ tr('world',`translate(${camera[0]} ${camera[1]}) scale(${camera[2]})`);
+ const revised=B||f>=345, hasBridge=B||f>=365;
+ const nextVisible=B&&f>=453;
+ const glide=ease(f,31,38);op('originalSpan',B||f>=345?0:1-glide);
+ tr('oldName',`translate(${B||f>=345?0:mix(390,0,glide)} 0)`);
+ show('future',B);show('afterArrow',!revised);op('gap',B?0:revised?1-ease(f,364,373):glide);op('question',revised?0:.35+.65*(1+Math.sin((f-39)*.14))/2);
+ op('bridge',B?1:ease(f,364,374));op('bridgedetail',B?1:ease(f,385,391));
+ op('next',nextVisible?ease(f,452,458):0);op('nextdetail',nextVisible?1:0);
+ $('bridge').style.filter=B?(f<391||nextVisible?'saturate(.35) brightness(.54)':''):(f>=463&&f<489?'saturate(.2) brightness(.52)':'');
+ $('old').style.filter=revised&&!(f>=463&&f<489&&!B)?'saturate(.28) brightness(.55)':'';
+ $('post').style.filter=B?'grayscale(.95) brightness(.7)':'';
+ op('span',B?(f>=391&&f<453?1:.45):0);
+ op('cases',B?ease(f,36,40):0);op('point1',B?1:0);show('tick1',B);show('tick2',B);op('point2',B?1:0);
+ for(let i=0;i<2;i++){op('case'+i,B?ease(f,i?74:49,i?79:54):0);op('caseGold'+i,f<127?1:0);
+ $('caseText'+i).setAttribute('fill',f<127?'#76693b':'#bfb3d0');}
+ op('notice',nextVisible?ease(f,452,458):0);op('ring0',!B&&hasBridge?.8:0);op('ring1',B&&f<127?.9:0);op('ring2',B&&f>=391?.9:0);
+ const dancing=B?f>=516:!B&&f>=445;
+ show('mascot',dancing);tr('mascot',`translate(${B?483:53} ${(B?-198:-13)+3*Math.sin(f*.75)}) rotate(${5*Math.sin(f*.6)})`);
+ op('oldNew',!B?ease(f,466,473):0);
+}
+setup(B?36:33,draw);
+
+</script></body></html>

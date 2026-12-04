@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 牌桌 · 资本与算力关系矩阵</title>
+<script>
+const CONFIG = {
+  "colors": {
+    "background": "#101010",
+    "purple": "#826cae",
+    "purpleTip": "#a591d0",
+    "green": "#85a478",
+    "greenTip": "#c3e8a7",
+    "grid": "#606064",
+    "pale": "#dfdfdf",
+    "legend": "#afd0e0",
+    "ms": [
+      "#cfe7d3",
+      "#a8cba9"
+    ],
+    "oa": [
+      "#f2f2f2",
+      "#d9d9d9"
+    ],
+    "anth": [
+      "#e3dfd3",
+      "#e7bf7d"
+    ],
+    "google": [
+      "#ececfc",
+      "#c1b9d9"
+    ],
+    "amz": [
+      "#f0eada",
+      "#e7dba7"
+    ],
+    "meta": [
+      "#dce8f8",
+      "#b7bedf"
+    ],
+    "space": [
+      "#f7f7f7",
+      "#dedede"
+    ],
+    "oracle": [
+      "#f6e8dd",
+      "#d5b5a9"
+    ],
+    "nv": [
+      "#d9edce",
+      "#b6d19e"
+    ],
+    "broad": [
+      "#faddd8",
+      "#e9b5b6"
+    ],
+    "intel": [
+      "#e4e4fa",
+      "#c4c3dd"
+    ],
+    "gate": [
+      "#2f466a",
+      "#17112e",
+      "#3e3063"
+    ],
+    "wireShadow": "#24202e",
+    "msLogo": [
+      "#ef441e",
+      "#7bad00",
+      "#009fe4",
+      "#ffb800"
+    ],
+    "googleLogo": [
+      "#4285f4",
+      "#e94335",
+      "#fbbd04",
+      "#4285f4",
+      "#34a853",
+      "#ea4335"
+    ],
+    "nvLogo": "#72af00"
+  },
+  "symbols": {
+    "speaker": "presenter",
+    "bubble": "bubble",
+    "intro": "toast",
+    "legend": [
+      "equityIcon",
+      "tradeIcon"
+    ]
+  },
+  "legend": [
+    [
+      "股权投资",
+      "Equity Investment"
+    ],
+    [
+      "商业合作",
+      "Business Cooperation"
+    ]
+  ],
+  "rows": [
+    [
+      "应用层",
+      "Application Layer"
+    ],
+    [
+      "模型层",
+      "Model Layer"
+    ],
+    [
+      "算力层",
+      "Compute Layer"
+    ],
+    [
+      "芯片层",
+      "Semiconductor Layer"
+    ]
+  ],
+  "brands": {
+    "ms": [
+      "Microsoft",
+      "微软",
+      "Azure"
+    ],
+    "oa": [
+      "OpenAI",
+      "ChatGPT"
+    ],
+    "anth": [
+      "ANTHROPIC",
+      "Claude"
+    ],
+    "google": [
+      "Google",
+      "Gemini",
+      "Google",
+      "Cloud",
+      "TPU"
+    ],
+    "amz": [
+      "Amazon",
+      "亚马逊",
+      "amazon",
+      "AWS",
+      "Trainium"
+    ],
+    "meta": [
+      "Meta",
+      "Llama"
+    ],
+    "space": [
+      "SPACEX",
+      "Grok",
+      "Colossus"
+    ],
+    "oracle": [
+      "甲骨文",
+      "ORACLE"
+    ],
+    "gate": [
+      "星际之门",
+      "Stargate"
+    ],
+    "nv": [
+      "NVIDIA."
+    ],
+    "broad": [
+      "博 通",
+      "BROADCOM"
+    ],
+    "amd": [
+      "AMD"
+    ],
+    "intel": [
+      "英特尔",
+      "intel."
+    ]
+  },
+  "marks": {
+    "ms": "msMark",
+    "oa": "oaMark",
+    "anth": "anthMark",
+    "google": "googleMark",
+    "amz": "amzMark",
+    "meta": "metaMark",
+    "space": "spaceMark",
+    "oracle": "oracleMark",
+    "gate": "gateMark",
+    "nv": "nvMark",
+    "broad": "broadMark",
+    "amd": "amdMark",
+    "intel": "intelMark"
+  },
+  "camera": {
+    "matrix": [
+      [
+        [
+          2,
+          1.011422638,
+          0.0,
+          -309.929646937,
+          0.0,
+          1.009057971,
+          -154.733695652,
+          0.0,
+          0.0
+        ],
+        [
+          89,
+          0.904256407,
+          0.000447887,
+          -219.438409351,
+          0.000688609,
+          0.899801156,
+          -108.096128277,
+          3.282e-06,
+          1.259e-06
+        ],
+        [
+          176,
+          0.789280345,
+          0.001230829,
+          -125.16084595,
+          0.000131121,
+          0.786635176,
+          -59.911694899,
+          1.538e-06,
+          2.395e-06
+        ]
+      ],
+      [
+        [
+          177,
+          1.734784558,
+          -0.0,
+          -404.101012912,
+          0.262791944,
+          1.637111933,
+          -409.979932956,
+          0.000959908,
+          0.0
+        ],
+        [
+          238,
+          1.774203009,
+          0.002530389,
+          -441.200769053,
+          0.269913842,
+          1.671607478,
+          -423.585147613,
+          0.000985954,
+          5.834e-06
+        ],
+        [
+          299,
+          1.795751201,
+          0.001972761,
+          -472.294962037,
+          0.272732466,
+          1.691421463,
+          -432.310219617,
+          0.000996141,
+          2.811e-06
+        ]
+      ]
+    ],
+    "recap": [
+      [
+        [
+          9,
+          1.905829305,
+          -0.140149783,
+          -644.771311974,
+          0.498969204,
+          0.854246813,
+          -404.005111876,
+          0.001143296,
+          -0.00106968
+        ],
+        [
+          21,
+          1.925245135,
+          -0.14544852,
+          -669.750414784,
+          0.504183964,
+          0.859902497,
+          -412.562877269,
+          0.001156626,
+          -0.001091657
+        ],
+        [
+          34,
+          1.94660684,
+          -0.145758798,
+          -698.526413278,
+          0.509685334,
+          0.870456065,
+          -422.798723546,
+          0.001167327,
+          -0.001101637
+        ]
+      ],
+      [
+        [
+          35,
+          0.618934359,
+          -0.234446229,
+          -113.760063344,
+          -0.0,
+          0.276301485,
+          -3.787038517,
+          -0.0,
+          -0.00056607
+        ],
+        [
+          52,
+          0.618108635,
+          -0.284797483,
+          -116.136829068,
+          -0.000111925,
+          0.278266092,
+          -3.730239069,
+          -6.01e-07,
+          -0.000566617
+        ],
+        [
+          70,
+          0.617595779,
+          -0.312692665,
+          -119.455163183,
+          -0.000345155,
+          0.278800696,
+          -3.209076677,
+          -2.484e-06,
+          -0.000563494
+        ]
+      ],
+      [
+        [
+          71,
+          0.846941463,
+          -0.010658246,
+          -85.49070989,
+          0.083258104,
+          0.834202725,
+          -118.260186538,
+          0.00028104,
+          -1.0773e-05
+        ],
+        [
+          110,
+          0.860886699,
+          -0.009948715,
+          -90.277285831,
+          0.099283354,
+          0.841898575,
+          -142.882393263,
+          0.000296176,
+          -9.826e-06
+        ],
+        [
+          150,
+          0.861605518,
+          -0.009640268,
+          -90.524256187,
+          0.11156596,
+          0.842106517,
+          -164.955256021,
+          0.000297165,
+          -1.0944e-05
+        ]
+      ],
+      [
+        [
+          151,
+          0.260008266,
+          0.003647513,
+          -86.31261564,
+          -0.026078225,
+          0.784123104,
+          -97.874360289,
+          -0.000357062,
+          1.3681e-05
+        ],
+        [
+          163,
+          0.256028877,
+          0.000994611,
+          -83.016268761,
+          -0.032267853,
+          0.777079015,
+          -90.556041345,
+          -0.00035877,
+          4.626e-06
+        ],
+        [
+          175,
+          0.252106428,
+          -0.001528591,
+          -79.786086653,
+          -0.038338223,
+          0.770274814,
+          -83.393913894,
+          -0.000360491,
+          -4.029e-06
+        ]
+      ],
+      [
+        [
+          176,
+          2.194133098,
+          0.663201399,
+          -1091.332087946,
+          0.001888623,
+          2.226454505,
+          -330.41037981,
+          -9.469e-06,
+          0.001719834
+        ],
+        [
+          192,
+          2.228228958,
+          0.721369128,
+          -1157.049734443,
+          0.004741198,
+          2.251409718,
+          -336.965870266,
+          7.16e-06,
+          0.00173889
+        ],
+        [
+          209,
+          2.237832563,
+          0.804624001,
+          -1232.038991886,
+          0.005385283,
+          2.264241214,
+          -341.872565442,
+          1.2039e-05,
+          0.001743482
+        ]
+      ]
+    ]
+  },
+  "art": {
+    "books": [
+      "#737572",
+      "#9a929d",
+      "#62565e",
+      "#777e91",
+      "#b0a8a7"
+    ],
+    "frame": "#bdbcc1",
+    "shelf": "#4d4e52",
+    "lower": "#393537",
+    "hair": "#29252d",
+    "blouse": "#ece9f2",
+    "seam": "#c8c4d3",
+    "skin": "#e2b9a7",
+    "contour": "#b58879",
+    "lip": "#aa635f",
+    "rim": "#f3d77b"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { background: #101010; border-radius: 0; box-shadow: none }
+#stage > svg,#board { position:absolute; inset:0; overflow:hidden }
+svg text { font-family: "PingFang SC", Arial, sans-serif }
+#board { width:1750px;height:930px;transform-origin:0 0;overflow:visible; }
+</style></head><body>
+<main id="stage" aria-label="AI 牌桌 · 资本与算力关系矩阵"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const stage = document.querySelector('#stage');
+const el = id => document.getElementById(id);
+const clamp = (v,lo=0,hi=1) => Math.min(hi,Math.max(lo,v));
+const mix = (a,b,p) => a+(b-a)*p;
+function sample(frame, keys) {
+  if (frame<=keys[0][0]) return keys[0].slice(1);
+  for (let i=1;i<keys.length;i++) {
+    const a=keys[i-1], b=keys[i];
+    if (frame<=b[0]) return b.slice(1).map((v,j)=>mix(a[j+1],v,(frame-a[0])/(b[0]-a[0])));
+  }
+  return keys.at(-1).slice(1);
+}
+const esc = v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const rect=(x,y,w,h,fill,r=0,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${attrs}/>`;
+const txt=(x,y,v,size,attrs='')=>`<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${esc(v)}</text>`;
+const path=(d,fill,attrs='')=>`<path d="${d}" fill="${fill}" ${attrs}/>`;
+const use=(id,x,y,w,h)=>`<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const group=(id,body,attrs='')=>`<g id="${id}" ${attrs}>${body}</g>`;
+const svg=(body)=>`<svg viewBox="0 0 960 540" width="960" height="540">${body}</svg>`;
+const attr=(id,k,v)=>el(id).setAttribute(k,v);
+const show=(id,on)=>el(id).setAttribute('display',on?'inline':'none');
+const palette=CONFIG.colors;
+const centered='text-anchor="middle"';
+function gradient(id,colors,x2=1,y2=1) {
+  return `<linearGradient id="${id}" x2="${x2*100}%" y2="${y2*100}%">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+
+function studioSymbols() {
+  const c=CONFIG.art;
+  const books=Array.from({length:6},(_,k)=> {
+    const x=12+k*162;
+    const spines=Array.from({length:9},(_,j)=>{
+      const h=60+(j*29+k*17)%66;
+      return rect(x+8+j*14,205-h,10+j%3,h,c.books[(j*3+k)%c.books.length],1);
+    }).join('');
+    return rect(x,0,144,219,c.shelf)+spines+rect(x,215,144,22,c.frame);
+  }).join('');
+  return `<symbol id="room" viewBox="0 0 960 540">
+    ${rect(0,0,960,540,c.frame)}${books}${rect(0,249,960,148,c.lower)}${rect(0,407,960,133,c.frame)}
+    ${rect(24,341,125,46,c.shelf,13)}${rect(781,335,70,50,c.frame,10)}${rect(865,342,51,44,c.frame,7)}
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 460 540">
+    <path fill="${c.hair}" d="M106 307Q120 267 119 167Q116 22 225 18Q338 13 344 159L350 250Q350 293 382 326Q335 362 268 346L123 344Z"/>
+    <path fill="${c.blouse}" d="M145 286L192 267H266L324 290Q385 307 413 394L453 540H10L51 393Q77 311 145 286Z"/>
+    <path fill="${c.skin}" d="M192 215H265V276Q232 323 193 276Z"/>
+    <path fill="${c.skin}" d="M146 133Q142 57 220 55Q310 53 316 145L307 200Q284 251 235 268Q184 261 156 216Z"/>
+    <path fill="${c.hair}" d="M139 171Q110 22 227 20Q334 12 327 164Q315 84 216 58Q184 104 148 114Z"/>
+    <g fill="none" stroke="${c.hair}" stroke-width="4.2" stroke-linecap="round"><path d="M165 134Q183 124 202 133M252 132Q273 123 291 132"/><path d="M166 151Q181 140 201 151M252 151Q271 139 291 150" stroke-width="3"/></g>
+    <g fill="${c.hair}"><ellipse cx="186" cy="151" rx="5" ry="6"/><ellipse cx="272" cy="151" rx="5" ry="6"/></g>
+    <path d="M225 155L220 178Q226 184 235 180" fill="none" stroke="${c.contour}" stroke-width="2"/>
+    <path d="M205 206Q223 202 230 204Q241 201 253 205Q233 219 214 213Z" fill="${c.lip}"/>
+    <path d="M173 276L221 305L203 327L154 288M281 273L230 305L248 328L302 289M225 308V540" stroke="${c.seam}" fill="none" stroke-width="3"/>
+    <g fill="${c.seam}"><circle cx="233" cy="350" r="3"/><circle cx="233" cy="393" r="3"/><circle cx="233" cy="436" r="3"/><circle cx="233" cy="479" r="3"/></g>
+    </symbol>
+    <symbol id="presenter" viewBox="0 0 960 540">${use('room',0,0,960,540)}${use('speaker',208,9,531,624)}</symbol>
+    <symbol id="bubble" viewBox="0 0 180 180"><defs><clipPath id="roundCrop"><circle cx="90" cy="90" r="88"/></clipPath></defs><g clip-path="url(#roundCrop)">${use('room',-80,-20,365,205)}${use('speaker',-2,1,189,222)}</g><circle cx="90" cy="90" r="88" fill="none" stroke="${c.rim}" stroke-width="1.5"/></symbol>`;
+}
+
+const mode=new URLSearchParams(location.search).get('mode')==='recap'?'recap':'matrix';
+const duration=mode==='recap'?14:20, C=palette, B=CONFIG.brands;
+const ink=(x,y,v,s,color,extra='')=>txt(x,y,v,s,`${centered} fill="${color}" ${extra}`);
+const markText=(x,y,v,s,color,w)=>ink(x,y,v,s,color,`font-weight="750" textLength="${w}" lengthAdjust="spacingAndGlyphs"`);
+const stroked=(d,color,w,extra='')=>path(d,'none',`stroke="${color}" stroke-width="${w}" ${extra}`);
+const wordmark=(id,body)=>`<g id="${id}Mark">${body}</g>`;
+const marks=[];
+marks.push(wordmark('ms',markText(136,148,B.ms[0],11,'#39523f',54)+markText(136,178,B.ms[1],24,'#445f43',54)+
+ C.msLogo.map((c,i)=>rect(113+(i%2)*24,221+Math.floor(i/2)*24,22,22,c)).join('')));
+const knot=Array.from({length:6},(_,i)=>stroked('M-2-15Q5-23 13-14L16-5 4 2-4-3V-12l8-5','#444',2.5,`transform="rotate(${i*60})"`)).join('');
+marks.push(wordmark('oa',`<g transform="translate(299 146)">${knot}</g>`+markText(377,156,B.oa[0],31,'#222',104)));
+marks.push(wordmark('anth',markText(607,154,B.anth[0],27,'#704f20',174)));
+marks.push(wordmark('google',`<text x="859" y="155" text-anchor="middle" font-size="41" letter-spacing="-2" font-weight="550">${[...B.google[0]].map((v,i)=>`<tspan fill="${C.googleLogo[i%C.googleLogo.length]}">${esc(v)}</tspan>`).join('')}</text>`));
+marks.push(wordmark('amz',markText(1042,150,B.amz[0],11,'#847854',43)+markText(1042,180,B.amz[1],23,'#776b45',84)+
+ markText(1042,248,B.amz[2],28,'#292523',91)+stroked('M1015 252q26 16 52 0m-8 0 8-2-2 7','#f99410',3)));
+marks.push(wordmark('meta',markText(1192,123,B.meta[0],24,'#424662',64)+stroked('M1165 168C1168 130 1183 137 1197 162S1224 185 1218 161C1212 132 1202 139 1188 163S1161 184 1165 168Z','#0679ea',6)));
+marks.push(wordmark('space',markText(1332,157,B.space[0],14,'#202020',88)+path('M1346 149q17-13 35-13-17 4-28 14Z','#202020')));
+marks.push(wordmark('oracle',markText(357,411,B.oracle[0],21,'#975144',74)+ink(357,447,B.oracle[1],27,'#b63c2c','font-weight="550" textLength="146" lengthAdjust="spacingAndGlyphs"')));
+const gateFrame=path('M494 394 508 374H705L720 393V466L708 478H503L492 467Z','url(#chassis)','stroke="#404865" stroke-width="2"')+
+ path('M509 397 521 383H693L707 397V460L695 472H516L506 460Z','url(#gateFill)','stroke="#596684" stroke-width="2"')+
+ [0,1].map(i=>`<g transform="translate(${i?1213:0} 0) scale(${i?-1:1} 1)">${path('M494 389 504 394 507 385 520 378 518 373H506L497 382Z','#596c9c')}${path('M498 395 505 399V458L498 466 494 460v-57Z','#495777','stroke="#25364f"')}${stroked('M498 406v26m8-39 6-8m-14 58v12','#5cbeef',2)}${path('M493 470h20l6 9h-29Z','#3e4d79')}</g>`).join('')+
+ stroked('M589 375h35l-4 6h-26Z','#a0cdf0',1.6)+ink(607,432,B.gate[0],21,'#d7d2f0','letter-spacing="2"')+ink(607,447,B.gate[1],8,'#c9c4df','letter-spacing="2"');
+marks.push(wordmark('gate',gateFrame));
+marks.push(wordmark('nv',path('M365 550q24-26 57-19v28h-38q-13-1-19-9Zm9-1q17 18 35 2-12-20-35-2Zm7 0q11-12 22 0-10 11-16 4l7-5Z',C.nvLogo,'fill-rule="evenodd"')+ink(395,598,B.nv[0],29,'#101010','font-style="italic" font-weight="900"')));
+marks.push(wordmark('broad',markText(814,609,B.broad[0],20,'#955c5b',50)+'<circle cx="958" cy="600" r="11" fill="#b30026"/>'+stroked('M948 601q5 3 6-4l3-3 4 9 7-2','white',2)+markText(1031,608,B.broad[1],23,'#24191b',116)));
+marks.push(wordmark('amd',markText(1192,578,B.amd[0]+'◩',26,'#603a38',84)));
+marks.push(wordmark('intel',markText(1330,550,B.intel[0],19,'#50536b',61)+markText(1330,587,B.intel[1],29,'#176092',63)));
+function cell(x,y,w,h,words,key,size=20) {
+  const colors={ms:'#718b64',oa:'#767676',anth:'#927a3d',google:'#8091b5',amz:'#a5a34e',meta:'#787f9d',space:'#797979'};
+  const lines=Array.isArray(words)?words:[words];
+  return rect(x,y,w,h,'#ffffff',2,'fill-opacity=".17" stroke="#555" stroke-opacity=".35" stroke-width=".85" stroke-dasharray="2.5 2.5"')+
+   lines.map((v,i)=>ink(x+w/2,y+h/2+size*.35+(i-(lines.length-1)/2)*22,v,size,colors[key],'style="font-family:Georgia,serif;font-weight:900" letter-spacing=".9"')).join('');
+}
+function tile(id,x,y,w,h,inside='',shade=id) {
+  const face=rect(x,y,w,h,'url(#grad-'+shade+')',5,'stroke="#ebebeb" stroke-opacity=".8" stroke-width=".75"');
+  // Independent face and ink levels keep logos legible on the dimmed tiles.
+  return group(id+'Tile',group(id+'Face',face)+group(id+'Ink',`<use href="#${CONFIG.marks[id]}"/>`)+group(id+'Detail',inside));
+}
+const tiles=tile('ms',68.5,69,134.5,420,cell(77,361,117,120,B.ms[2],'ms'))+
+ tile('oa',241,69,232,276,cell(250,216,214,120,B.oa[1],'oa'))+
+ tile('anth',490,69,232.5,276,cell(499,216,214,120,B.anth[1],'anth'))+
+ tile('google',760.5,69,199,493,cell(770,216,180,128,B.google[1],'google')+cell(770,358,180,131,B.google.slice(2,4),'google')+cell(770,503,180,51,B.google[4],'google'))+
+ tile('amz',976,69,134,493,cell(985,358,116,131,B.amz[3],'amz')+cell(985,503,116,51,B.amz[4],'amz',17))+
+ tile('meta',1126,69,134,276,cell(1135,216,116,119,B.meta[1],'meta'))+
+ tile('space',1276,69,111,420,cell(1284,216,95,127,B.space[1],'space',17)+cell(1284,359,95,122,B.space[2],'space',15))+
+ tile('oracle',241,358,232,131)+group('gateInk',`<use href="#${CONFIG.marks.gate}"/>`)+
+ tile('nv',68.5,503,654,131)+tile('broad',760.5,575,349,59)+tile('amd',1126,503,134,131,'','broad')+tile('intel',1276,503,111,131);
+function arrow(d,x,y,angle,width,color,tip) {
+  const size=Math.min(17,width*.85+2);
+  return stroked(d,color,width,'stroke-linejoin="round"')+path(`M0 0l${-size} ${-size*1.14}v${size*2.28}Z`,tip,`transform="translate(${x} ${y}) rotate(${angle})"`);
+}
+const pur=(d,x,y,a,w)=>arrow(d,x,y,a,w,C.purple,C.purpleTip);
+const grn=(d,x,y,a,w)=>arrow(d,x,y,a,w,C.green,C.greenTip);
+const investments=[
+ pur('M136 70V5Q136-16 157-16H313Q338-16 338 7V45',338,61,90,22),
+ pur('M159 70V17Q159 6 171 6H551Q565 6 565 19V49',565,61,90,6),
+ pur('M1040 70V-24Q1040-63 1000-63H438Q385-63 385-6V44',385,61,90,21),
+ pur('M1018 70V-20Q1018-40 997-40H624Q600-40 600-14V45',600,61,90,17),
+ pur('M859 70V26Q859 6 839 6H659Q644 6 644 21V46',644,61,90,16),
+ pur('M437 70V-84Q437-100 453-100H1406Q1422-100 1422-84V626Q1422 655 1394 655H1192Q1183 655 1183 637',1183,633,-90,5),
+ pur('M221 504V292Q221 276 235 276',242,276,0,10),pur('M720 572H740Q746 572 746 563V288Q746 276 732 276',722,276,180,6),
+ pur('M390 631v19q0 24 27 24h912q13 0 13-18v-17',1342,634,-90,5),pur('M405 634v12q0 17 21 17h964q53 0 53-42V458q0-42-48-42',1387,416,180,5),
+ pur('M1183 345v149',1183,502,90,5)].join('');
+const trades=[grn('M202 200h27',240,200,0,14),grn('M761 200h-26',723,200,180,13),
+ grn('M1200 502V356',1200,345,-90,4),grn('M1200 636q0 13 14 13h182q17 0 17-17V-76q0-14-17-14H472q-23 0-23 20V56',449,68,90,4)].join('');
+const foregroundTrades=[
+ grn('M136 361Q136 254 230 254',241,254,0,6),grn('M194 421Q512 422 532 354',533,345,-78,8),
+ grn('M358 359v-8',358,344,-90,12),grn('M489 420Q439 418 439 355',439,344,-90,12),
+ grn('M985 418Q708 419 487 349',480,342,-135,8),grn('M985 439Q782 441 726 357',720,347,-128,8),
+ grn('M1285 432Q1010 451 736 325',722,320,-150,6),grn('M768 529Q652 534 652 360',652,345,-90,7),
+ grn('M720 567Q610 549 491 366',487,355,-120,5)].join('');
+const stripes=CONFIG.rows.map((r,i)=>{
+ const y=[61,206,351,496][i];return stroked(`M-410 ${y}H1500`,C.grid,.9,'stroke-dasharray="5 3" opacity=".5"')+
+  markText(-40,y+72,r[0],22,'#565659',68)+ink(-40,y+89,r[1],8,'#55555a','font-weight="800" letter-spacing="1"');
+}).join('');
+function legend() {
+ return group('legend',rect(832,15,114,74,'#050505',3,'fill-opacity=".72" stroke="#5a5a5a" stroke-width=".6"')+
+ CONFIG.legend.map((r,i)=>use(CONFIG.symbols.legend[i],844,24+i*37,20,20)+ink(904,36+i*37,r[0],14,i?'#9db699':C.legend,'font-weight="650" letter-spacing="1.5"')+ink(904,46+i*37,r[1],5,'#999','letter-spacing=".45"')).join(''));
+}
+const toast=`<symbol id="toast" viewBox="0 0 960 540">${rect(0,0,960,540,'#241c14')}${path('M0 454 960 340v200H0Z','#13483a')}${path('M127 540 410 277l61 40L281 540Z','#5a4a27')}${path('M-16 449 246 319q80-86 145-43l61 76-56 49-107 4-215 135H0Z','#bb886b')}${group('spray',path('M439 275Q548 76 763 0h197v103Q703 157 481 315Z','#d7b991')+Array.from({length:36},(_,i)=>stroked(`M463 ${285+i%14}q${100+i*3} ${-160+i*2} ${340+i*5} ${-270+i*3}`,'#f2d8ad',1+i%3,'opacity=".38"')).join(''))}</symbol>`;
+const boardDefs=Object.keys(B).filter(k=>C[k]&&Array.isArray(C[k])).map(k=>gradient('grad-'+k,C[k],.45,1)).join('')+
+ gradient('chassis',['#3d557e','#1a142b','#536887'],1,1)+gradient('gateFill',C.gate,1,1)+marks.join('');
+const board=group('world',stripes+group('investments',investments)+group('trades',trades)+tiles+group('foregroundTrades',foregroundTrades));
+const arrows=['equityIcon','tradeIcon'].map((id,i)=>`<symbol id="${id}" viewBox="0 0 20 20">${path('M0 14 9 5 7 2l12-1-1 12-3-3-9 10Z',i?C.green:C.purpleTip)}</symbol>`).join('');
+stage.innerHTML=`<svg id="board" width="2050" height="960" viewBox="-300 -150 2050 960" style="width:2050px;height:960px"><defs>${boardDefs}</defs>${board}</svg>`+
+ svg(`<defs>${studioSymbols()}${arrows}${toast}<pattern id="grain" width="142" height="142" patternUnits="userSpaceOnUse"><rect width="142" height="142" filter="url(#noise)"/></pattern><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="2" stitchTiles="stitch"/></filter></defs>`+
+ group('grainLayer',rect(0,0,960,540,'url(#grain)',0,'opacity=".055"'))+legend()+
+ group('bubbleBias',use(CONFIG.symbols.bubble,13,372,150,148))+
+ group('hostFrame',use(CONFIG.symbols.speaker,0,0,960,540))+
+ group('toastFrame',use(CONFIG.symbols.intro,0,0,960,540)));
+stage.style.background=C.background;
+
+const sideKeys=[[2,1],[30,1],[32,.75],[33,.54],[34,.29],[35,0],[71,0],[72,.29],[74,.69],[76,.94],[77,.97],[81,.79],[85,.57],[88,.34],[90,.12],[91,.03],[93,.51],[95,.84],[97,.98],[102,.75],[107,.43],[110,.14],[111,.03],[113,.52],[116,.97],[120,.84],[125,.58],[128,.35],[131,0],[177,0],[180,.025],[185,.19],[191,.35],[200,.52],[211,.69],[224,.85],[237,1]];
+function camera(frame) {
+ const shots=CONFIG.camera[mode];
+ const keys=shots.filter(k=>k[0][0]<=frame).at(-1)||shots[0];
+ const [a,b,c,d,e,g,h,i]=sample(frame,keys);
+ el('board').style.transform=`matrix3d(${a},${d},0,${h},${b},${e},0,${i},0,0,1,0,${c},${g},0,1)`;
+}
+function paintFrame(seconds) {
+ const f=clamp(Math.round(seconds*15*10000)/10000,0,duration*15), recap=mode==='recap', opening=f<(recap?9:2);
+ show('hostFrame',opening&&!recap);show('toastFrame',opening&&recap);
+ attr('spray','transform',`rotate(${Math.min(f,9)*.7} 445 279)`);
+ camera(f);
+ const side=recap?sample(f,[[150,1],[151,.92],[153,.54],[155,0]])[0]:sample(f,sideKeys)[0];
+ const broadSide=recap?side:sample(f,[[30,1],[35,0],[177,0],[185,.19],[200,.52],[224,.85],[237,1]])[0];
+ let oa=1,anth=1;
+ if(recap){oa=sample(f,[[150,1],[151,.92],[153,.54],[155,0],[174,0],[175,.14],[176,.47],[178,.8],[180,1]])[0];
+ anth=sample(f,[[150,1],[151,.92],[153,.54],[155,0],[181,0],[183,.32],[185,.74],[187,1]])[0];}
+ for(const id of Object.keys(B)){
+   let light=id==='oa'?oa:id==='anth'?anth:id==='oracle'||id==='gate'?broadSide:side;
+   if(recap&&id==='space'&&f>=151&&f<176)light=1;
+   if(id!=='gate'){
+     attr(id+'Face','opacity',mix(.075,1,light));
+     attr(id+'Detail','opacity',mix(.095,1,light));
+   }
+   attr(id+'Ink','opacity',mix(.35,1,light));
+ }
+ const equity=recap?side:f<71?0:side;
+ attr('investments','opacity',mix(.12,1,equity));attr('trades','opacity',recap?mix(.18,1,side):f<177?.4:mix(.45,1,side));
+ attr('foregroundTrades','opacity',recap||f<178?0:broadSide);
+ show('legend',!recap||f<173);
+ attr('bubbleBias','opacity',recap?sample(f,[[9,0],[10,.20],[11,.40],[12,.62],[13,.86],[14,1]])[0]:1);
+ const bubble=recap?[18,372,152]:[14,374,148];
+ attr('bubbleBias','transform',`translate(${bubble[0]} ${bubble[1]}) scale(${bubble[2]/150}) translate(-13 -372)`);
+}
+
+window.renderAt = seconds => {
+  const time = clamp(seconds, 0, duration);
+  DemoShell.seek(time);
+  paintFrame(time);
+};
+DemoShell.register(({ speed }) => {
+  const clock = { seconds: 0 };
+  paintFrame(0);
+  return gsap.timeline({ onUpdate: () => paintFrame(clock.seconds) })
+    .to(clock, { seconds: duration, duration, ease: "none" }).timeScale(speed);
+});
+</script></body></html>

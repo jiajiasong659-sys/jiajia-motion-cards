@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快讯与深度的制作时差</title>
+<script>
+const CONFIG = {
+  "colors": {
+    "bg": "#fdfdfd",
+    "ink": "#171719",
+    "paper": "#fdfdfd",
+    "panel": "#f3f3f7",
+    "bar": "#38383d",
+    "muted": "#66666c",
+    "accent": "#8252e7"
+  },
+  "copy": {
+    "fast": "快讯",
+    "deep": "深度",
+    "fastNote": "几十秒就发",
+    "headline": "黄仁勋辞职了",
+    "steps": [
+      [
+        "查资料",
+        3
+      ],
+      [
+        "找素材",
+        3
+      ],
+      [
+        "写稿",
+        3
+      ],
+      [
+        "配音",
+        3
+      ],
+      [
+        "剪辑",
+        6
+      ]
+    ],
+    "sum": "累计",
+    "hours": 20,
+    "unit": "小时",
+    "note": "以前我手动做一期 · fred-fu.com 效率对比",
+    "late": "热度早就过了"
+  },
+  "scenes": [
+    [
+      "#29252c",
+      "#524653",
+      "#a69991"
+    ],
+    [
+      "#383d40",
+      "#565657",
+      "#c7d7d9"
+    ],
+    [
+      "#303a2e",
+      "#505a46",
+      "#96968a"
+    ],
+    [
+      "#292c31",
+      "#54535a",
+      "#a4b6a5"
+    ]
+  ],
+  "samples": 195,
+  "brand": {
+    "label": "",
+    "svg": ""
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius: 0; box-shadow: none; }
+#art { display: block; width: 100%; height: 100%; }
+.news-shadow { filter: drop-shadow(0 13px 13px rgba(0,0,0,.24)); }
+.panel-shadow { filter: drop-shadow(0 13px 13px rgba(0,0,0,.10)); }
+.tag-shadow { filter: drop-shadow(2px 7px 5px rgba(0,0,0,.18)); }
+.window-shadow { filter: drop-shadow(-3px 4px 8px rgba(0,0,0,.19)); }
+</style>
+</head>
+<body><main id="stage"><svg id="art" viewBox="0 0 960 540" role="img" aria-label="快讯与深度的制作时差"></svg></main>
+<script src="../_lib/gsap.min.js"></script>
+<script src="../_lib/demo-shell.js"></script>
+<script>
+const GLYPHS = {
+  "快讯": [
+    196,
+    98,
+    "M11.5,3 30,3.5 29.5,94 11,93.5ZM53.5,3 73.5,3 74.5,15 88.5,15 93,18.5 93,47.5 96,49.5 96,54.5 77,55.5 81,63.5 81,65.5 84,70.5 86,77.5 89,82.5 89,84.5 93,92.5 92.5,94 73.5,94 72,92.5 72,89.5 70,85.5 69,80.5 68,79.5 67,74.5 65.5,73 64,78.5 61,84.5 60,89.5 57.5,94 38,93.5 40,85.5 42,82.5 43,77.5 45,74.5 47,66.5 49,63.5 49,61.5 51,57.5 50.5,55 40.5,55 40,49.5 53,48.5 53,22.5 43.5,22 42,20.5 42,16.5 43.5,15 53,14.5ZM107.5,3 124,3.5 124,9.5 125,10.5 124.5,21 109,20.5 109,16.5 108,15.5 108,5.5 107,4.5ZM130.5,5 181.5,5 186,7.5 187,9.5 187,86.5 192,87.5 191.5,94 167,93.5 166.5,12 157,12.5 157,42.5 158.5,44 165,44.5 164.5,50 157,50.5 157,93.5 137,93.5 137,50.5 132,49.5 132,43.5 137,43.5 137,12.5 129,11.5 129,6.5ZM4.5,21 9,21.5 8.5,55 4,54.5ZM32.5,21 37,21.5 36.5,55 32,54.5ZM74.5,22 76,22.5 75.5,49 74,48.5ZM101.5,25 124.5,25 128,27.5 129,29.5 129,82.5 135,82.5 134.5,89 130.5,89 129.5,90 125.5,90 124.5,91 120.5,91 119.5,92 115.5,92 114.5,93 110.5,93 109.5,94 106,93.5 106,90.5 105,88.5 106.5,87 109,86.5 109,32.5 101.5,32Z"
+  ],
+  "深度": [
+    192,
+    98,
+    "M138.5,2 161.5,2 162.5,11 188.5,11 189,16.5 187.5,18 186.5,17 185.5,18 125.5,18 124.5,17 121,19.5 121,92.5 122.5,93 124.5,92 138,81.5 125,72.5 125.5,62 145.5,62 146,65.5 152.5,70 153.5,70 159,65.5 159,62.5 157.5,60 125.5,60 125.5,53 176.5,53 181,58.5 181,70.5 168,80.5 185.5,92 187,93.5 186.5,94 158.5,94 154.5,91 150.5,94 100,93.5 100,16.5 104.5,11 136.5,11 137,3.5ZM31.5,5 89.5,5 93,8.5 93,20.5 72.5,21 71.5,12 53.5,12 52.5,21 31.5,21ZM6.5,6 26,6.5 26,10.5 27,11.5 26.5,28 8,27.5 7,25.5 7,10.5 6,9.5ZM126.5,20 148.5,20 149.5,28 158.5,28 159.5,20 181.5,20 182,26.5 185,28.5 185,33.5 182,34.5 182,48.5 180.5,50 179.5,49 127.5,49 126.5,50 125,47.5 125,34.5 122,33.5 122,28.5 123.5,27 124.5,28 125,27.5 125,21.5ZM35.5,24 55.5,24 56,25.5 55,26.5 54,36.5 52.5,38 33.5,38 33,34.5 34,33.5 34,28.5 35,27.5ZM68.5,24 88.5,24 91,37.5 71.5,38 70,36.5 70,33.5 69,32.5 69,27.5 68,26.5ZM6.5,33 26,33.5 26,37.5 27,38.5 26.5,55 8,54.5 7,52.5 7,37.5 6,36.5ZM149.5,34 158.5,34 159,42.5 149.5,43ZM51.5,39 72.5,39 73.5,47 93,47.5 92.5,54 73,54.5 72.5,94 51.5,94 51,54.5 31,53.5 31.5,47 50.5,47ZM33.5,59 50,59.5 50,68.5 49,69.5 49,84.5 48,85.5 47.5,94 31,93.5 31,83.5 32,82.5 32,68.5 33,67.5ZM74.5,59 90,59.5 90,64.5 91,65.5 91,74.5 92,75.5 92,84.5 93,85.5 92.5,94 76,93.5 76,85.5 75,84.5 75,68.5 74,67.5ZM7.5,60 27,60.5 27,67.5 26,68.5 26,75.5 25,76.5 25,84.5 24,85.5 24,92.5 22.5,94 3,93.5 4,91.5 4,84.5 5,83.5 5,76.5 6,75.5 6,67.5 7,66.5Z"
+  ],
+  "20": [
+    238,
+    194,
+    "M6.5,2 95.5,2 96.5,3 99.5,3 101.5,4 107,10.5 107,95.5 108,97.5 106.5,99 51.5,99 50,100.5 50,177.5 108.5,178 110,179.5 109.5,191 6,190.5 6,86.5 63,85.5 63,18.5 60.5,16 6.5,16ZM130.5,2 222.5,2 223.5,3 226.5,3 232,7.5 234,11.5 233.5,191 130,190.5ZM175.5,16 188.5,16 191,18.5 190.5,178 175,177.5Z"
+  ]
+};
+const NS = 'http://www.w3.org/2000/svg';
+const C = CONFIG.colors, copy = CONFIG.copy;
+const svg = document.querySelector('#art');
+function node(parent, tag, attrs = {}) {
+  const element = document.createElementNS(NS, tag);
+  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+  parent.append(element);
+  return element;
+}
+function group(parent, attrs = {}) { return node(parent, 'g', attrs); }
+function rect(parent, x, y, width, height, fill, rx = 0) {
+  return node(parent, 'rect', { x, y, width, height, fill, rx });
+}
+function path(parent, d, attrs) { return node(parent, 'path', { d, ...attrs }); }
+function label(parent, value, x, y, size, fill, weight = 700, anchor = 'start', mono = false) {
+  const el = node(parent, 'text', { x, y, fill, 'font-size': size, 'font-weight': weight,
+    'text-anchor': anchor, 'font-family': mono ? 'Menlo, monospace' : 'PingFang SC, system-ui, sans-serif' });
+  el.textContent = value;
+  return el;
+}
+// The original display face has square counters. Use its local vector outlines
+// for the measured titles, and live system type for replacement copy.
+function display(parent, value, x, y, w, h, fill) {
+  const shape = GLYPHS[value];
+  if (!shape) {
+    const el = label(parent, value, x + w / 2, y + h * .86, h, fill, 900, 'middle');
+    if (el.getComputedTextLength() > w) {
+      el.setAttribute('textLength', w); el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+    return el;
+  }
+  const el = node(parent, 'svg', { x, y, width: w, height: h,
+    viewBox: '0 0 ' + shape[0] + ' ' + shape[1], preserveAspectRatio: 'none', 'aria-label': value });
+  path(el, shape[2], { fill, 'fill-rule': 'evenodd' });
+  return el;
+}
+function brand() {
+  if (CONFIG.brand.svg) {
+    const logo = node(svg, 'svg', { x: 775, y: 15, width: 173, height: 45, 'aria-label': CONFIG.brand.label });
+    logo.innerHTML = CONFIG.brand.svg;
+  } else label(svg, CONFIG.brand.label, 942, 51, 25, C.ink, 800, 'end');
+}
+function clip(parent, id, x, y, w, h, radius) {
+  const def = node(parent, 'clipPath', { id });
+  rect(def, x, y, w, h, 'white', radius);
+  return group(parent, { 'clip-path': 'url(#' + id + ')' });
+}
+function track(tl, start, values, render) {
+  const cursor = { index: 0 };
+  render(values[0]);
+  tl.to(cursor, { index: values.length - 1, duration: (values.length - 1) / 15, ease: 'none',
+    onUpdate() {
+      const i = Math.floor(cursor.index), mix = cursor.index - i;
+      render(values[i] + (values[Math.min(i + 1, values.length - 1)] - values[i]) * mix);
+    }
+  }, start / 15);
+}
+function enter(tl, el, start, frames, from = {}, ease = 'power2.out') {
+  const end = { opacity: 1, duration: frames / 15, ease };
+  for (const k of Object.keys(from)) end[k] = k === 'scale' || k === 'scaleX' ? 1 : 0;
+  tl.fromTo(el, { opacity: 0, ...from }, end, start / 15);
+}
+DemoShell.register(({ speed }) => {
+  svg.replaceChildren();
+  rect(svg, 0, 0, 960, 540, C.bg);
+  const timeline = gsap.timeline();
+  compose(timeline);
+  brand();
+  timeline.set({}, {}, CONFIG.samples / 15);
+  return timeline.timeScale(speed);
+});
+
+// Four geometric news cuts retain the original montage cadence.
+function news(parent, scene, palette) {
+  const frame = group(parent);
+  const [base, mid, light] = palette;
+  rect(frame, 65, 125, 380, 214, base);
+  if (scene === 0 || scene === 2) {
+    path(frame, 'M65 242L241 125H324L65 305Z', { fill: mid });
+    rect(frame, 65, 294, 380, 45, mid);
+    node(frame, 'circle', { cx: 245, cy: 181, r: 24, fill: light });
+    rect(frame, 207, 212, 78, 112, light, 19);
+  } else if (scene === 1) {
+    path(frame, 'M65 174L186 148 272 159 389 127 445 141V197H65Z', { fill: light });
+    for (let i = 0; i < 4; i++) path(frame,
+      'M65 ' + (241+i*33) + 'l224 -80 156 50v14l-156 -50 -224 80Z', { fill: mid });
+  } else {
+    for (let j = 0; j < 6; j++) {
+      rect(frame, 90, 137+j*32, 327, 24, mid, 4);
+      for (let i = 0; i < 13; i++) rect(frame, 106+i*23, 145+j*32, 12, 6, light, 2);
+    }
+  }
+  return frame;
+}
+function compose(tl) {
+  const left = group(svg, { class: 'news-shadow' });
+  const screen = clip(left, 'news-screen', 65, 125, 380, 214, 14);
+  CONFIG.scenes.forEach((palette, i) => {
+    const el = news(screen, i, palette);
+    if (i) tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0 }, [0,11,24,38][i]/15);
+  });
+  const headline = group(screen);
+  rect(headline, 173, 285, 163, 36, C.ink, 6);
+  label(headline, copy.headline, 255, 312, 23, C.paper, 900, 'middle');
+  enter(tl, headline, 42, 3, { y: 6 });
+  display(svg, copy.fast, 64, 361, 98, 49, C.ink);
+  const quick = label(svg, copy.fastNote, 172, 401, 22, C.muted, 850);
+  enter(tl, quick, 42, 4, { y: 8 });
+  const right = group(svg);
+  rect(right, 515, 125, 380, 214, C.panel, 14).setAttribute('class','panel-shadow');
+  display(right, copy.deep, 515, 361, 96, 49, C.ink);
+  enter(tl, right, 68, 5, { y: 26 });
+  const ledger = group(right);
+  const starts = [86,97,109,117,125];
+  copy.steps.forEach(([name, hours], i) => {
+    const row = group(ledger), y = 160+i*37, width = hours*26;
+    label(row, String(i+1).padStart(2,'0'), 540, y+5, 14, C.accent, 500, 'start', true);
+    label(row, name, 569, y+9, 24, C.ink, 900);
+    const bar = rect(row, 655, y-4.5, width, 9, C.bar, 4.5);
+    const unit = label(row, hours+' '+copy.unit, 666+width, y+6, 17, C.muted, 800);
+    enter(tl, row, starts[i], 4, { x: 18 });
+    tl.fromTo(bar, { attr: { width: 0 } }, { attr: { width }, duration: 4/15, ease: 'power2.out' }, starts[i]/15);
+    enter(tl, unit, starts[i]+4, 3);
+  });
+  const total = group(ledger);
+  label(total, copy.sum, 799, 319, 15, C.muted, 800, 'end');
+  const number = label(total, '', 824, 323, 35, C.ink, 900, 'middle');
+  number.setAttribute('font-family','Impact, PingFang SC, sans-serif');
+  label(total, copy.unit, 845, 319, 15, C.muted, 800);
+  enter(tl, total, 86, 3);
+  // Every row has its own dispatch time and count-up cadence.
+  const phases = [[0,0,2/3,1],[0,0,1/3,2/3,1],[0,1/3,2/3,1],
+    [0,0,2/3,1],[0,0,.5,5/6,1]];
+  const values = Array.from({length:46},(_,i)=>copy.steps.reduce((sum,[,hours],row)=>{
+    const index = Math.max(0,Math.min(phases[row].length-1,86+i-starts[row]));
+    return sum+hours*phases[row][index];
+  },0));
+  track(tl,86,values,value=>{ number.textContent=Math.round(value); });
+  tl.to(ledger, { opacity:0, y:46, duration:9/15, ease:'sine.inOut' }, 129/15);
+  const hero = group(right);
+  display(hero, String(copy.hours), 605, 171, 119, 97, C.ink);
+  label(hero, copy.unit, 736, 252, 36, C.ink, 900);
+  enter(tl, hero, 129, 9, {}, 'sine.inOut');
+  tl.to(hero, { opacity:.37, duration:1/15 }, 177/15);
+  const tag = group(right);
+  rect(tag, 547, 276, 316, 27, C.paper, 14).setAttribute('class','tag-shadow');
+  label(tag, copy.note, 705, 295, 15.5, C.ink, 800, 'middle');
+  enter(tl, tag, 140, 4, { y:6 });
+  const cross = group(right);
+  node(cross,'circle',{cx:815,cy:290,r:27.5,fill:C.ink,class:'tag-shadow'});
+  path(cross,'M807 282l16 16m0 -16l-16 16',{fill:'none',stroke:C.paper,'stroke-width':5,'stroke-linecap':'round'});
+  gsap.set(cross,{svgOrigin:'815 290'});
+  enter(tl, cross, 177, 4, { scale:.5 });
+  enter(tl, label(right, copy.late, 622, 401, 22, C.accent, 850), 175, 5, { y:7 });
+}
+
+</script></body></html>

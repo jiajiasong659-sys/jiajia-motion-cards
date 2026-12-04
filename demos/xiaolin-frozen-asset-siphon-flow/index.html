@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冻结本金与收益分流</title>
+<script>
+const CONFIG = {
+  "reserve": {
+    "label": "俄罗斯外汇储备",
+    "prefix": "$",
+    "amount": "3000",
+    "unit": "亿",
+    "pledge": "神圣不可侵犯",
+    "windfall": "非常规利润"
+  },
+  "interest": [
+    "利 息",
+    "Interest"
+  ],
+  "guarantee": [
+    "贷款担保",
+    "Loan Guarantee"
+  ],
+  "pledge": [
+    "本 金",
+    "抵押贷款",
+    "Principal-Collateralized Loan"
+  ],
+  "recipient": [
+    "乌克兰",
+    "Ukraine"
+  ],
+  "veto": [
+    "比利时",
+    "Belgium"
+  ],
+  "yieldLabel": "€150亿",
+  "creditLabel": "$500亿",
+  "total": 75000000000,
+  "currency": "€",
+  "holders": [
+    [
+      "加拿大",
+      "Canada",
+      "CA"
+    ],
+    [
+      "美国",
+      "USA",
+      "US"
+    ],
+    [
+      "波兰",
+      "Poland",
+      "PL"
+    ],
+    [
+      "比利时",
+      "Belgium",
+      "BE"
+    ],
+    [
+      "法国",
+      "France",
+      "FR"
+    ],
+    [
+      "德国",
+      "Germany",
+      "DE"
+    ],
+    [
+      "欧洲央行",
+      "European Central Bank",
+      "EU"
+    ]
+  ],
+  "chapter": {
+    "code": "asset",
+    "title": "冻结资产",
+    "en": "Frozen Assets",
+    "sub": "政府篇",
+    "icon": "",
+    "colors": [
+      "#7095a9",
+      "#173f55",
+      "#dbeefa"
+    ],
+    "w": 128
+  },
+  "colors": {
+    "bg": "#222222",
+    "teal": "#1b615f",
+    "indigo": "#28316b",
+    "red": "#882928",
+    "redDark": "#62191a",
+    "purple": "#48297c",
+    "green": "#1c604c",
+    "yes": "#385e20",
+    "no": "#74201e",
+    "yield": "#97ffb1",
+    "debt": "#ff9798",
+    "wire": "#9bc7fc",
+    "gold": "#fff2af",
+    "reserveTitle": "#1c4a73"
+  },
+  "presenter": {
+    "body": "#d5d1dc",
+    "face": "#c5ae9b",
+    "hair": "#413d44",
+    "collar": "#eeeaec",
+    "mark": "",
+    "bodyPath": ""
+  },
+  "flags": {
+    "RU": [
+      "#efefed",
+      "#234395",
+      "#ab193a"
+    ],
+    "UA": [
+      "#336bb2",
+      "#f4cc34"
+    ]
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<style>
+#stage{border-radius:0;background:#222}
+#drawing{display:block;width:960px;height:540px;font-family:"PingFang SC","Hiragino Sans GB",sans-serif}
+.cn{font-weight:500;font-style:normal;letter-spacing:1.3px}
+.en{font-family:"Arial",sans-serif;font-weight:700;letter-spacing:.8px}
+.num{font-family:"DIN Condensed","Arial Narrow",sans-serif;font-weight:700}
+.badge-title{font-weight:900;letter-spacing:1px}
+</style></head><body>
+<main id="stage" aria-label="冻结本金与收益分流"><svg id="drawing" viewBox="0 0 960 540" role="img" aria-label="冻结本金与收益分流"></svg></main>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rect = (x,y,w,h,r,fill,extra='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+const txt = (x,y,value,size,fill,extra='') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central" ${extra}>${safe(value)}</text>`;
+const group = (id,body,attrs='') => `<g id="${id}" ${attrs}>${body}</g>`;
+const path = (d,fill,extra='') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const grad = (id,a,b) => `<linearGradient id="${id}" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const sizeText = (x,y,s,size,w,color,cls='') => txt(x,y,s,size,color,`class="${cls}" textLength="${w}" lengthAdjust="spacingAndGlyphs"`);
+const clamp = x => Math.max(0,Math.min(1,x));
+const ramp = (f,a,b) => clamp((f-a)/(b-a));
+function smooth(f,a,b){const x=ramp(f,a,b);return x*x*(3-2*x);}
+const opacity = (id,v) => $(id).style.opacity=clamp(v);
+const transform = (id,v) => $(id).setAttribute('transform',v);
+function values(f,keys){
+  if(f<=keys[0][0])return keys[0].slice(1);
+  for(let i=1;i<keys.length;i++){
+    const a=keys[i-1],b=keys[i];
+    if(f<=b[0])return b.slice(1).map((x,j)=>a[j+1]+(x-a[j+1])*ramp(f,a[0],b[0]));
+  }
+  return keys.at(-1).slice(1);
+}
+const ink = CONFIG.colors;
+function field(){
+  let books='';
+  const bookColors=['#586273','#9c8e98','#ded8d0','#8c7779','#6e7884','#b7b8b8'];
+  for(let bay=0;bay<8;bay++){
+    for(let row=0;row<2;row++){
+      for(let i=0;i<7;i++){
+        const x=30+bay*125+i*12,y=17+row*128,h=66+(bay*17+i*11+row*19)%35;
+        books+=rect(x,y+99-h,9,h,1,bookColors[(i*5+bay+row)%6]);
+      }
+    }
+  }
+  return rect(0,0,960,540,0,'#c6c0b5')+rect(8,4,944,410,0,'#242124')+books+
+    Array.from({length:9},(_,i)=>rect(i*122,2,8,254,0,'#d8d6cf')).join('')+
+    [2,119,246,414].map(y=>rect(0,y,960,10,0,'#bbb9b3')).join('')+
+    rect(0,422,960,118,0,'#b5aca4');
+}
+function bust(x,y,w,h) {
+  // All sizes are relative to the video slot. Supply a local SVG path or change the badge colours in CONFIG.
+  const b=CONFIG.presenter;
+  return `<g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">`+
+    path(b.bodyPath||'M-4 104 Q0 71 30 66 L42 61 H58 L70 66 Q97 70 104 104Z',b.body)+
+    rect(43,48,16,17,3,b.face)+
+    path('M34 35 Q31 9 51 9 Q72 9 69 38 L72 64 Q61 59 59 57 H40 L31 65Z',b.hair)+
+    `<ellipse cx="51" cy="36" rx="15" ry="21" fill="${b.face}"/>`+
+    path('M41 61 L50 69 L60 61 L64 66 L52 76 L47 71 L39 67Z',b.collar)+
+    (b.mark?txt(50,86,b.mark,8,b.hair):'')+'</g>';
+}
+function circleHost(x,y,r) {
+  return `<g transform="translate(${x-r} ${y-r}) scale(${2*r/100})"><circle cx="50" cy="50" r="53" fill="#a79457" opacity=".18"/><circle cx="50" cy="50" r="51.5" fill="#a79457" opacity=".39"/><circle cx="50" cy="50" r="50" fill="#dbd2b8" stroke="#dbca87" stroke-width="1"/><g clip-path="url(#roundHost)">`+
+    rect(0,0,100,100,0,'#b6aea4')+rect(3,2,37,72,0,'#6b7078')+rect(65,4,30,75,0,'#888791')+
+    bust(-7,-4,113,113)+'</g></g>';
+}
+function flag(x,y,w,h,code,wave=false){
+  const bands=CONFIG.flags[code]||['#bbb','#555'];
+  const stripes=bands.map((c,i)=>rect(0,i*h/bands.length,w,h/bands.length+.25,0,c)).join('');
+  if(!wave)return `<g transform="translate(${x} ${y})">${stripes}</g>`;
+  const curves=bands.map((c,i)=>{
+    const top=h*i/bands.length,bot=h*(i+1)/bands.length+.2;
+    return path(`M0 ${top} C${w*.28} ${top-h*.12} ${w*.7} ${top+h*.14} ${w} ${top+h*.07} l-3 ${h/bands.length} C${w*.61} ${bot+h*.16} ${w*.23} ${bot-h*.1} 0 ${bot}Z`,c);
+  }).join('');
+  return `<g transform="translate(${x} ${y})">${curves}`+path(`M0 0 Q${w*.3} -4 ${w} 3 l-3 ${h} Q${w*.35} ${h-4} 0 ${h}Z`,'url(#silk)')+'</g>';
+}
+function chapter(){
+  const b=CONFIG.chapter;
+  if(!b)return '';
+  const colors=b.colors,w=b.w;
+  let mark='',plate='',label='';
+  if(b.code==='asset'){
+    mark=path('M14 421V343','none','stroke="#929695" stroke-width="1.2"')+flag(15,350,45,26,'RU',true)+
+      sizeText(37,401,'俄',30,34,'#394550','badge-title');
+    let chips='';
+    for(let i=0;i<30;i++){
+      const x=(i*43)%w,y=414+(i*17)%65;
+      chips+=path(`M${x} ${y}l8 -4 -4 9 11 -6`,'none','stroke="#c0e7f3" stroke-width=".6" opacity=".65"');
+    }
+    plate=path('M-6 424L6 414 16 417 20 411 36 415 50 412 68 415 82 410 99 415 121 413 131 421 126 435 131 447 127 455 129 474 120 482 105 478 102 485 91 481 80 486 69 481 59 485 41 480 23 484 12 480 6 486 -3 478Z','url(#chapterFill)','stroke="#86c0d2" stroke-width="1.5"')+chips+
+      rect(7,423,w-14,51,4,'none','stroke="#cfe4e6" stroke-opacity=".43"')+rect(10,426,w-20,45,3,'none','stroke="#b8d1d5" stroke-opacity=".38"');
+    label=sizeText(65,446,b.title,23,93,colors[2],'cn')+sizeText(64,464,b.en,8,61,colors[2],'en');
+  }else{
+    if(b.code==='rate'){
+      mark='<circle cx="29" cy="397" r="19" fill="#1b1c1d" stroke="#7d7d7d" stroke-width=".8"/><ellipse cx="29" cy="397" rx="7" ry="12" fill="none" stroke="#888"/><circle cx="29" cy="397" r="12" fill="none" stroke="#888"/>'+path('M17 397h24 M20 390q9 5 18 0 M20 404q9 -5 18 0','none','stroke="#888" stroke-width=".8"');
+    }else{
+      mark=path('M13 419l3 -6 3 -40 -4 -7 4 -7 8 -5 13 1 8 6 -1 8 -5 6 -2 39 6 5Z','#848481','stroke="#a2a19e" stroke-width=".8"')+
+        path('M18 364q12 6 27 1 M22 375l-2 34 M35 378l-3 34','none','stroke="#606260"');
+    }
+    plate=path(`M-5 421 H${w-10} Q${w-6} 421 ${w-5} 426 L${w+3} 477 Q${w+3} 483 ${w-3} 483 H-5Z`,'url(#chapterFill)');
+    if(b.code==='score'){
+      const chars=Array.from(b.title);
+      label=txt(36,451,chars.shift(),50,colors[2],'font-family="Songti SC,serif" font-weight="bold" font-style="italic"')+
+        sizeText(90,447,chars.join(''),25,69,colors[2],'cn')+txt(106,468,b.en,8,colors[2],'class="en"');
+    }else{
+      label=sizeText(w/2-3,448,b.title,27,w-39,colors[2],'badge-title')+txt(w/2-1,468,b.en,8,colors[2],'letter-spacing="1.2"');
+    }
+  }
+  return path('M-8 369 H53 Q56 369 57 373 L86 502 Q87 506 82 506 H-8Z','#151318bb','stroke="#ababaa" stroke-width=".5"')+
+    mark+plate+label+txt(42,494,b.sub,11,'#aba3a3','font-weight="700" letter-spacing="2"');
+}
+function baseDefs(){
+  const c=CONFIG.chapter;
+  return `<defs id="defs"><clipPath id="roundHost"><circle cx="50" cy="50" r="49"/></clipPath>
+  <linearGradient id="silk"><stop stop-color="#000" stop-opacity=".26"/><stop offset=".22" stop-color="#fff" stop-opacity=".18"/><stop offset=".43" stop-color="#000" stop-opacity=".32"/><stop offset=".72" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#111" stop-opacity=".24"/></linearGradient>`+
+  (c?grad('chapterFill',...c.colors):'')+'</defs>';
+}
+function mount(defs,scene){$('drawing').innerHTML=baseDefs()+defs+scene;}
+function play(duration,paint){
+  window.renderAt=seconds=>paint(Math.round(Math.max(0,Math.min(duration,Number(seconds)||0))*15000)/1000);
+  DemoShell.register(({speed})=>{
+    const clock={seconds:0};
+    window.renderAt(0);
+    return gsap.timeline().to(clock,{seconds:duration,duration,ease:'none',onUpdate:()=>window.renderAt(clock.seconds)}).timeScale(speed);
+  });
+}
+
+// Each key records the projected corners of (320,64)–(615,410) in the 960×540 stage.
+const cameraKeys=[
+  [24,238.8,163.3,725.2,102.3,726.6,1224.2,237.2,816.9],
+  [26,234.9,162.7,723.0,103.0,715.8,1181.7,239.6,808.9],
+  [28,237.7,164.7,720.7,104.4,722.7,1221.7,232.6,815.1],
+  [30,236.5,163.1,718.8,103.4,719.7,1216.6,235.8,813.6],
+  [32,234.9,163.6,716.9,103.4,714.3,1196.1,237.2,808.4],
+  [34,235.0,164.1,714.6,103.9,715.6,1206.0,235.2,809.5],
+  [36,231.3,163.8,711.9,105.2,711.1,1193.8,231.1,812.5],
+  [38,233.7,163.4,710.0,104.3,713.8,1219.5,232.2,815.1],
+  [40,231.8,163.5,710.7,104.4,729.9,1237.5,228.7,826.0],
+  [42,204.6,146.1,758.4,121.4,755.5,991.2,203.9,845.5],
+  [44,191.3,134.3,762.8,134.6,762.3,864.9,191.4,864.9],
+  [46,191.3,138.0,762.8,138.0,762.3,837.1,191.9,837.1],
+  [48,191.3,138.8,762.8,138.8,762.4,831.2,191.7,831.4],
+  [50,191.3,138.8,762.8,138.8,762.6,831.4,191.7,831.5],
+  [52,191.4,143.0,762.7,143.0,762.6,836.1,191.2,836.4],
+  [54,191.4,158.0,762.7,158.0,763.0,851.5,191.3,851.5],
+  [56,191.3,161.7,762.8,161.8,762.7,854.7,191.2,854.9],
+  [66,191.3,161.7,763.0,161.7,761.7,853.3,192.0,853.2],
+  [78,190.1,161.0,764.0,161.0,764.2,857.5,190.0,857.5],
+  [80,190.9,156.7,764.7,159.3,748.8,835.3,192.3,830.4],
+  [82,253.2,91.9,702.0,91.9,741.1,653.9,213.2,654.4],
+  [92,252.4,91.2,702.8,91.3,740.2,653.6,212.4,654.6],
+  [96,252.3,91.0,703.0,91.0,743.0,657.8,211.1,658.0],
+  [98,251.9,90.9,703.4,90.8,741.8,655.1,212.8,654.7],
+  [104,251.6,90.5,703.6,90.5,743.8,658.2,211.1,658.3],
+  [120,250.3,89.5,705.0,89.5,744.9,660.5,209.1,660.4],
+  [122,172.3,45.7,781.4,45.6,972.7,758.0,-22.4,757.6],
+  [126,170.4,45.2,782.5,45.3,963.3,741.1,-8.8,742.0],
+  [128,171.8,45.1,782.0,45.2,978.8,763.8,-25.8,763.4],
+  [130,171.0,45.0,782.4,45.0,971.3,753.6,-18.6,753.6],
+  [132,170.8,44.8,782.7,44.8,970.0,752.8,-19.4,753.3],
+  [134,170.6,44.5,782.8,44.7,969.3,754.0,-21.9,755.6],
+  [136,170.3,44.4,783.0,44.4,972.5,755.1,-19.5,755.0],
+  [138,170.5,44.4,783.1,44.4,976.9,761.2,-25.9,761.9],
+  [142,170.0,44.0,784.1,44.0,968.7,753.7,-21.5,752.7],
+  [144,170.0,43.9,783.7,43.9,977.1,762.6,-27.8,762.8],
+  [146,169.3,43.7,784.1,43.7,972.9,755.5,-21.1,755.7],
+  [148,169.0,43.6,784.5,43.5,971.6,753.4,-19.1,753.4],
+  [150,169.0,43.4,784.6,43.4,974.7,758.0,-23.7,758.0],
+  [152,168.8,43.3,784.8,43.3,975.0,757.7,-22.9,757.2],
+  [154,168.7,43.2,784.8,43.1,978.8,762.5,-28.0,763.1],
+  [156,168.3,43.0,786.0,42.9,974.4,757.8,-23.3,755.1],
+  [158,159.5,-36.2,794.0,-36.2,906.1,766.3,42.7,768.0],
+  [160,129.8,-65.1,822.9,-65.2,764.0,640.7,192.9,640.3],
+  [162,134.0,52.1,818.8,52.1,722.2,552.1,234.3,552.1],
+  [164,137.4,88.0,815.7,88.0,713.5,532.1,242.0,531.9],
+  [174,136.5,87.4,816.8,87.4,713.7,532.9,241.0,532.7],
+  [176,190.1,78.2,764.0,78.1,687.3,475.1,268.3,475.2],
+  [178,226.7,72.0,728.4,71.9,667.6,433.1,287.7,432.9],
+  [180,226.4,71.9,728.3,71.8,669.6,434.7,287.6,434.7],
+  [184,225.8,71.5,728.7,71.5,668.2,432.2,289.2,432.3],
+  [188,225.8,71.3,729.2,71.3,669.5,434.9,286.8,434.7],
+  [190,330.2,30.6,760.8,52.1,708.4,556.6,176.3,491.2],
+  [192,332.3,24.8,761.7,45.7,710.6,548.8,177.7,483.7],
+  [196,335.4,13.0,763.1,33.1,711.5,523.2,187.2,462.4],
+  [198,337.8,7.2,763.9,26.7,714.7,520.5,186.0,457.7],
+  [200,339.6,1.3,764.8,20.5,714.5,506.7,191.7,446.2],
+  [204,343.4,-10.3,766.1,8.2,717.0,490.1,195.0,431.0],
+  [208,346.9,-21.5,767.7,-4.0,719.8,469.3,202.1,412.1],
+  [210,349.0,-27.2,768.4,-10.2,722.2,464.8,201.5,407.0],
+  [212,349.9,-29.7,769.3,-13.6,724.2,415.5,217.9,364.4],
+  [214,351.5,-38.2,771.8,-21.4,716.7,412.3,225.3,360.9],
+  [216,353.9,-41.7,770.3,-25.6,726.5,407.0,219.1,355.9],
+  [218,355.7,-48.5,771.9,-32.8,725.0,403.0,222.0,352.3],
+  [220,358.0,-53.9,772.0,-38.6,728.4,398.7,221.2,347.9],
+  [242,357.6,-58.0,774.5,-42.8,729.9,398.4,220.3,347.2],
+  [296,260.3,70.5,767.2,108.3,767.0,742.8,260.4,857.3],
+  [320,287.5,55.0,760.1,93.1,760.2,692.1,287.0,786.3],
+  [324,291.8,52.4,759.1,90.5,757.6,680.4,292.8,770.0],
+  [328,296.4,49.8,757.7,88.0,757.6,674.3,296.2,762.2],
+  [334,303.1,46.0,755.8,84.1,755.8,660.9,303.0,744.2],
+  [336,358.8,11.4,763.0,61.5,762.6,619.0,359.1,706.1],
+  [338,373.1,2.6,764.5,56.0,764.5,610.9,372.6,698.9],
+  [342,373.0,2.3,764.9,55.6,764.9,611.7,372.5,699.8],
+  [344,372.9,2.1,765.1,55.5,764.2,609.7,373.2,697.1],
+  [346,309.4,-23.1,711.3,21.9,789.0,565.5,369.7,638.7],
+  [348,206.5,-18.8,591.3,-35.5,794.8,325.1,347.6,396.4],
+  [380,203.5,-21.9,592.6,-38.7,798.0,325.6,346.2,397.7],
+  [399,260.2,93.5,692.4,56.3,691.6,720.7,261.4,644.4],
+  [402,260.1,93.4,692.3,56.2,692.9,724.8,260.0,647.6],
+  [412,259.5,92.8,693.0,55.5,693.3,725.4,259.7,648.1],
+  [414,264.6,90.4,696.9,54.2,691.8,722.4,257.1,645.4],
+  [416,314.8,71.3,730.7,48.6,668.2,668.5,237.3,595.4],
+  [418,378.8,57.4,761.2,60.5,630.5,582.1,210.9,506.3],
+  [420,410.4,57.1,769.5,76.8,620.5,486.0,213.8,410.2],
+  [422,424.0,57.2,771.2,85.1,613.4,440.5,216.1,363.3],
+  [424,429.9,57.3,771.0,89.1,610.3,418.8,217.5,340.8],
+  [426,431.5,57.2,770.7,90.3,609.9,412.7,217.5,334.7],
+  [444,431.5,56.2,772.4,89.2,610.5,413.3,216.5,335.0],
+  [446,380.2,34.4,741.6,67.4,555.4,417.2,136.6,331.2],
+  [448,177.7,-50.8,611.9,-22.1,306.1,431.4,-202.1,315.8],
+  [450,178.0,-50.8,612.4,-21.7,304.1,432.5,-208.0,316.8],
+  [452,177.5,-51.2,611.5,-22.1,305.5,433.2,-207.3,317.8],
+  [456,176.5,-51.8,611.7,-22.1,304.3,434.9,-215.1,320.0],
+  [460,176.6,-52.1,611.9,-22.9,305.7,433.4,-208.1,317.8],
+  [462,176.5,-52.0,612.5,-23.5,303.4,434.3,-211.4,318.9],
+  [464,175.9,-52.9,611.3,-23.6,306.8,434.4,-208.6,319.9],
+  [470,175.4,-53.0,613.2,-24.1,303.9,432.9,-209.2,316.7],
+  [474,175.5,-53.1,613.9,-24.3,301.9,434.8,-215.9,318.8],
+  [476,174.9,-53.6,613.3,-24.5,304.3,432.7,-208.5,315.8],
+  [478,175.1,-53.7,612.3,-24.1,302.9,435.8,-218.5,319.7],
+  [479,320.0,64.0,615.0,64.0,615.0,410.0,320.0,410.0],
+  [515,318.4,61.8,616.4,61.8,616.4,411.5,318.4,411.4],
+  [516,191.9,181.2,740.1,181.3,740.2,846.6,191.6,846.6],
+  [540,189.9,180.6,742.0,180.6,742.5,851.7,189.0,851.7],
+  [542,198.4,173.9,747.5,174.2,745.8,821.4,194.6,822.6],
+  [544,308.7,21.5,857.0,23.1,857.8,670.1,303.5,671.3],
+  [546,326.3,-13.0,879.7,-13.0,880.5,659.5,326.2,659.9],
+  [568,325.3,-47.3,882.6,-47.4,882.4,628.0,325.7,627.7],
+  [570,325.5,-50.5,882.5,-50.5,884.0,628.6,324.1,628.6],
+  [578,324.9,-63.1,883.4,-63.1,885.3,616.1,325.0,616.0],
+  [582,324.8,-69.3,883.3,-69.3,888.1,613.3,324.3,613.4],
+  [584,324.5,-72.7,884.2,-72.7,885.4,607.1,324.9,607.1],
+  [585,324.5,-72.7,884.2,-72.7,885.4,607.1,324.9,607.1],
+  [586,234.6,-33.8,646.7,-53.4,869.3,331.0,385.8,405.2],
+  [626,214.7,-24.3,615.7,-41.3,824.6,332.7,357.3,402.9],
+  [629,213.5,-23.3,615.0,-40.9,823.5,333.7,354.6,401.4]
+];
+function project(box){
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=box;
+  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3;
+  const dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+  const det=dx1*dy2-dx2*dy1;
+  const g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det;
+  const a=(x1-x0+g*x1)/295,b=(x3-x0+h*x3)/346;
+  const d=(y1-y0+g*y1)/295,e=(y3-y0+h*y3)/346;
+  const p=g/295,q=h/346;
+  return `matrix3d(${[a,d,0,p,b,e,0,q,0,0,1,0,x0-320*a-64*b,y0-320*d-64*e,0,1-320*p-64*q].join(',')})`;
+}
+const defs=`<defs>${grad('sea',ink.teal,ink.indigo)}${grad('frost','#7292a2','#2e414c')}
+${grad('violet','#513482','#2f194e')}${grad('vetoFill',ink.red,ink.redDark)}${grad('loanCash',ink.green,'#0c4435')}
+${grad('metal','#fff9d0','#d6c874')}${grad('country','#243554','#1c183c')}
+<clipPath id="assetClip">${rect(322,62.5,293.5,83,2.3,'white')}</clipPath>
+<filter id="stoneGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".11 .2" numOctaves="3" seed="12"/><feColorMatrix type="saturate" values="0"/></filter>
+<linearGradient id="flagBG" x2="0" y2="1"><stop stop-color="#535455"/><stop offset=".32" stop-color="#5c5a59"/><stop offset=".34" stop-color="#0d1828"/><stop offset=".68" stop-color="#111626"/><stop offset=".7" stop-color="#291518"/><stop offset="1" stop-color="#321811"/></linearGradient>
+<pattern id="gridDust" width="61" height="61" patternUnits="userSpaceOnUse"><path d="M61 0H0V61" fill="none" stroke="#94948c" stroke-opacity=".045" stroke-width=".55"/></pattern>
+</defs>`;
+function asset(){
+  const r=CONFIG.reserve;
+  let bills='';
+  for(let i=0;i<110;i++){
+    const x=319+(i*73)%310,y=120+((i*41)%29)+6*Math.abs((x-469)/147),t=(i*13)%45-22;
+    bills+=`<g transform="translate(${x} ${y}) rotate(${t}) skewX(-14)">`+
+      rect(-8,-2,21,5,0,i%3?'#727477':'#8d908d','stroke="#353c42" stroke-width=".5"')+
+      rect(-7,-1.4,18,2.6,0,'none','stroke="#aaa9a2" stroke-width=".42"')+
+      '<ellipse cx="1" rx="2.3" ry="1" fill="#444b4d"/></g>';
+  }
+  return rect(322,62.5,293.5,83,2.3,'url(#frost)','stroke="#99c5c9" stroke-width="1" style="filter:drop-shadow(0 0 3px #91e9ef55)"')+
+    `<g clip-path="url(#assetClip)">`+
+    path('M320 129L350 99 369 110 403 74 421 88 445 69 477 103 502 90 537 114 564 85 618 104V150H318Z','#405662')+
+    rect(322,62,294,84,0,'#aaa','filter="url(#stoneGrain)" opacity=".48"')+bills+
+    sizeText(469,92,r.label,36,262,ink.reserveTitle,'badge-title')+
+    sizeText(469,103,r.amount,45,129,'url(#metal)','en')+
+    txt(392,111,r.prefix,18,ink.gold,'class="num"')+txt(545,113,r.unit,18,ink.gold,'class="cn"')+'</g>';
+}
+function emblem(x,y,yes,r=11){
+  const fill=yes?ink.yes:ink.no;
+  const d=yes?'M-6 0l4 4 8-9':'M-6 -6L6 6M6 -6L-6 6';
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${fill}" stroke="${yes?'#92a45c':'#b25b59'}" stroke-width=".8"/>`+
+    path(d,'none',`stroke="${yes?'#f0f6d5':'#ffcdca'}" stroke-width="${r*.32}" stroke-linecap="square"` )+'</g>';
+}
+function tile(x,y,w,h,fill,cn,en,extra=''){
+  const multi=Array.isArray(cn),cx=x+w/2,cy=y+h/2;
+  const accent='#eee4c6';
+  return rect(x,y,w,h,2.8,fill,`stroke="#a6b497" stroke-width=".73" style="filter:drop-shadow(0 0 3px #bebc773f)"`)+
+    path(`M${x+6} ${y+h-15}q-2 7 4 9q-3 -6 0 -5t3 3l9 1 M${x+w-6} ${y+h-15}q2 7 -4 9q3 -6 0 -5t-3 3l-9 1 M${cx-17} ${y+12}q7 1 13 -1q4 -5 8 0q5 2 13 1`,'none','stroke="#ddd9cd" stroke-width=".45" opacity=".5"')+
+    (multi?sizeText(cx,cy-11,cn[0],15,34,ink.gold,'cn')+sizeText(cx,cy+6,cn[1],16,66,ink.gold,'cn'):
+      sizeText(cx,cy-1,cn,20,cn.replaceAll(' ','').length*20,ink.gold,'cn'))+
+    sizeText(cx,cy+(multi?21:15),en,multi?5.3:5.8,Math.min(w-10,en.length*3.7),accent,'en')+extra;
+}
+function miniFlag(code,x,y,w,h){
+  if(code==='UA')return flag(x,y,w,h,code);
+  let stripes={BE:['#191920','#eacd23','#e54747'],FR:['#173e7c','#eee','#dd3e50'],DE:['#14141c','#a62024','#f8be32'],PL:['#f8f6f4','#b3213e'],CA:['#bc2e34','#f4f2e7','#bc2e34']}[code];
+  if(stripes){
+    const vertical=['BE','FR','CA'].includes(code);
+    return stripes.map((s,i)=>rect(x+(vertical?i*w/stripes.length:0),y+(vertical?0:i*h/stripes.length),vertical?w/stripes.length+.1:w,vertical?h:h/stripes.length+.1,0,s)).join('');
+  }
+  if(code==='US')return Array.from({length:13},(_,i)=>rect(x,y+i*h/13,w,h/13+.1,0,i%2?'#eee':'#c03c48')).join('')+rect(x,y,w*.43,h*.53,0,'#243254');
+  return rect(x,y,w,h,0,'#173b82')+txt(x+w/2,y+h/2,'€',h*.75,'#f1c64e');
+}
+function nation(x,y,w,h,cn,en,code,color){
+  return rect(x,y,w,h,2.7,color,'stroke="#7197af" stroke-width=".8"')+
+    sizeText(x+w/2,y+h*.18,en,8,Math.min(w*.83,en.length*4.2),'#86b3d2','en')+
+    sizeText(x+w/2,y+h*.42,cn,h*.28,Math.min(w*.85,cn.length*h*.27),'#dfecf8','cn')+
+    miniFlag(code,x+w*.37,y+h*.62,w*.26,h*.26);
+}
+const links=[
+ ['in','M469 145.5V185',ink.wire],['down','M469 277V378',ink.yield],
+ ['left','M406 235.5H358',ink.wire],['loan','M287.5 278V428Q287.5 441 300 441H376',ink.yield],
+ ['pledgeIn','M560 103H636Q649 103 649 116V197',ink.wire],['pledgeOut','M649 273V428Q649 441 636 441H553',ink.wire]
+];
+function makeLink([id,d,color]){
+  return `<defs><mask id="mask-${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540"><path id="reveal-${id}" d="${d}" pathLength="1" fill="none" stroke="white" stroke-width="13" stroke-dasharray="1 1"/></mask></defs>`+
+    group('link-'+id,path(d,'none',`id="wire-${id}" stroke="${color}" stroke-width="7" stroke-dasharray="5.2 3.3" mask="url(#mask-${id})"`)+
+    path('M0 -5.5L8 0L0 5.5Z',color,`id="tip-${id}"`));
+}
+function setLink(id,length,amount,color){
+  const line=$('wire-'+id),tip=$('tip-'+id),s=clamp(length);
+  $('reveal-'+id).setAttribute('stroke-dashoffset',1-s);
+  opacity('link-'+id,s>0?amount:0);
+  const meters=line.getTotalLength(),pos=line.getPointAtLength(s*meters),prev=line.getPointAtLength(Math.max(0,s*meters-.5));
+  const angle=Math.atan2(pos.y-prev.y,pos.x-prev.x)*180/Math.PI;
+  transform('tip-'+id,`translate(${pos.x} ${pos.y}) rotate(${angle})`);
+  line.setAttribute('stroke',color);tip.setAttribute('fill',color);
+}
+function amountTag(x,label){
+  const first=label.slice(0,1),last=label.slice(-1),val=label.slice(1,-1);
+  return rect(x-31,312,62,38,2.7,'url(#loanCash)','stroke="#436442" stroke-width=".6"')+
+    sizeText(x,331,val,19,36,ink.gold,'en')+txt(x-23,334,first,9,ink.gold,'class="num"')+txt(x+22,334,last,8,ink.gold);
+}
+const holders=CONFIG.holders.map(([cn,en,code],i)=>group('holder'+i,nation(-53,-32,106,64,cn,en,code,i<3?'url(#vetoFill)':'url(#country)'))).join('');
+const flowBody=group('underword',sizeText(470,207,CONFIG.reserve.windfall,61,242,'#ffe6df','badge-title'))+
+  group('sacred',sizeText(469,56,CONFIG.reserve.pledge,33,339,ink.gold,'cn'))+
+  group('asset',asset())+links.map(makeLink).join('')+
+  group('locked',emblem(469,59,false,16))+
+  group('interest',tile(406.5,198.5,125,74.5,'url(#sea)',...CONFIG.interest))+
+  group('intOK',emblem(469,273,true))+
+  group('loan',tile(224.5,198.5,125,74.5,'url(#sea)',...CONFIG.guarantee))+
+  group('loanOK',emblem(287,273,true))+
+  group('intAmt',amountTag(469,CONFIG.yieldLabel))+group('loanAmt',amountTag(287,CONFIG.creditLabel))+
+  group('recipient',nation(398,392,142,92,...CONFIG.recipient,'UA','url(#violet)'))+
+  group('pledge',tile(585.5,198.5,125,74.5,'url(#sea)',CONFIG.pledge.slice(0,2),CONFIG.pledge[2]))+
+  group('blocked',tile(585.5,198.5,125,74.5,'url(#vetoFill)',CONFIG.pledge.slice(0,2),CONFIG.pledge[2])+emblem(649,273,false))+
+  group('belgium',nation(694,294.5,93,60,...CONFIG.veto,'BE','url(#country)')+path('M692 322Q673 328 661 289L658 307 659 291 661 288 676 300 669 299Q681 322 692 322Z',ink.debt))+
+  group('sum',rect(221,307,313,63,6,'url(#loanCash)')+sizeText(378,338,'',29,276,ink.gold,'en').replace('<text ','<text id="sumNumber" '));
+mount(defs,rect(0,0,960,540,0,ink.bg)+rect(0,0,960,540,0,'url(#gridDust)')+
+  rect(0,0,960,540,0,'url(#flagBG)','id="flagBackdrop"')+
+  rect(0,0,960,540,0,'#6b2c2d','id="burn"')+group('hostWide',field()+bust(220,-40,520,655))+
+  group('countries',holders));
+function addSurface(id,body){
+ const layer=document.createElementNS(NS,'svg');layer.id=id;layer.setAttribute('viewBox','0 0 960 540');
+ layer.style.cssText='position:absolute;inset:0;width:960px;height:540px;overflow:visible;transform-origin:0 0;font-family:"PingFang SC",sans-serif;pointer-events:none';
+ layer.innerHTML=body;$('stage').append(layer);return layer;
+}
+const plane=addSurface('plane',flowBody);
+plane.style.willChange='transform';
+addSurface('foreground',group('hostCorner',circleHost(870,437,67))+chapter()).style.transform='translateZ(0)';
+function holderPose(f){
+  const turn=smooth(f,39,44);
+  const old=[[248,91,1.05,1.50,-.21],[414,50,1.55,2,-.22],[686,-21,2.7,2.62,-.22],[211,375,.81,1.47,.19],[331,405,1.14,1.76,.20],[512,436,1.74,2.22,.21],[821,486,3.16,2.78,.22]];
+  const flat=[[-30,-32],[480,-32],[980,-32],[140,401],[368,401],[598,401],[827,401]];
+  CONFIG.holders.forEach((_,i)=>{
+    const [x,y,z,h,s]=old[i],lerp=(a,b)=>a+(b-a)*turn;
+    transform('holder'+i,`translate(${lerp(x,flat[i][0])} ${lerp(y,flat[i][1])}) matrix(${lerp(z,1.8)} ${lerp(s*z,0)} 0 ${lerp(h,2)} 0 0)`);
+    const end=[42,43,42,48,47,46,45][i];
+    opacity('holder'+i,(f>=24?1:0)*(1-smooth(f,end-4,end)));
+  });
+}
+const countKeys=[10,11,12,12,13,14,15,16,18,19,21,23,26,29,32,35,39,44,49,53,58,63,67,70,72,74,75];
+function paintFlow(f){
+  const presenter=f<24||(f>=243&&f<296)||(f>=381&&f<399);
+  const speakerZoom=f>=243&&f<265?1.18:1;
+  transform('hostWide',`translate(480 103) scale(${speakerZoom}) translate(-480 -103)`);
+  opacity('hostWide',presenter?1:0);opacity('hostCorner',!presenter&&f>=40&&f<479?1:0);
+  opacity('flagBackdrop',!presenter&&f<80?1-smooth(f,71,78):0);
+  opacity('burn',!presenter?Math.max(smooth(f,70,78)*(1-smooth(f,89,122))*.68,smooth(f,119,124)*(1-smooth(f,158,165))*.8):0);
+  opacity('countries',presenter?0:1);holderPose(f);
+  plane.style.display=presenter?'none':'block';
+  plane.style.transform=project(values(f,cameraKeys));
+  const end=smooth(f,589,600),fade=1-.79*end;
+  const muteInterest=smooth(f,296,300)*(1-smooth(f,478,480));
+  const muteLoan=smooth(f,399,403)*(1-smooth(f,478,480));
+  const ia=(1-.91*muteInterest)*fade,la=(1-.91*muteLoan)*fade;
+  const level=(id,alpha,muted=0)=>{
+    opacity(id,alpha);$(id).style.filter=muted?`grayscale(${muted})`:'none';
+  };
+  level('asset',fade);level('locked',smooth(f,70,73)*fade);
+  level('sacred',smooth(f,51,55)*(1-smooth(f,70,78)));
+  level('underword',smooth(f,120,125)*(1-smooth(f,158,163))*.18);
+  level('interest',smooth(f,85,89)*ia,muteInterest);
+  level('intOK',smooth(f,158,162)*ia,muteInterest);
+  level('intAmt',smooth(f,218,222)*ia,muteInterest);
+  level('loan',smooth(f,333,337)*la,muteLoan);
+  level('loanOK',smooth(f,345,349)*la,muteLoan);
+  level('loanAmt',smooth(f,351,355)*la,muteLoan);
+  level('recipient',smooth(f,175,178)*fade);
+  const red=smooth(f,444,448);
+  level('pledge',smooth(f,417,421)*(1-red)*fade);
+  level('blocked',red*fade);level('belgium',smooth(f,445,449)*fade);
+  setLink('in',ramp(f,81,85),ia,ink.wire);
+  setLink('down',ramp(f,162,176),ia,ink.yield);
+  setLink('left',ramp(f,298,334),la,ink.wire);
+  setLink('loan',ramp(f,346,359),la,ink.yield);
+  setLink('pledgeIn',ramp(f,414,418),fade,red>.45?ink.debt:ink.wire);
+  setLink('pledgeOut',ramp(f,418,425),fade,red>.45?ink.debt:ink.wire);
+  for(const [id,mute] of [['in',muteInterest],['down',muteInterest],['left',muteLoan],['loan',muteLoan]])$('link-'+id).style.filter=`grayscale(${mute})`;
+  level('sum',smooth(f,589,598));
+  const units=countKeys[Math.max(0,Math.min(26,Math.floor(f+1e-6)-590))];
+  $('sumNumber').textContent=CONFIG.currency+Math.round(CONFIG.total*units/75).toLocaleString('en-US');
+}
+play(42,paintFlow);
+
+</script></body></html>

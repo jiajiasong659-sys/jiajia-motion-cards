@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双税率与分组国家矩阵</title><link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0; background:#08080a; isolation:isolate}
+.plane {position:absolute; inset:0; transform-origin:0 0; will-change:transform; pointer-events:none}
+.plane > svg {width:960px; height:540px; overflow:visible; display:block}
+</style></head><body>
+<main id="stage" aria-label="双税率与分组国家矩阵"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const CONFIG = {
+  "cardTitle": "双税率与分组国家矩阵",
+  "title": "当前额外关税税率",
+  "english": "CURRENT ADDITIONAL TARIFF RATES",
+  "groups": [
+    {
+      "rate": "10%",
+      "gridIn": [
+        33,
+        40
+      ],
+      "countries": [
+        [
+          "EU",
+          "欧盟",
+          "European Union",
+          114
+        ],
+        [
+          "GB",
+          "英国",
+          "United Kingdom",
+          121
+        ],
+        [
+          "CA",
+          "加拿大",
+          "Canada",
+          129
+        ],
+        [
+          "MX",
+          "墨西哥",
+          "Mexico",
+          134
+        ],
+        [
+          "IN",
+          "印度",
+          "India",
+          140
+        ],
+        [
+          "AR",
+          "阿根廷",
+          "Argentina",
+          145
+        ],
+        [
+          "MY",
+          "马来西亚",
+          "Malaysia",
+          146
+        ],
+        [
+          "EC",
+          "厄瓜多尔",
+          "Ecuador",
+          146
+        ],
+        [
+          "PK",
+          "巴基斯坦",
+          "Pakistan",
+          147
+        ]
+      ],
+      "deep": "#111d3a",
+      "card": "#0a111e",
+      "light": "#d6e3ef",
+      "ink": "#8296bc"
+    },
+    {
+      "rate": "12.5%",
+      "gridIn": [
+        47,
+        54
+      ],
+      "countries": [
+        [
+          "CN",
+          "中国",
+          "China",
+          164
+        ],
+        [
+          "JP",
+          "日本",
+          "Japan",
+          169
+        ],
+        [
+          "KR",
+          "韩国",
+          "South Korea",
+          175
+        ],
+        [
+          "CH",
+          "瑞士",
+          "Switzerland",
+          180
+        ],
+        [
+          "AU",
+          "澳大利亚",
+          "Australia",
+          183
+        ],
+        [
+          "BR",
+          "巴西",
+          "Brazil",
+          184
+        ],
+        [
+          "SG",
+          "新加坡",
+          "Singapore",
+          184
+        ],
+        [
+          "VN",
+          "越南",
+          "Vietnam",
+          184
+        ],
+        [
+          "TH",
+          "泰国",
+          "Thailand",
+          184
+        ]
+      ],
+      "deep": "#351312",
+      "card": "#1e0d10",
+      "light": "#f5c4bc",
+      "ink": "#c28b87"
+    }
+  ],
+  "presenter": {
+    "art": "studio",
+    "name": "讲述人",
+    "palette": {
+      "skin": "#e6b69b",
+      "shade": "#cd9888",
+      "lip": "#ac625f",
+      "hair": "#332b2b",
+      "wall": "#a4a09b",
+      "shelf": "#e4ded6",
+      "blouse": "#d8d7df",
+      "collar": "#ece9eb",
+      "fold": "#b9b8c3"
+    },
+    "books": [
+      "#817a76",
+      "#87909a",
+      "#8f7c78",
+      "#c4c0bc",
+      "#9a8f9c",
+      "#7d8783"
+    ]
+  },
+  "colors": {
+    "titleLight": "#f2aaac",
+    "title": "#c86368",
+    "titleDark": "#8c262c",
+    "goldLight": "#fcf5cd",
+    "gold": "#dec23f",
+    "border": "#c1a8ac"
+  },
+  "redCamera": [
+    [
+      163,
+      -270,
+      220,
+      217,
+      151,
+      231,
+      251,
+      -255,
+      321
+    ],
+    [
+      180,
+      -276,
+      219,
+      211,
+      151,
+      226,
+      251,
+      -262,
+      321
+    ],
+    [
+      194,
+      -280,
+      217,
+      205,
+      151,
+      219,
+      250,
+      -266,
+      317
+    ]
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const clamp = n => Math.max(0, Math.min(1, n));
+const ramp = (f, a, b) => clamp((f - a) / (b - a));
+const ease = (f, a, b) => { const p = ramp(f,a,b); return p*p*(3-2*p); };
+const mix = (a,b,p) => a + (b-a)*p;
+const blend = (a,b,p) => a.map((v,i)=>mix(v,b[i],p));
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const C = CONFIG.colors;
+const ink = val => val.startsWith('@') ? 'url(#'+val.slice(1)+')' : val;
+function box(x,y,w,h,fill,r=0,extra='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${ink(fill)}" ${extra}/>`;
+}
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+}
+function label(x,y,content,size,color,opts={}) {
+  const {weight=650,face='PingFang SC, sans-serif',anchor='middle',spacing=0,extra='',width}=opts;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${face}" font-size="${size}" font-weight="${weight}" fill="${ink(color)}" letter-spacing="${spacing}" ${width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':''} ${extra}>${esc(content)}</text>`;
+}
+const group = (id,body,attrs='')=>`<g ${id?'id="'+id+'"':''} ${attrs}>${body}</g>`;
+const path = (d,fill,extra='')=>`<path d="${d}" fill="${ink(fill)}" ${extra}/>`;
+const grad = (id,stops,diagonal=false)=>`<linearGradient id="${id}" x2="${diagonal?'100%':'0%'}" y2="100%">${stops.map(([offset,color,opacity=1])=>`<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+const op = (id,v) => { $(id).style.opacity=String(clamp(v)); };
+const show = (id,visible) => { $(id).style.display=visible?'':'none'; };
+const tr = (id,value) => $(id).setAttribute('transform',value);
+function layer(id,body) {
+  return `<div class="plane" id="${id}"><svg viewBox="0 0 960 540" aria-hidden="true">${body}</svg></div>`;
+}
+function mount(defs,body) {
+  $('stage').innerHTML=`<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>`+body;
+}
+// Project a measured rectangle onto its four observed image corners (TL, TR, BR, BL).
+function project(id,[x,y,w,h],q) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q;
+  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+  const dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  const det=dx1*dy2-dx2*dy1, g=(dx3*dy2-dx2*dy3)/det, h1=(dx1*dy3-dx3*dy1)/det;
+  const a=(x1-x0+g*x1)/w, b=(y1-y0+g*y1)/w;
+  const c=(x3-x0+h1*x3)/h, d=(y3-y0+h1*y3)/h;
+  $(id).style.transform=`matrix3d(${a},${b},0,${g/w},${c},${d},0,${h1/h},0,0,1,0,${x0-a*x-c*y},${y0-b*x-d*y},0,${1-g*x/w-h1*y/h})`;
+}
+function corners(x,y,w,h){return [x,y,x+w,y,x+w,y+h,x,y+h];}
+function sampled(f,rows) {
+  if(f<=rows[0][0])return rows[0].slice(1);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1], b=rows[i];
+    if(f<=b[0])return blend(a.slice(1),b.slice(1),ramp(f,a[0],b[0]));
+  }
+  return rows.at(-1).slice(1);
+}
+function setup(duration,draw) {
+  const paint = seconds => {
+    const frame=Math.min(duration,Math.max(0,Number(seconds)||0))*15;
+    // GSAP rounds its seconds clock. Snap only round-off at an exact source sample.
+    draw(Math.abs(frame-Math.round(frame))<.0001 ? Math.round(frame) : frame);
+  };
+  window.renderAt = seconds => {
+    const t=Math.max(0,Math.min(duration,Number(seconds)||0));
+    DemoShell.seek(t);
+    paint(t);
+  };
+  paint(0);
+  DemoShell.register(({speed})=>{
+    const clock={t:0};
+    paint(0);
+    return gsap.timeline().to(clock,{t:duration,duration,ease:'none',onUpdate:()=>paint(clock.t)}).timeScale(speed);
+  });
+}
+
+
+// The portrait is a reusable vector symbol. Skin, hair, wardrobe and studio colors come from CONFIG.
+const P = CONFIG.presenter;
+const tone = P.palette;
+function studioParts() {
+  const shelf = Array.from({length:32},(_,i)=>{
+    const x=(i%16)*16+4, y=i<16?68:148, h=24+(i*17)%39;
+    return box(x,y-h,8+i%5,h,P.books[i%P.books.length],1)+box(x+1,y-h+5,6,2,tone.shelf);
+  }).join('');
+  const room=box(0,0,240,340,tone.wall)+shelf+
+    [68,149].map(y=>box(0,y,240,6,tone.shelf)).join('')+
+    [4,58,180,234].map(x=>box(x,0,4,160,tone.shelf)).join('');
+  const person=
+    path('M52 215 Q63 169 60 118 Q53 57 82 36 Q98 23 120 26 Q175 18 182 94 Q185 122 199 175 L214 218Z',tone.hair)+
+    path('M39 340 L43 222 Q46 193 76 185 L101 173 L105 143 L139 142 L145 173 L170 183 Q196 188 206 210 L227 340Z',tone.blouse)+
+    path('M103 144 L140 141 L145 174 L125 204 L99 174Z',tone.skin)+
+    path('M103 145 Q122 159 140 144 L140 155 Q123 168 102 157Z',tone.shade)+
+    path('M83 85 Q84 53 115 49 Q144 44 158 73 Q167 92 158 115 Q152 140 128 151 Q113 155 100 142 Q85 132 79 109 Q70 111 72 97 Q72 88 80 92Z',tone.skin)+
+    path('M75 91 Q68 60 85 42 Q117 16 145 37 Q166 43 169 79 Q155 76 149 62 Q143 53 128 50 Q114 59 96 64 Q85 70 83 97 L77 104Z',tone.hair)+
+    path('M144 52 Q167 76 160 111 Q155 144 177 164 Q186 174 187 188 Q207 166 189 134 Q177 108 177 80Z',tone.hair)+
+    path('M83 86 Q95 79 107 84 M128 81 Q142 77 151 84','none',`stroke="${tone.hair}" stroke-width="2.4" stroke-linecap="round"`)+
+    path('M85 94 Q95 85 105 93 Q96 100 85 94 M128 92 Q138 83 150 91 Q140 98 128 92','#f1dfd5')+
+    path('M85 94 Q95 85 105 93 M128 92 Q138 83 150 91','none',`stroke="${tone.hair}" stroke-width="1.7"`)+
+    `<circle cx="96" cy="93" r="3.3" fill="${tone.hair}"/><circle cx="139" cy="91" r="3.3" fill="${tone.hair}"/>`+
+    path('M119 93 Q118 102 115 111 Q119 113 123 111','none',`stroke="${tone.shade}" stroke-width="2"`)+
+    path('M105 124 Q116 120 122 122 Q129 119 137 121 Q122 135 105 124',tone.lip)+
+    path('M98 170 L123 201 L105 229 L83 182Z M144 169 L158 181 L135 204 L123 201Z',tone.collar)+
+    path('M121 201 L135 204 L160 252 L143 250 L125 218 L117 281 L102 271Z',tone.collar)+
+    path('M63 210 L53 305 M188 207 L197 307 M125 237 L123 340','none',`stroke="${tone.fold}" stroke-width="1.3"`);
+  const suited=group('',suitArt(P.palette.hair,'#364251','#896064',P.palette.skin),'transform="translate(10 10) scale(1.27 1.5)"');
+  return {room,person:P.art==='suit'?suited:person};
+}
+function suitArt(hair='#c69b64',jacket='#25344c',tie='#ac3531',skin='#d7a279',mood='neutral') {
+  return path('M8 220 L13 147 Q15 121 47 116 L72 108 L102 110 L135 120 Q160 128 162 153 L174 220Z',jacket)+
+    path('M65 111 L85 162 L111 112Z','#d8d3cc')+path('M82 123 L89 122 L96 151 L86 180 L80 151Z',tie)+
+    path('M65 111 L48 125 L58 137 L51 143 L84 183Z M109 110 L130 122 L119 135 L125 143 L89 179Z','#39424b')+
+    path('M65 91 L103 91 L103 112 Q88 125 68 109Z',skin)+
+    path('M48 52 Q49 17 83 16 Q117 15 120 48 L117 78 Q112 100 96 108 Q78 118 62 101 Q52 92 49 75 Q40 75 40 61 Q40 53 48 56Z',skin)+
+    path('M46 62 Q35 36 52 22 Q55 12 76 11 Q98 0 118 15 L109 19 Q123 23 123 47 L118 61 L110 38 Q80 47 55 39Z',hair)+
+    path('M52 61 Q62 55 71 61 M91 60 Q101 54 110 59 M58 67 L68 66 M94 65 L105 64 M82 66 L79 79 L87 79'+(mood==='treasury'||mood==='consumer'?' M70 94 Q83 82 99 94':' M71 90 Q84 99 99 87'),'none','stroke="#674d42" stroke-width="2.3" stroke-linecap="round"');
+}
+function sharedDefs() {
+  const stars=Array.from({length:32},(_,i)=>label(16+(i%8)*42+(Math.floor(i/8)%2)*10,30+Math.floor(i/8)*36,'★',21,'#8b8d91')).join('');
+  const flag=box(0,0,960,540,'#777274')+Array.from({length:7},(_,i)=>path(`M0 ${i*82} Q250 ${i*82-47} 490 ${i*82-3} T960 ${i*82-28} v40 Q730 ${i*82+86} 490 ${i*82+37} T0 ${i*82+40}Z`,'#6a2023')).join('')+box(0,0,355,282,'#252d42')+stars;
+  return `<symbol id="studio" viewBox="0 0 240 340">${studioParts().room+studioParts().person}</symbol><symbol id="states" viewBox="0 0 960 540">${flag}</symbol><symbol id="official" viewBox="0 0 175 220">${suitArt()}</symbol>
+  <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#85838c" opacity=".23"/></pattern>
+  <radialGradient id="shade"><stop offset="45%" stop-color="#040407" stop-opacity="0"/><stop offset="100%" stop-color="#040407" stop-opacity=".65"/></radialGradient>
+  <filter id="glow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#fff" flood-opacity=".55"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  `+grad('heading',[[0,C.titleLight],[48,C.title],[100,C.titleDark]],true)+grad('gold',[[0,C.goldLight],[100,C.gold]],true);
+}
+const use=(id,x,y,w,h,fit='xMidYMid slice')=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${id==='studio'?'0 0 240 340':id==='states'?'0 0 960 540':'0 0 175 220'}" preserveAspectRatio="${fit}" overflow="hidden"><use href="#${id}" width="${id==='studio'?240:id==='states'?960:175}" height="${id==='studio'?340:id==='states'?540:220}"/></svg>`;
+function portrait(id,x,y,w,h,circle=false) {
+  const r=circle?w/2:6;
+  return `<defs><clipPath id="${id}-crop">${box(x,y,w,h,'white',r)}</clipPath></defs>`+
+    group(id,(circle?'':[8,6,4,2].map((d,i)=>box(x-d,y-d,w+2*d,h+2*d,'#e2d8d0',r+d,`opacity="${[.035,.06,.095,.17][i]}"`)).join(''))+box(x,y,w,h,tone.wall,r)+
+      group('',circle?use('studio',x-w*.07,y-h*.06,w*1.14,h*1.37,'xMidYMin slice'):use('studio',x,y,w,h,'xMidYMin slice'),`clip-path="url(#${id}-crop)"`)+
+      box(x,y,w,h,'none',r,'stroke="#e1d4ca" stroke-opacity=".7"'),`aria-label="${esc(P.name)}"`);
+}
+function wideStudio() {
+  const {room,person}=studioParts();
+  return box(0,0,960,540,tone.wall)+group('',room,'transform="scale(4 2.1)"')+
+    box(0,330,960,210,'#392e29')+box(0,435,960,105,'#a9a29b')+
+    group('',person,'transform="translate(229 -45) scale(2.1)"');
+}
+function ornament(x,y,w=64) {
+  return group('',path('M-32 0H-6 Q-1 0 0 -5 Q1 0 6 0H32 M-9 0Q-8 -5 -4 -2L0 1L4 -2Q8 -5 9 0 M0 -7L2 -4L0 -2L-2 -4Z','none','stroke="#b1a697" stroke-width=".7"') ,`transform="translate(${x} ${y}) scale(${w/64})" opacity=".55"`);
+}
+function panel(x,y,w,h) {
+  const corner=path('M0 -22Q0 0 5 -2Q2 -12 9 -8Q12 -4 6 -4Q9 0 24 0 M2 -12L4 -15L5 -12L4 -10Z','none','stroke="#968f85" stroke-width=".6"');
+  return box(x,y,w,h,'#070707',9,`stroke="${C.border}" stroke-width="1.4"`)+
+    group('',corner,`transform="translate(${x+9} ${y+h-9})"`)+group('',corner,`transform="translate(${x+w-9} ${y+h-9}) scale(-1 1)"`);
+}
+function flagBackdrop() {
+  return box(0,0,960,540,'#030304')+group('',use('states',0,0,960,540),'opacity=".17" filter="url(#soft)"')+box(0,0,960,540,'@shade');
+}
+
+// Flag glyphs use a shared 60 × 36 coordinate system and are selected by country code.
+function flag(code,x,y,w,h){
+  const b=(fill)=>box(0,0,60,36,fill), dot=(cx,cy,r,c)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/>`;
+  const star=(cx,cy,r,c)=>path(Array.from({length:10},(_,j)=>{
+    const a=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.42:r;
+    return (j?'L':'M')+(cx+Math.cos(a)*rr)+' '+(cy+Math.sin(a)*rr);
+  }).join(' ')+'Z',c);
+  const stripes=colors=>colors.map((c,i)=>box(0,36*i/colors.length,60,36/colors.length+.1,c)).join('');
+  const white='#f6f3ed',red='#d82a37',blue='#163a74',green='#08794d',yellow='#f6d037';
+  const union=b(blue)+path('M0 0L60 36M60 0L0 36','none','stroke="white" stroke-width="7"')+path('M0 0L60 36M60 0L0 36','none',`stroke="${red}" stroke-width="2.8"`)+box(0,12.5,60,11,white)+box(24.5,0,11,36,white)+box(0,15,60,6,red)+box(27,0,6,36,red);
+  const moon=(cx,cy,r)=>dot(cx,cy,r,white)+dot(cx+r*.33,cy-r*.18,r*.82,green);
+  const signs={
+    EU:b('#163f87')+Array.from({length:12},(_,i)=>star(30+11*Math.cos(i*Math.PI/6),18+11*Math.sin(i*Math.PI/6),2,yellow)).join(''),
+    GB:union, CA:b(white)+box(0,0,12,36,red)+box(48,0,12,36,red)+path('M30 4L33 12L37 9L36 16L43 14L41 19L44 21L32 26L32 31H29L29 26L18 21L20 18L18 14L25 16L24 9L28 12Z',red),
+    MX:b(white)+box(0,0,20,36,green)+box(40,0,20,36,red)+dot(30,19,5,'#8b7543')+path('M25 21Q30 28 36 21','none','stroke="#4e773a" stroke-width="2"'),
+    IN:stripes(['#ee9139',white,green])+dot(30,18,5,blue)+dot(30,18,3.6,white)+[0,45,90,135].map(a=>group('',line(25,18,35,18,blue,.9),`transform="rotate(${a} 30 18)"`)).join(''),
+    AR:stripes(['#78afe5',white,'#78afe5'])+dot(30,18,3.3,'#d6a642'),
+    MY:stripes(Array.from({length:14},(_,i)=>i%2?white:red))+box(0,0,32,20,blue)+dot(13,10,7,yellow)+dot(15,9,6,blue)+star(24,10,5,yellow),
+    EC:b(yellow)+box(0,18,60,9,blue)+box(0,27,60,9,red)+dot(30,19,4,'#957d41'),
+    PK:b(green)+box(0,0,14,36,white)+moon(35,18,11)+star(42,11,4,white),
+    CN:b(red)+star(12,10,6,yellow)+[[19,4],[23,8],[23,13],[19,16]].map(([a,b])=>star(a,b,2,yellow)).join(''),
+    JP:b(white)+dot(30,18,10,'#b91b36'),
+    KR:b(white)+dot(30,18,8,red)+path('M22 18Q26 12 30 18T38 18A8 8 0 0 1 22 18Z',blue)+[[10,9,-50],[47,9,50],[10,26,50],[47,26,-50]].map(([a,b,r])=>group('',[-3,0,3].map(v=>line(-5,v,5,v,'#262833',1.7)).join(''),`transform="translate(${a} ${b}) rotate(${r})"`)).join(''),
+    CH:b(red)+box(25,5,10,26,white)+box(16,13,28,10,white),
+    AU:b(blue)+group('',union,'transform="scale(.48)"')+[[16,26],[44,8],[51,18],[39,20],[45,28]].map(([a,b])=>star(a,b,3,white)).join(''),
+    BR:b(green)+path('M4 18L30 3L56 18L30 33Z',yellow)+dot(30,18,9,blue)+path('M22 14Q31 14 38 22','none',`stroke="${white}" stroke-width="2"`),
+    SG:stripes([red,white])+dot(12,8,6,white)+dot(14,7,5,red)+star(21,8,2,white),
+    VN:b(red)+star(30,18,11,yellow), TH:stripes([red,white,blue,blue,white,red])
+  };
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 60 36" preserveAspectRatio="none">${signs[code]||b('#858795')}</svg>`;
+}
+
+const S=CONFIG;
+const defs=sharedDefs()+S.groups.map((g,i)=>grad('field'+i,[[0,g.deep,0],[23,g.deep,.30],[55,g.deep,.98],[85,g.deep,.85],[100,g.deep,0]])+
+ grad('tone'+i,[[0,g.light],[42,g.light],[60,g.ink],[77,g.light],[100,g.ink]],true)).join('')+
+ grad('lowerFade',[[0,'#070707',0],[100,'#070707',1]]);
+function block(g,i){
+ const start=i?496:132, cx=i?657:286;
+ const cells=g.countries.map(([code,name,en,frame],n)=>{
+   const x=start+n%3*114,y=180+Math.floor(n/3)*87;
+   return group('cell'+i+n,
+     box(x,y,105,77,'#3a3b40',2,`fill-opacity=".45" stroke="${g.ink}" stroke-opacity=".28"`)+
+     box(x+38,y+8,29,18,'#424449')+box(x+23,y+37,60,20,'#404148')+box(x+23,y+61,60,7,'#3f4149')+
+     group('nation'+i+n,box(x,y,105,77,g.card,2,`stroke="${g.ink}" stroke-width=".6" stroke-opacity=".56"`)+flag(code,x+36,y+8,34,20)+
+       label(x+52,y+53,name,20,g.ink,{spacing:2,width:Math.min(96,name.length*21)})+label(x+52,y+68,en,8.8,g.ink,{spacing:.7,weight:500})));
+ }).join('');
+ return group('side'+i,box(i?481:120,141,359,302,'@field'+i)+group('tiles'+i,cells)+box(i?481:120,379,359,61,'@lowerFade')+
+   group('rate'+i,label(cx,322,g.rate,122,'@tone'+i,{face:'DIN Condensed',width:i?222:151,extra:'style="filter:drop-shadow(1px 2px 1px #000)"'})));
+}
+mount(defs,layer('studioShot',wideStudio())+layer('flag',flagBackdrop())+
+ layer('board',panel(93,26,774,445)+ornament(480,48)+label(480,94,S.title,27,'@heading',{width:203})+
+ label(480,114,S.english,8,'#9a6465',{spacing:1.5})+line(480,138,480,434,'#735f66',.6,'2 2')+S.groups.map(block).join(''))+
+ layer('speaker',portrait('inset',23,372,146,143,true)));
+function draw(f){
+ const entry=ease(f,3,7),compact=sampled(f,[[88,0],[89,.019],[90,.075],[91,.186],[92,.466],[93,.789],[94,.919],[95,.975],[96,1]])[0];
+ op('board',entry);op('flag',entry);op('speaker',ease(f,5,8));
+ const src=[132,180,333,77],neutral=corners(...src);
+ const left=[78,198,569,130,586,229,91,297],leftEnd=[78,171,566,104,582,201,89,270];
+ const right=sampled(f,S.redCamera);
+ const q=f<107?neutral:blend(blend(left,leftEnd,ramp(f,107,151)),right,ease(f,159,164));
+ project('board',src,q);
+ $('board').style.filter=`blur(${(f<163&&f>=160?Math.sin(Math.PI*ramp(f,160,163)):0)*3}px)`;
+ S.groups.forEach((g,i)=>{
+   const dim=i?(f>=107?1-ease(f,159,164):0):ease(f,159,164);
+   $('side'+i).style.filter=`grayscale(${dim}) brightness(${1-.55*dim})`;
+   op('tiles'+i,ease(f,...g.gridIn));
+   const cx=i?657:286,scale=mix(1,.38,compact);
+   tr('rate'+i,`translate(${cx} ${mix(322,161,compact)}) scale(${scale}) translate(${-cx} -322)`);
+   g.countries.forEach((entry,n)=>op('nation'+i+n,ease(f,entry[3]-1,entry[3]+2)));
+ });
+}
+setup(13,draw);
+
+</script></body></html>

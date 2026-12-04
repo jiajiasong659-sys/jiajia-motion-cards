@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从单向因果到一因双果</title>
+<script>
+const CONFIG = {
+  "past": [
+    "过去",
+    "Past ..."
+  ],
+  "recent": [
+    "最近",
+    "Recently ..."
+  ],
+  "high": [
+    "美日利差高",
+    "US - JP Yield Spread High"
+  ],
+  "depreciation": [
+    "日元贬值",
+    "Yen Depreciation"
+  ],
+  "risk": [
+    "日本财政风险",
+    "Japan Fiscal Risk"
+  ],
+  "bond": [
+    "⬆ 长期债利率 ⬆",
+    "Japan Long-Term Yield"
+  ],
+  "low": [
+    "美日利差减小",
+    "US - JP Yield Spread Decreases"
+  ],
+  "colors": {
+    "tiles": {
+      "spread": [
+        "#493665",
+        "#2a0d34"
+      ],
+      "yen": [
+        "#a42c3c",
+        "#451945"
+      ],
+      "risk": [
+        "#651a29",
+        "#53100a"
+      ],
+      "bond": [
+        "#281c34",
+        "#170b1f"
+      ]
+    },
+    "gold": "#f1edaa",
+    "arrow": "#eeefaa",
+    "bondInk": "#aca2ca",
+    "secondary": "#bcb0a1",
+    "inner": "#ac929e",
+    "tileEdge": "#ac91a2",
+    "bondEdge": "#76687f",
+    "panel": "#000000",
+    "edge": "#464344",
+    "tagTop": "#f2efc4",
+    "tagBottom": "#9eac5f",
+    "tagInk": "#626338",
+    "oldTagTop": "#555352",
+    "oldTagBottom": "#242424"
+  },
+  "presenter": {
+    "room": "#a9a4a1",
+    "shelf": "#d2ccca",
+    "books": [
+      "#666771",
+      "#7e756b",
+      "#ae8d81"
+    ],
+    "face": "#dac0ac",
+    "hair": "#343034",
+    "shirt": "#d9d5e1",
+    "rim": "#2d2829",
+    "mark": ""
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0;box-shadow:none;background:#101010}
+#stage > svg, #stage > canvas, #stage > div {position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+#stage > svg {overflow:visible;font-family:"PingFang SC","Arial",sans-serif}
+</style></head>
+<body><main id="stage" aria-label="从单向因果到一因双果"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const svgNS = 'http://www.w3.org/2000/svg';
+function element(parent, tag, attrs = {}) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key, value);
+  parent.append(node);
+  return node;
+}
+function group(parent, attrs) { return element(parent,'g',attrs); }
+function rect(parent,x,y,width,height,fill,rx=0,attrs={}) {
+  return element(parent,'rect',{x,y,width,height,fill,rx,...attrs});
+}
+function label(parent,x,y,content,size,fill,attrs={}) {
+  const node = element(parent,'text',{x,y,'text-anchor':'middle','font-size':size,fill,...attrs});
+  node.textContent = content;
+  return node;
+}
+function path(parent,d,stroke,width=1,fill='none',attrs={}) {
+  return element(parent,'path',{d,stroke,'stroke-width':width,fill,...attrs});
+}
+function svgLayer(id) {
+  const svg=element($('stage'),'svg',{id,width:960,height:540,viewBox:'0 0 960 540'});
+  return svg;
+}
+const clamp = n => Math.max(0,Math.min(1,n));
+function ramp(f,a,b) { return clamp((f-a)/(b-a)); }
+function keyValue(f,keys) {
+  for(let i=1;i<keys.length;i++) {
+    const [end,to]=keys[i], [start,from]=keys[i-1];
+    if(f<=end) return from+(to-from)*ramp(f,start,end);
+  }
+  return keys.at(-1)[1];
+}
+function opacity(node,v) { node.style.opacity=v; }
+function show(node,visible) { node.style.display=visible?'':'none'; }
+// Quad corners are in stage pixels. Interpolate the measured camera corners before projection.
+function cameraKeys(table) { return Object.entries(table).map(([f,quad])=>[Number(f),quad]); }
+function project(node,frame,keys,[x,y,w,h]) {
+  let k=keys.findIndex(([f])=>f>=frame);
+  if(k<0) k=keys.length-1;
+  const [f1,q1]=keys[k], [f0,q0]=keys[Math.max(0,k-1)];
+  const t=f0===f1?1:ramp(frame,f0,f1);
+  const [ax,ay,bx,by,cx,cy,dx,dy]=q0.map((p,i)=>p+(q1[i]-p)*t);
+  const ex=bx-cx,ey=by-cy,fx=dx-cx,fy=dy-cy;
+  const rx=ax-bx+cx-dx,ry=ay-by+cy-dy,det=ex*fy-fx*ey;
+  const g=(rx*fy-fx*ry)/det, j=(ex*ry-rx*ey)/det;
+  const m=[(bx-ax+g*bx)/w,(by-ay+g*by)/w,0,g/w,
+    (dx-ax+j*dx)/h,(dy-ay+j*dy)/h,0,j/h,0,0,1,0,ax,ay,0,1];
+  node.style.transform='matrix3d('+m.join(',')+') translate('+(-x)+'px,'+(-y)+'px)';
+}
+function gradient(defs,id,stops,diagonal=false) {
+  const grad=element(defs,'linearGradient',{id,x2:diagonal?'100%':'0%',y2:'100%'});
+  stops.forEach(([offset,color])=>element(grad,'stop',{offset,'stop-color':color}));return 'url(#'+id+')';
+}
+function presenter(parent,id,x,y,w,h,round=true) {
+  const p=CONFIG.presenter;
+  const outer=group(parent,{transform:'translate('+x+' '+y+') scale('+w/200+' '+h/200+')'});
+  const cut=element(element(outer,'defs'),'clipPath',{id});
+  if(round) element(cut,'circle',{cx:100,cy:100,r:99});
+  else rect(cut,0,0,200,200,'white',2);
+  const g=group(outer,{'clip-path':'url(#'+id+')'});
+  rect(g,0,0,200,200,p.room);
+  for(let i=0;i<9;i++) {
+    rect(g,i*26-5,0,5,195,p.shelf);
+    rect(g,i*23+6,24+i%3*5,10,40-i%3*5,p.books[i%p.books.length],1);
+  }
+  for(const y of [67,133]) rect(g,0,y,200,5,p.shelf);
+  path(g,'M36 200 Q35 158 70 150 L76 83 Q71 23 106 23 Q148 20 149 77 L157 162 Q176 168 181 200Z','none',0,p.hair);
+  rect(g,89,115,25,37,p.face,9);
+  element(g,'ellipse',{cx:102,cy:86,rx:32,ry:43,fill:p.face});
+  path(g,'M60 91 Q60 20 99 19 Q142 15 147 73 Q136 48 110 44 Q83 51 72 77L65 124Z','none',0,p.hair);
+  path(g,'M21 204 Q27 163 76 147 L102 158 L122 145 Q171 155 182 204Z','none',0,p.shirt);
+  if(p.mark) label(g,103,185,p.mark,14,p.shelf,{'letter-spacing':2});
+  if(round) element(outer,'circle',{cx:100,cy:100,r:99,fill:'none',stroke:p.rim,'stroke-width':1.3});
+  return outer;
+}
+function notesBackdrop(parent,light=false) {
+  const defs=element(parent,'defs'), p=element(defs,'pattern',{id:'notes',width:340,height:155,patternUnits:'userSpaceOnUse',patternTransform:'rotate(-44)'});
+  const c=light?['#d0d0d0','#c0c0c0','#c8c8c8']:['#101010','#171717','#0b0b0b'];
+  rect(p,0,0,340,155,c[0]);rect(p,5,5,328,144,c[1],5,{stroke:c[2],'stroke-width':4});
+  rect(p,13,13,314,128,'none',2,{stroke:c[0],'stroke-width':3});
+  [27,34,40].forEach(r=>element(p,'ellipse',{cx:161,cy:76,rx:r*1.5,ry:r,fill:'none',stroke:c[0],'stroke-width':2}));
+  for(const x of [22,266]) {rect(p,x,33,52,82,c[0],13);label(p,x+26,88,'¥',29,c[1]);}
+  rect(parent,0,0,960,540,'url(#notes)');
+  const dots=element(defs,'pattern',{id:'screenDots',patternUnits:'userSpaceOnUse',width:5,height:5,patternTransform:'rotate(36)'});
+  element(dots,'circle',{cx:1,cy:1,r:1,fill:light?'#aaa':'#777',opacity:light?.34:.13});
+  rect(parent,0,0,960,540,'url(#screenDots)');
+}
+function startPlayback(duration,draw) {
+  window.renderAt=seconds=>{
+    const sample=Math.min(duration,Math.max(0,Number(seconds)||0))*15;
+    const nearest=Math.round(sample);
+    draw(Math.abs(sample-nearest)<.0001?nearest:sample);
+  };
+  DemoShell.register(({speed})=>{
+    const clock={seconds:0};
+    window.renderAt(0);
+    return gsap.timeline({onUpdate:()=>window.renderAt(clock.seconds)})
+      .to(clock,{seconds:duration,duration,ease:'none'}).timeScale(speed);
+  });
+}
+
+const POSES = {
+  "0": [53.97,437.03,895.14,437.05,895.26,747.26,53.91,747.21],
+  "25": [53.99,437.02,895.02,437.0,895.08,747.06,53.98,747.09],
+  "26": [78.58,361.43,875.92,358.67,873.6,648.56,78.09,710.2],
+  "27": [116.7,214.32,869.28,254.9,872.42,535.49,110.95,621.35],
+  "28": [145,159,858,217,858,475,144,539],
+  "48": [145,154,858,216,858,475,144,534],
+  "76": [144,143,858,215,858,476,143,523],
+  "93": [144,139,858,215,858,476,143,518],
+  "94": [93,215,837,102,835,511,93,473],
+  "101": [93,214,837,100,835,509,93,472],
+  "126": [94,212,839,74,834,484,94,470],
+  "142": [94,209,840,65,835,473,94,470],
+  "143": [109,190,889,190,973,466,82,466],
+  "150": [105,190,887,190,966,466,75,466],
+  "155": [100,190,882,190,958,466,65,466],
+  "164": [90,190,873,190,935,466,42,466]
+};
+const c=CONFIG.colors;
+const background=svgLayer('background');notesBackdrop(background);
+const board=svgLayer('boards'), defs=element(board,'defs');
+for(const [name,stops] of Object.entries(c.tiles))gradient(defs,name,stops.map((s,i)=>[i,s]),true);
+const recentFill=gradient(defs,'recentFill',[[0,c.tagTop],[1,c.tagBottom]]);
+const oldFill=gradient(defs,'oldFill',[[0,c.oldTagTop],[1,c.oldTagBottom]]);
+function plate(parent,y,h,tag,fill,ink,width) {
+  rect(parent,74,y-26,width,30,fill,4);
+  label(parent,85,y-6,tag[0],17,ink,{'text-anchor':'start','letter-spacing':3,'font-weight':750,'font-style':'italic'});
+  label(parent,127,y-4,tag[1],8,ink,{'text-anchor':'start','letter-spacing':1.2});
+  rect(parent,54,y,841,h,c.panel,11,{stroke:c.edge,'stroke-width':1});
+}
+function tile(parent,x,y,width,style,copy) {
+  const g=group(parent), muted=style==='bond';
+  rect(g,x,y,width,106,'url(#'+style+')',6,{stroke:muted?c.bondEdge:c.tileEdge,'stroke-width':.9,'stroke-dasharray':muted?'2 2':'none'});
+  if(!muted)rect(g,x+5,y+5,width-10,96,'none',3,{stroke:c.inner,'stroke-dasharray':'1 1.6','stroke-width':.65});
+  label(g,x+width/2,y+62,copy[0],muted?25:27,muted?c.bondInk:c.gold,{'font-weight':620,'letter-spacing':1,'font-style':'italic'});
+  label(g,x+width/2,y+80,copy[1],8,c.secondary,{'font-weight':650,'letter-spacing':1.1});
+  return g;
+}
+function arrows(parent,x,y,rotation=0) {
+  const g=group(parent,{transform:'translate('+x+' '+y+') rotate('+rotation+')'});
+  for(const offset of [-12,0])path(g,'M'+offset+' -10h7l7 10-7 10h-7l7-10Z','none',0,c.arrow);
+  return g;
+}
+const past=group(board);
+plate(past,229,142,CONFIG.past,oldFill,c.secondary,95);
+tile(past,94,248,209,'spread',CONFIG.high);
+const oldResult=group(past);
+for(let i=0;i<6;i++)arrows(oldResult,350+i*50,300);
+tile(oldResult,650,248,209,'yen',CONFIG.depreciation);
+const divider=path(board,'M54 390H895',c.inner,.8,'none',{'stroke-dasharray':'1 3'});
+const current=group(board);
+plate(current,437,310,CONFIG.recent,recentFill,c.tagInk,117);
+const risk=tile(current,94,540,219,'risk',CONFIG.risk);
+const bond=group(current);arrows(bond,341,593);tile(bond,370,540,220,'bond',CONFIG.bond);
+const upper=group(current);arrows(upper,621,532,-22);tile(upper,650,467,209,'spread',CONFIG.low);
+const lower=group(current);arrows(lower,622,657,22);tile(lower,650,613,209,'yen',CONFIG.depreciation);
+const speaker=svgLayer('presenter');presenter(speaker,'speaker',25,20,173,168);
+const poses=cameraKeys(POSES);
+function enter(f,start) {
+  return keyValue(f-start,[[0,0],[1,.14],[2,.47],[3,.72],[4,.85],[5,.95],[6,1]]);
+}
+startPlayback(11,f=>{
+  project(board,f,poses,[54,437,841,310]);
+  opacity(oldResult,keyValue(f,[[0,0],[1,.11],[2,.35],[3,.55],[4,.67],[6,.86],[9,1]]));
+  past.style.filter='saturate('+(1-.72*ramp(f,25,28))+') brightness('+(1-.50*ramp(f,25,28))+')';
+  show(current,f>=27.5);show(divider,true);
+  opacity(risk,enter(f,65));opacity(bond,enter(f,80));
+  opacity(upper,keyValue(f,[[99,0],[100,.04],[101,.34],[102,.58],[104,.88],[106,1]]));opacity(lower,enter(f,124));
+  show(speaker,f<143);
+});
+
+</script></body></html>

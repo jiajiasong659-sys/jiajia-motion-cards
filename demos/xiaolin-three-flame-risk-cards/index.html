@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火烧连营 · 三张风险牌</title>
+<script>
+const CONFIG = {
+  "cards": [
+    [
+      "Token Demand",
+      "算力需求"
+    ],
+    [
+      "Power Issues",
+      "电力问题"
+    ],
+    [
+      "Corporate Collapse",
+      "公司暴雷"
+    ]
+  ],
+  "symbols": {
+    "foreground": "burningJunk",
+    "background": "fleet"
+  },
+  "colors": {
+    "black": "#010101",
+    "rim": [
+      "#fffbd9",
+      "#f5faca",
+      "#cecf79"
+    ],
+    "title": [
+      "#ff9979",
+      "#ee7658",
+      "#d8593e"
+    ],
+    "edge": "#67291e",
+    "english": "#ba7968",
+    "ember": "#ff9536",
+    "fire": [
+      "#912c0d",
+      "#ed5210",
+      "#ffab0e",
+      "#fff122"
+    ],
+    "wood": [
+      "#301b17",
+      "#66402b",
+      "#a16d44"
+    ],
+    "sail": [
+      "#311e22",
+      "#85554a",
+      "#3e2c29"
+    ],
+    "water": [
+      "#080e19",
+      "#0c2938",
+      "#4f4743",
+      "#923e32"
+    ],
+    "sky": [
+      "#543420",
+      "#f65426",
+      "#ffc919",
+      "#ffe716"
+    ],
+    "smoke": "#484041"
+  },
+  "geometry": {
+    "width": 274,
+    "height": 349,
+    "radius": 16,
+    "border": 2.6,
+    "top": 54,
+    "startX": 85.7,
+    "pitch": 329.3,
+    "pixelsPerSample": 1.985
+  },
+  "starts": [
+    7,
+    32.5,
+    51.5
+  ]
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { background: #101010; border-radius: 0; box-shadow: none }
+#stage > svg,#board { position:absolute; inset:0; overflow:hidden }
+svg text { font-family: "PingFang SC", Arial, sans-serif }
+#board { width:1750px;height:930px;transform-origin:0 0;overflow:visible; }
+</style></head><body>
+<main id="stage" aria-label="火烧连营 · 三张风险牌"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const stage = document.querySelector('#stage');
+const el = id => document.getElementById(id);
+const clamp = (v,lo=0,hi=1) => Math.min(hi,Math.max(lo,v));
+const mix = (a,b,p) => a+(b-a)*p;
+function sample(frame, keys) {
+  if (frame<=keys[0][0]) return keys[0].slice(1);
+  for (let i=1;i<keys.length;i++) {
+    const a=keys[i-1], b=keys[i];
+    if (frame<=b[0]) return b.slice(1).map((v,j)=>mix(a[j+1],v,(frame-a[0])/(b[0]-a[0])));
+  }
+  return keys.at(-1).slice(1);
+}
+const esc = v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const rect=(x,y,w,h,fill,r=0,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${attrs}/>`;
+const txt=(x,y,v,size,attrs='')=>`<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${esc(v)}</text>`;
+const path=(d,fill,attrs='')=>`<path d="${d}" fill="${fill}" ${attrs}/>`;
+const use=(id,x,y,w,h)=>`<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const group=(id,body,attrs='')=>`<g id="${id}" ${attrs}>${body}</g>`;
+const svg=(body)=>`<svg viewBox="0 0 960 540" width="960" height="540">${body}</svg>`;
+const attr=(id,k,v)=>el(id).setAttribute(k,v);
+const show=(id,on)=>el(id).setAttribute('display',on?'inline':'none');
+const palette=CONFIG.colors;
+const centered='text-anchor="middle"';
+function gradient(id,colors,x2=1,y2=1) {
+  return `<linearGradient id="${id}" x2="${x2*100}%" y2="${y2*100}%">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+
+
+const C=palette,G=CONFIG.geometry,duration=4;
+const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+// Fixed seeds describe the illustration. Only the playhead moves the water and flame groups.
+const noise=(i,s=0)=>{const n=Math.sin(i*73.17+s*19.37+4.4)*4139.874;return n-Math.floor(n);};
+const ellipse=(x,y,rx,ry,fill,extra='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const stroke=(d,color,width,extra='')=>path(d,'none',`stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${extra}`);
+function tongue(x,y,w,h,lean,fill) {
+  return path(`M${x-w/2} ${y}c${-w*.32} ${-h*.3} ${w*.53} ${-h*.45} ${lean} ${-h}c${w*.64} ${h*.27} ${-w*.12} ${h*.45} ${w*.34} ${h*.57}q${w*.3} ${-h*.12} ${w*.36} ${-h*.26}Q${x+w*.68} ${y-h*.15} ${x+w*.5} ${y}Z`,fill);
+}
+function burningShip() {
+  const haze=range(62,i=>{
+    const y=noise(i,1)*125,x=113+(125-y)*.28+(noise(i,2)-.5)*(68+(120-y)*.34);
+    return ellipse(x,y+16,6+noise(i,3)*17,5+noise(i,4)*14,'url(#smokePuff)',`opacity="${.23+noise(i,5)*.55}"`);
+  });
+  const sail=path('M54 12Q84 22 99 46Q105 85 115 136L64 156Q82 93 54 12Z','url(#sailTint)')+
+    range(9,i=>{const y=20+14*i,x=56+14*Math.sin(i/8*Math.PI);return stroke(`M${x-4} ${y-3}Q${x+22} ${y+8} ${85+3.6*i} ${y+17}`,C.wood[0],1.8);})+
+    stroke('M56 11Q78 82 63 157M58 17 29 161M90 37 124 161',C.wood[1],1);
+  const fire=range(140,i=>{const x=20+noise(i,5)*200,y=160+8*Math.sin(x/52)+noise(i,8)*6;
+    const h=(11+73*Math.exp(-((x-130)**2)/1100))*(.22+.85*noise(i,9));
+    const k=i<45?0:i<80?1:i<108?2:3;
+    return tongue(x,y,(5+noise(i,2)*14)*(1.25-k*.17),h*(1.15-.19*k),h*.43,'url(#flame'+k+')');
+  });
+  const hull=path('M8 156Q27 164 49 164Q130 174 211 151L230 131 225 163Q213 182 184 194Q95 204 30 185Z','url(#hullTint)')+
+    range(8,i=>stroke(`M${14+i*1.7} ${164+2.8*i}Q113 ${180+3*i} ${222-i*2} ${153+2.8*i}`,i%3?C.wood[1]:C.wood[2],i%3?.8:1.4,'opacity=".72"'))+
+    range(19,i=>stroke(`M${20+11*i} ${160+8*Math.sin(i/18*Math.PI)-9*i/18}l-5 ${12+noise(i)*7}`,C.wood[0],1.4))+
+    stroke('M15 146l8 25m180-15 2-30m16 26 4-24m-22 0 21 4M16 147q97 42 206-4',C.wood[2],1.8);
+  const reflections=range(83,i=>{const y=noise(i)*23; return ellipse(125+(noise(i,2)-.5)*(140-y*2.5),198+y,1+noise(i,4)*13,.35+noise(i,5)*1.1,C.fire[i%4],`opacity="${(.17+.58*noise(i,3))*(1-y/30)}"`);});
+  return `<symbol id="burningJunk" viewBox="0 0 240 225">${reflections}${haze}${sail}${ellipse(131,152,82,46,'url(#glow)')}${group('cardFire',fire,'filter="url(#tipNoise)"')}${hull}
+  ${range(55,i=>ellipse(80+noise(i,2)*113,70+noise(i,4)*82,.4+noise(i)*.75,.5+noise(i,7),C.ember,`opacity="${noise(i,3)}"`))}</symbol>`;
+}
+function fleet() {
+  const blaze=range(110,i=>{const x=noise(i)*1010-40,y=386+noise(i,5)*55;
+    const k=Math.floor(i/28);
+    return tongue(x,y,40+noise(i,4)*135,(100+noise(i,3)*390)*(1-.17*k),noise(i,1)*68,C.sky[k]);});
+  const coldSea=path('M-30 411Q115 383 249 414T515 407T750 417T1030 389V570H-30Z','url(#seaTint)')+
+    range(75,i=>{const x=noise(i,2)*1060-65,y=408+noise(i,4)*149,w=42+noise(i,6)*110;return path(`M${x} ${y}q${w*.4} -17 ${w} -3q${-w*.52} -4 ${-w} 8Z`,C.water[i%4],`opacity="${.35+noise(i,3)*.55}"`);});
+  const wreck=path('M118 285Q192 284 275 237Q415 323 610 313Q682 309 756 277L720 327 789 304Q760 389 682 418L188 438Q135 386 118 285Z','#221a1c')+
+    range(7,i=>stroke(`M${135+i*3} ${290+i*13}Q231 ${287+i*13} 275 ${252+i*13}Q504 ${365+i*12} 738 ${298+i*12}`,'#38262a',4))+
+    stroke('M263 252q8 79 19 156','#16141b',9);
+  return `<symbol id="fleet" viewBox="0 0 960 540">${rect(0,0,960,540,'url(#skyTint)')}${group('inferno',blaze,'filter="url(#heat)"')}
+  ${range(85,i=>ellipse(160+noise(i,2)*685,noise(i,3)*285,noise(i,4)*3+1,noise(i,6)*4+1,'#ffb84f',`opacity="${noise(i)}"`))}
+  ${group('wreck',wreck)}${group('sea',coldSea)}</symbol>`;
+}
+function plaque(entry,i) {
+  const en=txt(G.width/2,53,entry[0],20,`${centered} font-weight="850" textLength="${[151,138,199][i]}" lengthAdjust="spacingAndGlyphs" letter-spacing=".8" fill="${C.english}"`);
+  const type=(dy,fill)=>txt(G.width/2,114+dy,entry[1],58,`${centered} font-weight="1000" fill="${fill}" textLength="202" lengthAdjust="spacingAndGlyphs"`);
+  return group('card'+i,rect(0,0,G.width,G.height,C.black,G.radius,`stroke="url(#rim)" stroke-width="${G.border}"`)+en+
+    type(5,'#341a14')+type(3,C.edge)+type(0,'url(#redMetal)')+use(CONFIG.symbols.foreground,9,124,255,222));
+}
+const fireDefs=C.fire.map((color,i)=>gradient('flame'+i,[color,C.fire[Math.min(i+1,3)],C.fire[1]],0,1)).join('');
+const defs=fireDefs+gradient('rim',C.rim,1,1)+gradient('redMetal',C.title,0,1)+gradient('hullTint',[C.wood[2],C.wood[0],C.wood[1]],0,1)+
+ gradient('sailTint',C.sail,1,0)+gradient('seaTint',[C.water[3],C.water[0],C.water[1]],0,1)+gradient('skyTint',C.sky,0,1)+
+ `<filter id="tipNoise" x="-12%" y="-20%" width="124%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".105 .055" numOctaves="2" seed="13" result="warp"/><feDisplacementMap in="SourceGraphic" in2="warp" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="heat" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".017 .027" numOctaves="3" seed="9" result="cloud"/><feDisplacementMap in="SourceGraphic" in2="cloud" scale="102" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="2.3"/></filter>
+ <radialGradient id="smokePuff"><stop stop-color="${C.smoke}"/><stop offset=".73" stop-color="#382d2a" stop-opacity=".8"/><stop offset="1" stop-color="#2c2423" stop-opacity="0"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ff9c00" stop-opacity=".85"/><stop offset="1" stop-color="#ff5900" stop-opacity="0"/></radialGradient>
+ <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="1" cy="1" r=".8" fill="#b6a699"/></pattern>
+ <radialGradient id="vignette"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient>`+burningShip()+fleet();
+stage.innerHTML=svg('<defs>'+defs+'</defs>'+group('backdrop',use(CONFIG.symbols.background,-30,-15,1020,574))+
+  rect(0,0,960,540,'url(#vignette)')+rect(0,0,960,540,C.black,0,'id="scrim"')+rect(0,0,960,540,'url(#mesh)',0,'id="dots" opacity=".06"')+
+  group('strip',CONFIG.cards.map(plaque).join('')));
+function paintFrame(seconds) {
+  const f=clamp(Math.round(seconds*15*10000)/10000,0,60);
+  attr('strip','transform',`translate(${G.startX-G.pixelsPerSample*f} ${G.top})`);
+  CONFIG.starts.forEach((start,i)=>{
+    attr('card'+i,'transform',`translate(${i*G.pitch} 0)`);
+    attr('card'+i,'opacity',sample(f-start,[[-1,0],[0,.17],[1,.53],[2,.75],[3,.91],[4,1]])[0]);
+  });
+  attr('scrim','opacity',f<7?0:.81);
+  attr('dots','opacity',f<7?0:.08);
+  // Short traveling waves in the background plate continue underneath the fixed card illustrations.
+  attr('sea','transform',`translate(${9*Math.sin(f*.25)} ${4*Math.cos(f*.37)})`);
+  attr('inferno','transform',`translate(480 407) scale(${1+.02*Math.sin(f*1.2)} ${1+.048*Math.cos(f*.92)}) translate(-480 -407)`);
+  attr('wreck','transform',`rotate(${4.2*Math.sin(f*.21)-1} 478 402) translate(0 ${5*Math.sin(f*.37)})`);
+  attr('cardFire','transform',`translate(0 163) scale(1 ${1+.025*Math.sin(f*.9)}) translate(0 -163)`);
+}
+
+window.renderAt = seconds => {
+  const time = clamp(seconds, 0, duration);
+  DemoShell.seek(time);
+  paintFrame(time);
+};
+DemoShell.register(({ speed }) => {
+  const clock = { seconds: 0 };
+  paintFrame(0);
+  return gsap.timeline({ onUpdate: () => paintFrame(clock.seconds) })
+    .to(clock, { seconds: duration, duration, ease: "none" }).timeScale(speed);
+});
+</script></body></html>

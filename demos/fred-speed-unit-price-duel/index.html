@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双方案耗时与单秒价对决</title>
+<script>
+const CONFIG = {
+  "copy": {
+    "models": [
+      "Seedance 2.5 Flash",
+      "Seedance 2.5"
+    ],
+    "minutes": [
+      1.5,
+      10
+    ],
+    "timeUnit": "分钟",
+    "rateUnit": "单秒",
+    "prices": [
+      {
+        "prefix": "低至",
+        "value": 0.09
+      },
+      {
+        "prefix": "也只要",
+        "value": 0.16
+      }
+    ],
+    "currency": "元"
+  },
+  "colors": {
+    "paper": "#fdfdfd",
+    "ink": "#171719",
+    "muted": "#66666b",
+    "purple": "#8453e8",
+    "rim": "#ffffff",
+    "wire": "#c6c6cb",
+    "track": "#e9e9eb"
+  },
+  "sets": [
+    [
+      "#a39280",
+      "#d0c4b4"
+    ],
+    [
+      "#525c64",
+      "#19232c"
+    ],
+    [
+      "#e5ccae",
+      "#475163"
+    ],
+    [
+      "#2a4b71",
+      "#98acbd"
+    ],
+    [
+      "#64777f",
+      "#d8dddc"
+    ]
+  ],
+  "stills": [
+    [
+      "#efefef",
+      "#e4e4e6"
+    ],
+    [
+      "#f2efe9",
+      "#d6cbbd"
+    ],
+    [
+      "#eae8e2",
+      "#c8beb2"
+    ],
+    [
+      "#dfdbd0",
+      "#c9c2b7"
+    ],
+    [
+      "#e9e7de",
+      "#c0bbae"
+    ]
+  ],
+  "brand": {
+    "label": "",
+    "ink": "#270682",
+    "svg": ""
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius:0; box-shadow:none; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+.layer { position:absolute; }
+.tile { overflow:hidden; background:#fff; }
+.tile svg,.text svg,.brand svg { display:block; width:100%; height:100%; }
+.brand { pointer-events:none; z-index:10; }
+</style></head>
+<body><main id="stage" aria-label="双方案耗时与单秒价对决"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const stage = document.getElementById('stage');
+const C = CONFIG.colors;
+stage.style.background = C.paper;
+stage.style.color = C.ink;
+const NS = 'http://www.w3.org/2000/svg';
+
+function layer(parent = stage, className = '') {
+  const el = document.createElement('div');
+  el.className = 'layer ' + className;
+  parent.append(el);
+  return el;
+}
+function vector(parent, viewBox) {
+  const el = document.createElementNS(NS, 'svg');
+  el.setAttribute('viewBox', viewBox);
+  el.setAttribute('aria-hidden', 'true');
+  parent.append(el);
+  return el;
+}
+function box(el, x, y, width, height) {
+  Object.assign(el.style, {left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px'});
+}
+function opacity(el, value) { el.style.opacity = Math.max(0, Math.min(1, value)); }
+function textLine(parent, value, x, y, width, height, size, color = C.ink, weight = 850) {
+  const el = layer(parent, 'text');
+  box(el, x, y, width, height);
+  const svg = vector(el, '0 0 ' + width + ' ' + height);
+  const t = document.createElementNS(NS, 'text');
+  for (const [key, val] of Object.entries({x:width/2, y:height*0.5, dy:'.35em', 'text-anchor':'middle',
+    'font-size':size, 'font-weight':weight, fill:color, textLength:width, lengthAdjust:'spacingAndGlyphs'})) t.setAttribute(key, val);
+  if (weight >= 800) {
+    t.setAttribute('stroke',color);
+    t.setAttribute('stroke-width',size * .018);
+    t.setAttribute('paint-order','stroke');
+  }
+  t.textContent = value;
+  svg.append(t);
+  return el;
+}
+function mix(start, end, p) { return start + (end - start) * p; }
+// Interpolate the measured samples. Outside the measured ramp, hold its endpoint.
+function track(sample, start, values) {
+  const f = Math.min(values.length - 1, Math.max(0, sample - start));
+  const i = Math.floor(f);
+  return mix(values[i], values[Math.min(i + 1, values.length - 1)], f - i);
+}
+function place(el, cx, cy, w, h, angle = 0) {
+  box(el, cx-w/2, cy-h/2, w, h);
+  el.style.transform = 'rotate(' + angle + 'deg)';
+}
+function mark() {
+  const el = layer(stage, 'brand');
+  box(el, 775, 15, 173, 45);
+  if (CONFIG.brand.svg) {
+    el.innerHTML = CONFIG.brand.svg;
+  } else {
+    textLine(el, CONFIG.brand.label, 0, 2, 170, 40, 29, CONFIG.brand.ink);
+  }
+  el.setAttribute('aria-label', CONFIG.brand.label);
+}
+
+// A small offline set of geometric sets: studio, carriage, desk, snow and gym.
+let tileId = 0;
+function tile(parent, scene, {border = 3, radius = 12, shadow = true, product = false} = {}) {
+  const el = layer(parent, 'tile');
+  el.style.border = border + 'px solid ' + C.rim;
+  el.style.borderRadius = radius + 'px';
+  if (shadow) el.style.boxShadow = '0 8px 15px -3px rgb(0 0 0 / 17%)';
+  const k = ++tileId;
+  const palette = (product ? CONFIG.stills : CONFIG.sets)[scene];
+  const h = product ? 114 : 180;
+  const svg = vector(el, '0 0 100 ' + h);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const props = [
+    '<ellipse cx="50" cy="'+(h*.89)+'" rx="47" ry="'+(h*.067)+'" fill="#e4ddd6"/><path d="M3 '+h*.89+'q47 18 94 0v5q-47 19-94 0z" fill="#bbb3ad"/>',
+    '<path d="M5 -5h27L17 114 0 139zM72 5l20-7-13 113-8 32z" fill="#879094" opacity=".37"/><path d="M0 145l48-22 52 14v43H0z" fill="#283743"/>',
+    '<circle cx="88" cy="27" r="15" fill="#f9dcac"/><path d="M0 78l23-8 16 5 37-11 24 2v70H0z" fill="#363f51"/><path d="M0 140l100-18v58H0z" fill="#976d50"/><path d="M0 100l20-2 5 32-25 4z" fill="#b1bdc1"/>',
+    '<path d="M0 105l37-61 25 35 17-24 21 22v49H0z" fill="#6f839a"/><path d="M0 111l37-65 11 16-12-5-18 34-6 7z" fill="#d4dce2"/><path d="M0 118l47-23 53 19v66H0z" fill="#d2d9dd"/><path d="M0 152l78-30 22 6v39l-30 13H0z" fill="#81634c"/>',
+    '<path d="M0 51V25l100-21v27zM0 81V62l100-19v18z" fill="#c4cacc" opacity=".65"/><rect x="5" y="111" width="90" height="8" rx="4" fill="#657177"/><path d="M5 144l95-14v50H0z" fill="#a4aeb0"/>'
+  ];
+  // The still-photo variants use a single product motif and restrained layout blocks.
+  const packaging = product && scene > 0 ? '<path d="M4 11h26v3H4zm0 6h19v2H4zM4 79h22v2H4zm0 5h16v2H4z" fill="#7c756d" opacity=".66"/><circle cx="90" cy="18" r="12" fill="#dddfd4"/>' : '';
+  const bg = '<defs><linearGradient id="set'+k+'" x2=".78" y2="1"><stop stop-color="'+palette[0]+'"/><stop offset="1" stop-color="'+palette[1]+'"/></linearGradient><linearGradient id="cup'+k+'"><stop stop-color="#ddd9cf"/><stop offset=".25" stop-color="#efede3"/><stop offset=".76" stop-color="#c8c1b2"/><stop offset="1" stop-color="#a69e92"/></linearGradient><linearGradient id="lid'+k+'"><stop stop-color="#67605a"/><stop offset=".26" stop-color="#d7d4cc"/><stop offset=".6" stop-color="#99948a"/><stop offset="1" stop-color="#58534c"/></linearGradient></defs>';
+  const scale = product ? .73 : (scene === 4 ? 1.06 : .96);
+  const left = (product && scene ? [50,67,52,60,53][scene] : 50) - 20*scale;
+  const top = product ? 15 : [39,44,49,44,46][scene];
+  const pose = product ? [0,0,0,0,-15][scene] : [0,-4,0,0,0][scene];
+  svg.innerHTML = bg + '<rect width="100" height="'+h+'" fill="url(#set'+k+')"/>' + (product ? packaging : props[scene]) +
+    '<g transform="translate('+left+' '+top+') rotate('+pose+' 20 58) scale('+scale+')"><ellipse cx="21" cy="118" rx="25" ry="3" fill="#514b45" opacity=".15"/><path d="M0 24q0-4 4-4h32q4 0 4 4l-2 87q0 6-7 7H9q-7-1-7-7z" fill="url(#cup'+k+')"/><rect x="2" y="0" width="36" height="25" rx="6" fill="url(#lid'+k+')"/><rect x="2" y="21" width="36" height="3" rx="1.5" fill="#554f47"/><rect x="14" y="5" width="13" height="12" rx="3.5" fill="#544f49"/><rect x="16" y="6" width="9" height="8" rx="2" fill="#363331"/></g>';
+  return el;
+}
+
+// The display numerals have square counters and a fixed advance. Keep the digits
+// independent so changing a KPI still uses the same face and count-up motion.
+const glyphs = {
+  "0": "M3 0H37Q41 0 41 4V68H3ZM20 5V63H25V5Z",
+  "1": "M6 7L26 1Q31 -1 31 3V68H15V13L6 16Z",
+  "2": "M4 0H37Q41 0 41 4V35H20V63H41V68H4V30H25V5H4Z",
+  "3": "M4 0H37Q41 0 41 4V68H4V63H25V37H4V32H25V5H4Z",
+  "4": "M7 0H22L18 46H25V0H40V46H44V51H40V68H25V51H1Z",
+  "5": "M4 0H41V5H20V30H37Q41 30 41 34V68H4V63H26V35H4Z",
+  "6": "M4 0H38Q42 0 42 4V20H27V5H20V32H38Q42 32 42 36V68H4ZM20 37V63H27V37Z",
+  "7": "M4 0H37Q42 0 41 5L27 68H10L25 5H4Z",
+  "8": "M4 0H37Q41 0 41 4V68H4ZM20 5V32H26V5ZM20 37V63H26V37Z",
+  "9": "M4 0H37Q41 0 41 4V68H4V45H19V63H25V39H4ZM19 5V34H25V5Z",
+  ".": "M2 55H16V69H2Z"
+};
+function digits(parent, x, y, height, color) {
+  const el = layer(parent);
+  box(el, x, y, 240, height);
+  const svg = vector(el, '0 0 300 69');
+  svg.style.width = 300 * height / 69 + 'px';
+  svg.style.height = height + 'px';
+  svg.style.overflow = 'visible';
+  const paths = [];
+  let last = '';
+  return function draw(value) {
+    if (last === value) return;
+    last = value;
+    let advance = 0;
+    for (const [i, ch] of [...value].entries()) {
+      if (!paths[i]) {
+        paths[i] = document.createElementNS(NS,'path');
+        paths[i].setAttribute('fill', color);
+        paths[i].setAttribute('fill-rule','evenodd');
+        svg.append(paths[i]);
+      }
+      paths[i].setAttribute('d', glyphs[ch] || '');
+      paths[i].setAttribute('transform', 'translate(' + (advance - (ch === '1' || ch === '.' ? 0 : 4)) + ' 0)');
+      advance += ch === '.' ? 23 : 44;
+    }
+    paths.slice(value.length).forEach(path => path.removeAttribute('d'));
+    el.setAttribute('aria-label', value);
+  };
+}
+function counted(sample, start, steps, max, target, precision = 0) {
+  const i = Math.min(steps.length - 1, Math.max(0, Math.floor(sample-start+0.00001)));
+  return (target * steps[i] / max).toFixed(precision);
+}
+
+const copy = CONFIG.copy;
+const speedComparison = layer(), productSet = layer(), priceComparison = layer();
+const speedRows = copy.models.map((name,i) => {
+  const group = layer(speedComparison);
+  const card = tile(group,0,{border:4,radius:14});
+  const width = i ? 126 : 180;
+  const art = card.querySelector('svg');
+  art.style.transformOrigin = '50% 32%';
+  const title = textLine(group,name,320+i*320-width/2,0,width,28,20);
+  const tally = layer(group);
+  const draw = digits(tally,i?582:244,365,55,i?C.ink:C.purple);
+  textLine(tally,copy.timeUnit,i?659:356,385,43,30,21);
+  return {card,art,title,tally,draw};
+});
+const stills = Array.from({length:5},(_,i)=>tile(productSet,i,{product:true,border:4,radius:14}));
+const cheap = layer(priceComparison);
+const fan = [2,1,0,3,4].map((scene,i) => {
+  const el = tile(cheap,scene,{border:3,radius:12,shadow:false});
+  el.style.zIndex = 3-Math.abs(i-2);
+  return el;
+});
+const solo = tile(priceComparison,0,{border:3,radius:12});
+const planNames = copy.models.map((name,i) => {
+  const width = i ? 204 : 272;
+  const cx = i?700:480;
+  return textLine(i?priceComparison:cheap,name+' '+copy.rateUnit,cx-width/2,295,width,33,24);
+});
+const prices = copy.prices.map((price,i) => {
+  const g = layer(i?priceComparison:cheap);
+  const draw = digits(g,i?659:429,335,55,C.purple);
+  textLine(g,price.prefix,i?591:381,357,i?59:39,29,20,C.muted);
+  textLine(g,copy.currency,i?788:558,355,21,32,22);
+  return {g,draw};
+});
+function render(s) {
+  opacity(speedComparison,1-track(s,2068,[0,.09,.63,.85,.95,1]));
+  const shrink = track(s,2022,[0,.53,.84,.96,.989,1]);
+  speedRows.forEach(({card,art,title,tally,draw},i)=>{
+    const w=mix(180,141,shrink), h=mix(320,250,shrink), y=mix(60,55,shrink);
+    box(card,320+320*i-w/2,y,w,h);
+    const closeup = i ? track(s,2038,[0,.87,.93,.97,1]) : track(s,2038,[0,.12,.22,.32,.42,.54,.66,.78,.88,.96,1]);
+    art.style.transform = 'scale('+(1+(i?1.20:.87)*closeup)+')';
+    title.style.top = mix(385,310,shrink)+'px';
+    const start = i?2035:2054, values=i?[3,6,8,9,9,10]:[0,.6,1,1.2,1.4,1.4,1.5];
+    draw(counted(s,start,values,values.at(-1),copy.minutes[i],i?0:1));
+    tally.style.top=track(s,start-1,[22,11,4,1,0])+'px';
+    opacity(tally,track(s,start-1,[0,i?.88:.06,1]));
+  });
+  opacity(productSet,1-track(s,2100,[0,.12,.51,.79,.95,1]));
+  stills.forEach((el,i)=>{
+    const age=s-2073-i*2.15;
+    const p=track(age,0,[.20,.78,.94,.985,1]);
+    place(el,152+i*164,235-75*(1-p),150,200,mix(i%2?6:-6,0,p));
+    opacity(el,age<0?0:Math.min(1,p*2.5));
+  });
+  const spread = track(s,2170,[0,.12,.59,.84,.94,.98,.995,1]);
+  const focus = track(s,2209,[0,.32,.72,.88,.96,1]);
+  const shift = track(s,2211,[0,.575,.85,.95,.985,.997,1]);
+  cheap.style.left = (-200*shift)+'px';
+  fan.forEach((el,i)=>{
+    const starts=[2110,2108.3,2106.6,2111.6,2113],age=s-starts[i];
+    const entry=track(age,0,[.22,.76,.932,.987,1]);
+    const scale=1+(i===2?.055*focus:0);
+    const cx=480+(i-2)*mix(21.7,75,spread);
+    place(el,cx,180+37*(1-entry)-(i===2?12*focus:0),108*scale,190*scale,(i-2)*4*(1-spread));
+    el.style.filter = i===2 && focus>.01 ? 'drop-shadow(0 9px 12px rgb(0 0 0 / '+.20*focus+'))' : '';
+    // Keep overlapped backs opaque when lifting the central sample.
+    el.style.filter = i!==2 && focus>.01 ? 'contrast('+(1-.30*focus)+') brightness('+(1+.23*focus)+')' : el.style.filter;
+    opacity(el,age<0?0:Math.min(1,entry*1.8));
+  });
+  const right=track(s,2213,[0,.52,.82,.94,.98,.995,1]);
+  place(solo,700+90*(1-right),179,128,208);
+  opacity(solo,track(s,2213,[0,.94,1]));
+  planNames.forEach((el,i)=>{
+    const start=i?2229:2128;
+    opacity(el,track(s,start,[0,.86,1]));
+    el.style.top=295+track(s,start,[12,5,1,0])+'px';
+  });
+  prices.forEach(({g,draw},i)=>{
+    const start=i?2254:2157,values=i?[.07,.11,.14,.15,.16]:[.01,.05,.07,.08,.09];
+    draw(counted(s,start,values,values.at(-1),copy.prices[i].value,2));
+    opacity(g,track(s,start-1,[0,i?.94:.54,1]));
+    g.style.top = track(s,start-1,[24,i?5:10,2,0])+'px';
+  });
+  const fade=track(s,2269,[0,.22,.5]);
+  opacity(priceComparison,1-fade);
+  priceComparison.style.filter=fade?'blur('+fade*3+'px)':'none';
+}
+
+mark();
+DemoShell.register(({ speed }) => {
+  const clock = { sample: 2010 };
+  render(clock.sample);
+  return gsap.timeline().timeScale(speed).to(clock, {
+    sample: 2271, duration: (2271 - 2010) / 15, ease: 'none',
+    onUpdate: () => render(clock.sample)
+  });
+});
+</script></body></html>

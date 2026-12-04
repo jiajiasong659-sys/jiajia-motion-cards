@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荷兰病 · 五步因果传导</title>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { background:#070709; border-radius:0; box-shadow:none; font-family:"PingFang SC","Hiragino Sans GB",sans-serif; }
+#stage svg { display:block; }
+#stage[data-brand]:not([data-brand=""])::after { content:attr(data-brand); position:absolute; top:18px; right:22px; font:600 14px system-ui; color:#eee; }
+</style>
+<script>
+const CONFIG = {
+  "brand": "",
+  "seconds": 24,
+  "nodes": [
+    [
+      "拥有大量",
+      "自然资源",
+      "Natural Resources"
+    ],
+    [
+      "大量出口",
+      "挣到美元",
+      "Earn Dollar"
+    ],
+    [
+      "换成本币",
+      "本币升值",
+      "Local Currency Appreciation"
+    ],
+    [
+      "本国产品出口",
+      "竞争力下降",
+      "Loss of Competitiveness"
+    ],
+    [
+      "本国制造业，农业",
+      "产业退化",
+      "Deindustrialization"
+    ]
+  ],
+  "colors": {
+    "glass": "#070708",
+    "gold": "#f4f9a5",
+    "goldLight": "#fbffcc",
+    "red": "#5d0c15",
+    "goldInk": "#6f6436",
+    "text": "#ffffbc"
+  }
+};
+</script>
+</head>
+<body><main id="stage" aria-label="荷兰病 · 五步因果传导"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const duration = CONFIG.seconds;
+const stage = document.getElementById('stage');
+const clamp = (x, lo=0, hi=1) => Math.max(lo, Math.min(hi,x));
+const mix = (a,b,p) => a+(b-a)*p;
+const ramp = (f,start,end) => clamp((f-start)/(end-start));
+function interp(f, keys) {
+  let i=1;
+  while(i<keys.length && keys[i][0]<f) i++;
+  if(i===keys.length) return keys[i-1][1];
+  const [a,v]=keys[i-1],[b,w]=keys[i];
+  return mix(v,w,ramp(f,a,b));
+}
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const color = (a,b,p) => 'rgb('+[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),p))).join(',')+')';
+const rect = (x,y,w,h,fill,r=0,extra='') => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+extra+'/>';
+const path = (d,fill,extra='') => '<path d="'+d+'" fill="'+fill+'" '+extra+'/>';
+const group = (content,tf='',opacity=1) => '<g transform="'+tf+'" opacity="'+clamp(opacity)+'">'+content+'</g>';
+const txt = (x,y,str,size,fill,attr='') => '<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" '+attr+'>'+esc(str)+'</text>';
+const use = (id,tf='') => '<use href="#'+id+'" transform="'+tf+'"/>';
+const svg = (s,attr='') => '<svg width="960" height="540" viewBox="0 0 960 540" '+attr+'>'+s+'</svg>';
+const mid='text-anchor="middle"';
+function portrait(x,y,w,h,round=false,outline='#e5ca90'){
+  const r=round?w/2:Math.min(w,h)*.055;
+  const edge=round?'<ellipse cx="'+(x+w/2)+'" cy="'+(y+h/2)+'" rx="'+w/2+'" ry="'+h/2+'"/>':rect(x,y,w,h,'inherit',r);
+  return '<defs><clipPath id="portrait-mask">'+edge+'</clipPath></defs><g clip-path="url(#portrait-mask)"><svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 180 250" preserveAspectRatio="none">'+use('portrait')+'</svg></g><g fill="none" stroke="'+outline+'" stroke-width="1.6">'+edge+'</g>';
+}
+const dots=rect(0,0,960,540,'url(#dots)');
+const defs='<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="2" cy="2" r="1" fill="#e3ded0" opacity=".044"/></pattern><g id="portrait">'+rect(0,0,180,250,'#a5b0aa')+rect(0,0,180,96,'#4b5856')+
+  [0,1,2,3,4,5,6].map((n)=>rect(n*27,-3,4,105,'#bdc8c0')+rect(n*27+6,36-(n%3)*11,9,55,'#637780')).join('')+
+  path('M5 250 Q8 182 60 164 L120 164 Q171 180 178 250Z','#a5c1d1')+
+  path('M50 183 Q41 138 43 98 Q40 54 79 43 Q124 31 139 87 Q148 132 135 196 L123 172 L106 144 L71 144Z','#303337')+
+  '<ellipse cx="91" cy="103" rx="34" ry="46" fill="#d5b4a2"/>'+path('M52 97 Q52 43 95 44 Q127 43 132 81 Q112 79 101 60 Q82 84 52 97Z','#303337')+
+  path('M77 142 L77 162 L90 178 L104 160 L103 141Z','#d5b4a2')+path('M62 159 L90 177 L120 157 L107 187 L90 178 L77 188Z','#c9dce1')+'</g>'+
+  '<g id="studio">'+rect(0,0,960,540,'#babeb2')+
+  [0,1,2,3,4,5].map(i=>rect(i*167+4,0,152,257,'#566260',2)+[0,1,2,3,4,5].map(j=>rect(i*167+12+j*23,35+(i+j)%3*13,13+(j%2)*5,176-(i+j)%3*14,['#77848c','#aab4ad','#716968','#9caaba'][j%4])).join('')+rect(i*167,116,163,6,'#bac3b8')).join('')+
+  rect(0,267,960,132,'#272c2b')+rect(0,411,960,129,'#b6b8ac')+
+  path('M205 540 Q220 350 380 300 L561 301 Q725 341 760 540Z','#a5c1d1')+
+  path('M372 363 Q354 274 362 159 Q357 56 450 45 Q547 18 580 125 Q596 234 561 377 L528 318 L414 288Z','#303337')+
+  '<ellipse cx="473" cy="174" rx="76" ry="102" fill="#d5b4a2"/>'+path('M391 153 Q390 56 463 48 Q535 35 555 119 Q521 122 495 79 Q459 123 391 153Z','#303337')+
+  path('M443 253 L441 297 L475 330 L510 293 L507 254Z','#d5b4a2')+path('M413 289 L475 330 L535 285 L511 346 L475 330 L442 353Z','#c9dce1')+'</g>'+
+  '<g id="sprig"><path d="M-39 1 Q-25 1 -20 -1 L-18 0 L-7 0 Q0 -1 0 -6 Q-4 -3 -1 1 Q5 -3 3 -7 M-9 -2 Q-4 -1 0 3 Q4 -1 9 -2 M5 0 L18 0 L20 -1 Q25 1 39 1" fill="none" stroke="currentColor" stroke-width=".9"/></g></defs>';
+function industrial(f,night=true) {
+ const bg=night?'#302d23':'#8aabad',ink=night?'#0b0a08':'#4d534b';
+ const pump=(x,y,s,angle)=>group(path('M-43 130 L-9 -2 L6 -2 L36 130Z','none','stroke="'+ink+'" stroke-width="9"')+
+   path('M-32 107 L23 78 L-19 49 L10 28 M-40 128 L31 128','none','stroke="'+ink+'" stroke-width="5"')+
+   group(path('M-145 -6 L77 -16 L86 -53 Q115 -36 113 2 L87 17 L79 -2 L-145 11Z',ink)+path('M103 1 L103 159 M-130 5 L-113 112','none','stroke="'+ink+'" stroke-width="2"'),'rotate('+angle+')'), 'translate('+x+' '+y+') scale('+s+')');
+ return rect(0,0,960,540,bg)+pump(160,246,1.35,4*Math.sin(f*.12))+pump(797,110,1.83,-11+9*Math.sin(f*.11))+path('M0 468 Q175 448 340 469 T700 457 L960 449V540H0Z',ink)+dots;
+}
+
+stage.dataset.brand=CONFIG.brand;
+const C=CONFIG.colors;
+const flowDefs='<defs><linearGradient id="cream" x2="1" y2=".65"><stop stop-color="'+C.goldLight+'"/><stop offset="1" stop-color="'+C.gold+'"/></linearGradient><linearGradient id="red" x2="1" y2=".8"><stop stop-color="'+C.red+'"/><stop offset="1" stop-color="#64111f"/></linearGradient><linearGradient id="rim" x2="1" y2="1"><stop stop-color="#fffecd"/><stop offset="1" stop-color="#aaa05c"/></linearGradient><g id="corner"><path d="M0 -29 Q-2 -9 3 -3 Q8 1 29 0 M1 -22 Q4 -19 1 -17 M1 -12 Q5 -11 4 -7 Q0 -3 7 -3 M9 -2 Q7 -7 12 -10 Q8 -5 12 -4 Q16 -3 18 -1 M4 -1Q8 -13 8 -7" fill="none" stroke="currentColor" stroke-width=".8"/></g></defs>';
+function card(i,bright) {
+  const [pre,title,en]=CONFIG.nodes[i],red=i===4,h=red?194:162,w=244;
+  const face=red?'url(#red)':bright?'url(#cream)':C.glass;
+  const ink=bright&&!red?C.goldInk:C.text;
+  const faint=bright&&!red?'#867a40':'#e1d8b8';
+  let shape=rect(0,0,w,h,face,5,'fill-opacity="'+(red?.91:bright?1:.78)+'" stroke="url(#rim)" stroke-width="1.6"');
+  shape+=group('<g style="color:'+faint+'">'+use('sprig','translate(122 17) scale(.82)')+use('corner','translate(8 '+(h-8)+')')+use('corner','translate(236 '+(h-8)+') scale(-1 1)')+'</g>','',.64);
+  shape+=group(txt(0,0,pre,16,ink,mid+' opacity=".82" font-weight="500" letter-spacing="1.3"'),'translate(122 '+(red?73:53)+') skewX(-5)')+
+    group(txt(0,0,title,36,ink,mid+' font-weight="500" letter-spacing="1"'),'translate(122 '+(red?115:95)+') skewX(-6) scale(.91 1)')+
+    txt(122,h-20,en,10,bright&&!red?'#8d8246':'#d2c8bf',mid+' font-family="Arial,sans-serif" font-weight="600" letter-spacing=".45" opacity=".8"');
+  return shape;
+}
+const glass=CONFIG.nodes.map((_,i)=>card(i,false)),gold=CONFIG.nodes.map((_,i)=>card(i,true));
+function flowchart(f) {
+  const x=101.5-.246*f, pos=[[x,71],[x,289],[x+302,289],[x+302,71],[x+622,159]];
+  const on=[[7,10],[33,37],[94,98],[162,166],[287,313]];
+  const boxes=pos.map(([cx,cy],i)=>{
+    const opacity=ramp(f,...on[i]);if(!opacity)return '';
+    const lit=i===4?0:1-ramp(f,...on[i+1]);
+    const glow=lit>0||i===4?rect(-1,-1,246,i===4?196:164,i===4?C.red:C.gold,6,'opacity="'+(i===4?.32:lit*.30)+'" style="filter:blur(8px)"'):'';
+    return group(glow+glass[i]+(lit?group(gold[i],'',lit):''),'translate('+cx+' '+cy+')',opacity);
+  }).join('');
+  const center=[[x+122,260,90],[x+273,370,0],[x+424,260,-90],[x+582,200,38]];
+  const links=center.map(([cx,cy,a],i)=>group(path('M-17 -12 L-8 -12 L4 0 L-8 12 L-17 12 L-5 0Z M-3 -12 L6 -12 L18 0 L6 12 L-3 12 L9 0Z',C.text),'translate('+cx+' '+cy+') rotate('+a+')',ramp(f,...on[i+1]))).join('');
+  const pip=ramp(f,158,164)*(1-ramp(f,309,315));
+  return links+boxes+(pip?group(portrait(768,354,168,160,true,'#e6d997'),'',pip):'');
+}
+function render(f){
+  const archive=f<2||f>=159&&f<334;
+  const bg=archive?industrial(f,f>=159):use('studio');
+  stage.innerHTML=svg(defs+flowDefs+bg+(f>=7&&f<334?flowchart(f):''));
+}
+DemoShell.register(({ speed }) => {
+  const clock={seconds:0}; let last=-1;
+  function paint() {
+    const f=Math.min(duration*15-1,Math.max(0,Math.floor(clock.seconds*15+1e-5)));
+    if(f!==last){render(f);last=f;}
+  }
+  paint();
+  const timeline=gsap.timeline();
+  timeline.to(clock,{seconds:duration,duration,ease:'none',onUpdate:paint},0);
+  return timeline.timeScale(speed);
+});
+</script></body></html>

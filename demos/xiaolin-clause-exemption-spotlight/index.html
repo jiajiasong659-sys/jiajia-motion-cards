@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>条文聚光与豁免名单</title>
+<script>
+const CONFIG = {
+  "colors": {
+    "paper": "#fdfdfd",
+    "ink": "#141313",
+    "ghost": "#dfdfdf",
+    "quote": "#666666",
+    "amber": "#f9cf61",
+    "lemon": "#fdf2ac",
+    "red": "#ff9092",
+    "yellow": "#fffb96",
+    "green": "#cbf8a7",
+    "shadow": "#66635f"
+  },
+  "code": {
+    "section": "§ 208.",
+    "heading": "Acts affecting a personal financial interest",
+    "title": "第208条　影响个人经济利益的行为",
+    "rule": [
+      "一项决定如果涉及本人或特定关系人的经济利益，",
+      "参与该决定的联邦行政官员就可能产生利益冲突，",
+      "并面临相应的刑事责任。"
+    ],
+    "related": [
+      "本人",
+      "配偶",
+      "未成年子女",
+      "普通合伙人",
+      "担任职务的机构",
+      "正在商议工作的雇主"
+    ],
+    "exception": [
+      "第208条规定的刑事利益冲突限制，",
+      "不适用于总统和副总统。"
+    ],
+    "cnLines": [
+      "（c）依本章相关条款的人员定义，部分职务属于例外。",
+      "这里所说的“官员”和“雇员”，适用范围另有规定，",
+      "不包括总统、副总统、国会议员或联邦法官。"
+    ],
+    "enLines": [
+      "(c) The definition sets the scope of these sec-",
+      "tions. The terms “officer” and “employee” in",
+      "sections 203, 205, 207 through 209, and 218",
+      "have exceptions. Offices listed here include the",
+      "President, Vice President, members of Congress",
+      "and judges."
+    ],
+    "inset": [
+      "（c）本章若干条款适用特别的人员定义，",
+      "须同时查阅第203、205、207至209及218条。",
+      "其中所指的“官员”和“雇员”，",
+      "不包括"
+    ],
+    "terms": [
+      "总统",
+      "副总统",
+      "国会议员",
+      "联邦法官"
+    ],
+    "join": "或",
+    "summaryLines": [
+      "本条讨论联邦行政官员在政府事务中可能面临的利益冲突。",
+      "判断一项决定是否落入限制范围，需了解官员承担的公共职责、",
+      "参与决策的具体方式，以及该事项会影响哪些经济利益。",
+      "利益关系可以直接来自官员本人，也可以涉及与官员有特定",
+      "联系的个人或机构。下列关系在核对时应分别考虑：",
+      ""
+    ],
+    "reading": "A financial interest may arise when a person takes part in a decision that affects a private holding. This analysis looks at the official role, the particular matter under review, and the interests affected by the result. Family ties, a business connection, or an arrangement for future work may be relevant. The adjacent translation identifies the relationships discussed in this section. The next passage turns to how the chapter defines the people covered by its provisions."
+  },
+  "act": {
+    "folio": "PUBLIC LAW 119–27       JULY 18, 2025",
+    "page": "139 STAT. 439",
+    "english": [
+      "For the avoid-",
+      "ance of doubt, the ethics rules cited on this page govern",
+      "the conduct of members of Congress and senior officials.",
+      "These rules cover payment stablecoins issued by a person",
+      "during that person’s term in public office. The following",
+      "language defines which employees are covered for this",
+      "specific purpose. For this paragraph, the definition in",
+      "section 202 of title 18 determines which employees are",
+      "treated as serving in the executive branch when the",
+      "financial interest rules in section 208 are applied."
+    ],
+    "first": [
+      "现行道德规范对支付型稳定币的发行设有限制。这项限制",
+      "涉及两个群体：国会议员和行政部门的高级官员，均受",
+      "在任职期间禁止发行支付型稳定币的约束。"
+    ],
+    "second": [
+      "就此款而言，第18编第202条所述雇员，在适用本条时，",
+      "依照行政部门雇员的口径执行第208条。"
+    ],
+    "note": "（相关条文的人员定义列出了总统、副总统、国会议员和联邦法官等例外。）"
+  },
+  "furniture": {
+    "headings": [
+      "Effective Date of Amendment",
+      "Executive Documents",
+      "Editorial Notes",
+      "Prior Provisions",
+      "Amendments",
+      "Statutory Notes"
+    ],
+    "copy": "The following notes describe the dates of amendments and the scope of the provisions on this page. Earlier versions used different wording. The current section should be read together with the definitions in this chapter. The text also identifies offices and proceedings covered by the general rule. Related references appear in the adjoining column. The notes below describe how the definitions apply to officers serving in a federal office and to the matters they consider."
+  },
+  "symbols": {
+    "presenter": "presenter",
+    "bubble": "bubble"
+  },
+  "art": {
+    "books": [
+      "#737572",
+      "#9a929d",
+      "#62565e",
+      "#777e91",
+      "#b0a8a7"
+    ],
+    "frame": "#bdbcc1",
+    "shelf": "#4d4e52",
+    "lower": "#393537",
+    "hair": "#29252d",
+    "blouse": "#ece9f2",
+    "seam": "#c8c4d3",
+    "skin": "#e2b9a7",
+    "contour": "#b58879",
+    "lip": "#aa635f",
+    "rim": "#878386"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius:0; background:#101014; box-shadow:none }
+#scene { display:block; width:100%; height:100%; font-family:"PingFang SC","Helvetica Neue",sans-serif }
+</style>
+</head>
+<body>
+<main id="stage"><svg id="scene" viewBox="0 0 960 540" role="img" aria-label="条文聚光与豁免名单"></svg></main>
+<script src="../_lib/gsap.min.js"></script>
+<script src="../_lib/demo-shell.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const clamp = (value, lo=0, hi=1) => Math.min(hi, Math.max(lo, value));
+const segment = (frame, a, b) => clamp((frame-a)/(b-a));
+const mix = (a,b,p) => a+(b-a)*p;
+// Linear interpolation between measured 15 Hz poses. Cuts use a discrete frame test.
+function sample(frame, poses) {
+  if (frame <= poses[0][0]) return poses[0].slice(1);
+  for (let i=1; i<poses.length; i++) {
+    const a=poses[i-1], b=poses[i];
+    if (frame <= b[0]) return b.slice(1).map((v,j)=>mix(a[j+1],v,segment(frame,a[0],b[0])));
+  }
+  return poses.at(-1).slice(1);
+}
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function txt(x,y,value,size,attrs='') {
+  return `<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${esc(value)}</text>`;
+}
+const rect = (x,y,w,h,fill,r=0,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${attrs}/>`;
+const group = (id,inside,attrs='')=>`<g id="${id}" ${attrs}>${inside}</g>`;
+const use = (id,x,y,w,h)=>`<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const attr = (id,name,value)=>el(id).setAttribute(name,value);
+const pose = (id,x,y,sx=1,sy=sx)=>attr(id,'transform',`translate(${x} ${y}) scale(${sx} ${sy})`);
+const visible = (id,on)=>el(id).style.display=on?'':'none';
+const alpha = (id,value)=>attr(id,'opacity',clamp(value));
+// All footage substitutes share a replaceable vector palette and symbol interface.
+function studioSymbols() {
+  const c=CONFIG.art;
+  const books=Array.from({length:6},(_,k)=> {
+    const x=12+k*162;
+    const spines=Array.from({length:9},(_,j)=>{
+      const h=60+(j*29+k*17)%66;
+      return rect(x+8+j*14,205-h,10+j%3,h,c.books[(j*3+k)%c.books.length],1);
+    }).join('');
+    return rect(x,0,144,219,c.shelf)+spines+rect(x,215,144,22,c.frame);
+  }).join('');
+  return `<symbol id="room" viewBox="0 0 960 540">
+    ${rect(0,0,960,540,c.frame)}${books}${rect(0,249,960,148,c.lower)}${rect(0,407,960,133,c.frame)}
+    ${rect(24,341,125,46,c.shelf,13)}${rect(781,335,70,50,c.frame,10)}${rect(865,342,51,44,c.frame,7)}
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 460 540">
+    <path fill="${c.hair}" d="M106 307Q120 267 119 167Q116 22 225 18Q338 13 344 159L350 250Q350 293 382 326Q335 362 268 346L123 344Z"/>
+    <path fill="${c.blouse}" d="M145 286L192 267H266L324 290Q385 307 413 394L453 540H10L51 393Q77 311 145 286Z"/>
+    <path fill="${c.skin}" d="M192 215H265V276Q232 323 193 276Z"/>
+    <path fill="${c.skin}" d="M146 133Q142 57 220 55Q310 53 316 145L307 200Q284 251 235 268Q184 261 156 216Z"/>
+    <path fill="${c.hair}" d="M139 171Q110 22 227 20Q334 12 327 164Q315 84 216 58Q184 104 148 114Z"/>
+    <g fill="none" stroke="${c.hair}" stroke-width="4.2" stroke-linecap="round"><path d="M165 134Q183 124 202 133M252 132Q273 123 291 132"/><path d="M166 151Q181 140 201 151M252 151Q271 139 291 150" stroke-width="3"/></g>
+    <g fill="${c.hair}"><ellipse cx="186" cy="151" rx="5" ry="6"/><ellipse cx="272" cy="151" rx="5" ry="6"/></g>
+    <path d="M225 155L220 178Q226 184 235 180" fill="none" stroke="${c.contour}" stroke-width="2"/>
+    <path d="M205 206Q223 202 230 204Q241 201 253 205Q233 219 214 213Z" fill="${c.lip}"/>
+    <path d="M173 276L221 305L203 327L154 288M281 273L230 305L248 328L302 289M225 308V540" stroke="${c.seam}" fill="none" stroke-width="3"/>
+    <g fill="${c.seam}"><circle cx="233" cy="350" r="3"/><circle cx="233" cy="393" r="3"/><circle cx="233" cy="436" r="3"/><circle cx="233" cy="479" r="3"/></g>
+    </symbol>
+    <symbol id="presenter" viewBox="0 0 960 540">${use('room',0,0,960,540)}${use('speaker',208,9,531,624)}</symbol>
+    <symbol id="bubble" viewBox="0 0 180 180"><defs><clipPath id="roundCrop"><circle cx="90" cy="90" r="88"/></clipPath></defs><g clip-path="url(#roundCrop)">${use('room',-80,-20,365,205)}${use('speaker',-2,1,189,222)}</g><circle cx="90" cy="90" r="88" fill="none" stroke="${c.rim}" stroke-width="1.5"/></symbol>`;
+}
+const mode=new URLSearchParams(location.search).get('mode')==='act'?'act':'code';
+const duration=mode==='act'?10:19, C=CONFIG.colors, code=CONFIG.code, act=CONFIG.act;
+const serif='font-family="Times New Roman,serif"', center='text-anchor="middle"';
+function line(x,y,w,value,size,slope=0,attrs='') {
+  return `<g transform="matrix(1 ${slope} 0 1 ${x} ${y})">${txt(0,0,value,size,`textLength="${w}" lengthAdjust="spacingAndGlyphs" ${attrs}`)}</g>`;
+}
+function paper(x,y,w,h,topSlope,bottomSlope,r,fill=C.paper) {
+  const right=x+w,b=y+h,dy=w*topSlope,db=w*bottomSlope;
+  return `<path d="M${x+r} ${y}L${right-r} ${y+dy}Q${right} ${y+dy} ${right} ${y+dy+r}V${b+db-r}Q${right} ${b+db} ${right-r} ${b+db}L${x+r} ${b}Q${x} ${b} ${x} ${b-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z" fill="${fill}" filter="url(#shadow)"/>`;
+}
+function words(text,limit) {
+  const result=[]; let current='';
+  for (const word of text.split(' ')) {
+    if (current && current.length+word.length+1>limit) {result.push(current);current='';}
+    current+=(current?' ':'')+word;
+  }
+  if(current)result.push(current);return result;
+}
+// Secondary print is editable typesetting, including the text behind the overlays.
+function column(x,y,w,rows,size,leading,limit,offset=0,angle=0) {
+  const lines=words(CONFIG.furniture.copy,limit);
+  return Array.from({length:rows},(_,i)=>{
+    const heading=(i+offset)%17===0;
+    const value=heading?CONFIG.furniture.headings[(Math.floor((i+offset)/17))%CONFIG.furniture.headings.length]:lines[(i+offset)%lines.length];
+    const yy=y+i*leading,ww=heading?w*.5:Math.min(w,w*value.length/(limit*.85));
+    return line(heading?x+w*.25:x,yy,ww,value,size,clamp(angle-(yy-100)*.00016,-.070,.11),serif+(heading?' font-variant="small-caps"':''));
+  }).join('');
+}
+function marker(x,y,w,h,slope,color,id='') {
+  return `<g transform="matrix(1 ${slope} 0 1 ${x} ${y})">${rect(0,0,w,h,color,1,id?`id="${id}"`:'')}</g>`;
+}
+function translatedRule(){
+  const quoted=code.rule.map((s,i)=>line(172,116+33*i,[326,324,268][i],s,21,.075-i*.023,'font-weight="550" fill="'+C.quote+'"')).join('');
+  const small=code.summaryLines;
+  return paper(119,31,414,535,.108,-.08,7)+paper(144,59,373,167,.10,.018,6)+
+    txt(160,103,'“',47,'fill="#d6d6d6" '+serif)+quoted+txt(490,226,'”',36,'fill="#d6d6d6" '+serif)+
+    line(152,262,249,code.title,17,.008,'font-weight="700"')+
+    small.map((s,i)=>line(152,300+17*i,Math.min(363,s.length*12),s,12,-.015-i*.002,'fill="#666"')).join('')+
+    code.related.map((s,i)=>txt(152,422+17*i,(i+1)+'. '+s,12,'fill="#666"')).join('');
+}
+function section208(){
+  const left=column(166,-48,362,42,17,17.5,49,12,.063);
+  const body=words(code.reading,41);
+  const right=Array.from({length:26},(_,i)=>{
+    const s=body[i%body.length]; return line(546,135+i*16,Math.min(252,s.length*6.6),s,15,.069-i*.004,serif);
+  }).join('');
+  return group('doc208',group('oldLeft',left)+group('rightNotes',column(546,-85,252,13,13,13,48,3,.095))+
+    marker(590,102,208,11,.098,C.amber)+line(546,109,252,code.section+' '+code.heading,15,.09,serif+' font-weight="700"')+right+
+    group('translation208',translatedRule()));
+}
+function section202(){
+  const base=column(141,-131,386,20,19,20.5,48,6,.047);
+  const right=column(545,-84,264,43,13,14,44,10,.055);
+  const quoted=code.exception.map((s,i)=>line(219,91+i*31,i?161:257,s,19,.058-i*.022,'fill="'+C.quote+'" font-weight="550"')).join('');
+  let highlights='',english='';
+  code.enLines.forEach((s,i)=>{
+    const y=292+i*21,x=i===0?158:141,w=i===0?369:i===5?59:386, slope=-.023-i*.006;
+    if(i>0){const start=i===1?65:0;highlights+=marker(x+start,y-13+start*slope,w-start,14,slope,C.amber);}
+    english+=line(x,y,w,s,19,slope,serif);
+  });
+  const panel=paper(132,23,396,245,.111,0,6)+paper(155,44,357,105,.098,.048,5)+txt(169,90,'“',43,'fill="#d6d6d6" '+serif)+quoted+
+    txt(485,168,'”',33,'fill="#d6d6d6" '+serif)+code.cnLines.map((s,i)=>line(163,184+i*28,[347,347,281][i],s,17,.035-i*.009)).join('');
+  return group('doc202',group('surround',base+right+line(141,444,385,'(d) Further definitions and related provisions',19,-.06,serif)+line(164,465,168,'Sections 204 and 207',19,-.065,serif))+
+    highlights+english+group('translation202',panel));
+}
+function speakerInset(){
+  const y=204;
+  let sentence=txt(54,y,code.inset[3],15);
+  const positions=[97,141,198,273],width=[30,44,60,58];
+  code.terms.forEach((s,i)=>{
+    sentence+=rect(positions[i],188,width[i],21,C.yellow,0,`id="mark${i}"`)+txt(positions[i],y,s,15);
+  });
+  sentence+=txt(128,y,'、',15)+txt(185,y,'、',15)+txt(259,y,code.join,15)+txt(332,y,'。',15);
+  return group('studioView',group('studioFloor',use(CONFIG.symbols.presenter,0,0,960,540))+
+    rect(34,92,326,227,C.paper,5,'opacity=".83" filter="url(#shadow)"')+
+    code.inset.slice(0,3).map((s,i)=>line(54,131+i*24,[280,287,192][i],s,15)).join('')+sentence+
+    code.enLines.map((s,i)=>line(54,229+15.5*i,i===5?50:282,s,10,0,'fill="#464646" letter-spacing=".4"')).join(''));
+}
+function statutePage() {
+  const font='font-family="Times New Roman,serif"', below=column(270,256,590,19,25,25,52,1,.018);
+  const en=act.english.map((s,i)=>line(i===0?709:233,30+i*21,[153,630,630,630,630,630,630,630,630,454][i],s,25,-.018,font)).join('');
+  const englishMarks=[[406,132,459],[232,154,633],[232,176,633],[232,198,457]].map(([x,y,w],i)=>marker(x,y,w,22,-.012,C.lemon,'englishMark'+i)).join('');
+  const zh1=paper(232,236,634,156,.004,.030,10)+marker(442,298,397,34,.015,C.lemon,'zhMark0')+marker(266,336,335,35,.018,C.lemon,'zhMark1')+
+  act.first.map((s,i)=>line(267,288+i*35,[557,564,321][i],s,23,.016)).join('');
+  const zh2=paper(232,235,634,139,.003,.026,9)+act.second.map((s,i)=>line(267,281+i*37,i?491:555,s,23,.013)).join('')+
+  line(267,341,557,act.note,15,.016,'fill="#595959"');
+  return group('pageZoom',paper(-40,-778,1282,1660,0,0,12)+
+    group('pageTop',line(316,-567,710,act.folio+'          '+act.page,22,0,font)+column(233,-504,630,22,22,23,58,4,.025))+
+    group('lowerText',below)+group('enMarks',englishMarks)+en+group('cnFirst',zh1)+group('cnSecond',zh2));
+}
+function ceremony(){
+  // Repeat suit silhouettes behind the sheet, replacing the photographed signing scene.
+  let people='';
+  for(const [x,y,s] of [[98,74,1.08],[267,19,1],[461,46,.88],[679,22,1.1],[843,91,.98]]){
+    people+=`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="64" rx="46" ry="60" fill="#64584d"/><path fill="#302e34" d="M-132 420l20-204q16-55 76-72l34 23l37-26q79 18 96 81l24 198Z"/><path fill="#a3988a" d="M-38 146l35 22l40-24l-34 94Z"/></g>`;
+  }
+  return group('ceremony',rect(0,0,960,540,'#48403a')+people+rect(0,0,960,540,'#09090d',0,'opacity=".58"'));
+}
+const shadow=`<filter id="shadow" x="-25%" y="-25%" width="150%" height="155%"><feDropShadow dx=".7" dy="1.4" stdDeviation="4.6" flood-color="${C.shadow}" flood-opacity=".49"/></filter>`;
+el('scene').innerHTML=`<defs>${studioSymbols()}${shadow}<filter id="paperBlur" x="-8%" y="-55%" width="116%" height="210%"><feGaussianBlur id="blurKernel" stdDeviation="0 0"/></filter></defs>`+
+rect(0,0,960,540,C.paper)+(mode==='code'?group('turningPages',section208()+section202())+speakerInset():ceremony()+statutePage())+
+group('bubbleView',use(CONFIG.symbols.bubble,mode==='act'?30:758,mode==='act'?332:334,178,178),'filter="url(#shadow)"');
+function renderCode(f){
+  const studio=f>=198;
+  visible('turningPages',!studio);visible('bubbleView',!studio);visible('studioView',studio);
+  if(studio){
+    pose('studioFloor',f>=236?-71:0,f>=236?-57:0,f>=236?1.15:1);
+    [238.5,248.5,207.5,210.5].forEach((on,i)=>{
+      visible('mark'+i,f>=on);
+      attr('mark'+i,'fill',i>=2&&f>=221?C.red:i<2&&f>=265?C.green:C.yellow);
+    });return;
+  }
+  visible('doc208',f<66.5);visible('doc202',f>=66.5);
+  const blur=sample(f,[[64,0],[65,12],[66,31],[67,42],[68,30],[69,0]])[0];
+  attr('blurKernel','stdDeviation','0 '+blur);
+  attr('turningPages','filter',blur>0?'url(#paperBlur)':'none');
+  const tr=sample(f,[[6,0],[7,.19],[8,.65],[9,.87],[11,1]])[0];
+  pose('doc208',0,sample(f,[[0,44],[10,3],[11,0],[64,0],[65,-114],[66.5,-440]])[0]);
+  alpha('oldLeft',1-tr*.87);alpha('rightNotes',1-tr*.87);alpha('translation208',tr);
+  const ex=sample(f,[[109,0],[110,.18],[111,.55],[112,.86],[113,1]])[0];
+  pose('doc202',0,sample(f,[[66.5,124],[68,76],[69,39],[113,22],[167,0],[197,-12]])[0]);
+  alpha('surround',1-ex*.86);alpha('translation202',ex);
+}
+function renderAct(f){
+  const [scale,x,y]=sample(f,[[0,.286,308,255],[9,.286,308,255],[10,.33,284,250],[11,.53,186,208],[12,.78,89,140],[13,.92,34,67],[14,.97,13,27],[15,.995,3,7],[16,1,0,0],[149,1,-1.5,1]]);
+  pose('pageZoom',x,y,scale);visible('ceremony',f<16);
+  const first=sample(f,[[12,0],[13,.4],[14,.77],[16,1],[64,1],[65,.84],[67,.33],[69,.06],[71,0]])[0];
+  const second=sample(f,[[76,0],[77,.20],[78,.51],[79,.78],[80,.92],[82,1]])[0];
+  alpha('cnFirst',first);alpha('cnSecond',second);
+  alpha('pageTop',1-.87*segment(f,10,16));alpha('lowerText',1-.86*segment(f,10,16));
+  // Preserve the reading order: two Chinese lines, then four English lines.
+  const sweep=sample(f,[[24,0],[28,.23],[31,.46],[33,.55],[36,.83],[39,.98],[41,1]])[0]*732;
+  attr('zhMark0','width',clamp(sweep,0,397));attr('zhMark1','width',clamp(sweep-397,0,335));
+  const widths=[459,633,633,457];
+  let remaining=sample(f,[[77,0],[80,.13],[82,.27],[85,.56],[88,.82],[91,.95],[95,1]])[0]*2182;
+  widths.forEach((w,i)=>{attr('englishMark'+i,'width',clamp(remaining,0,w));remaining-=w;});
+}
+function renderAt(seconds) {
+  const f=Math.round(clamp(seconds,0,duration)*15*1e4)/1e4;
+  if(mode==='act')renderAct(f);else renderCode(f);
+}
+
+window.renderAt = renderAt;
+DemoShell.register(({speed}) => {
+  const clock={seconds:0};
+  renderAt(0);
+  const timeline=gsap.timeline();
+  timeline.to(clock,{seconds:duration,duration,ease:"none",onUpdate:()=>renderAt(clock.seconds)});
+  return timeline.timeScale(speed);
+});
+</script>
+</body>
+</html>

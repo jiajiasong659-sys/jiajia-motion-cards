@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一张商品图拆成五个场景</title>
+<script>
+const CONFIG = {
+  "copy": {
+    "source": "商品主图",
+    "scenes": [
+      "棚拍主图",
+      "早高峰地铁",
+      "办公桌",
+      "雪地露营",
+      "健身房"
+    ]
+  },
+  "colors": {
+    "paper": "#fdfdfd",
+    "ink": "#171719",
+    "muted": "#66666b",
+    "purple": "#8453e8",
+    "rim": "#ffffff",
+    "wire": "#c6c6cb",
+    "track": "#e9e9eb"
+  },
+  "sets": [
+    [
+      "#a39280",
+      "#d0c4b4"
+    ],
+    [
+      "#525c64",
+      "#19232c"
+    ],
+    [
+      "#e5ccae",
+      "#475163"
+    ],
+    [
+      "#2a4b71",
+      "#98acbd"
+    ],
+    [
+      "#64777f",
+      "#d8dddc"
+    ]
+  ],
+  "stills": [
+    [
+      "#efefef",
+      "#e4e4e6"
+    ],
+    [
+      "#f2efe9",
+      "#d6cbbd"
+    ],
+    [
+      "#eae8e2",
+      "#c8beb2"
+    ],
+    [
+      "#dfdbd0",
+      "#c9c2b7"
+    ],
+    [
+      "#e9e7de",
+      "#c0bbae"
+    ]
+  ],
+  "brand": {
+    "label": "",
+    "ink": "#270682",
+    "svg": ""
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius:0; box-shadow:none; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+.layer { position:absolute; }
+.tile { overflow:hidden; background:#fff; }
+.tile svg,.text svg,.brand svg { display:block; width:100%; height:100%; }
+.brand { pointer-events:none; z-index:10; }
+</style></head>
+<body><main id="stage" aria-label="一张商品图拆成五个场景"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const stage = document.getElementById('stage');
+const C = CONFIG.colors;
+stage.style.background = C.paper;
+stage.style.color = C.ink;
+const NS = 'http://www.w3.org/2000/svg';
+
+function layer(parent = stage, className = '') {
+  const el = document.createElement('div');
+  el.className = 'layer ' + className;
+  parent.append(el);
+  return el;
+}
+function vector(parent, viewBox) {
+  const el = document.createElementNS(NS, 'svg');
+  el.setAttribute('viewBox', viewBox);
+  el.setAttribute('aria-hidden', 'true');
+  parent.append(el);
+  return el;
+}
+function box(el, x, y, width, height) {
+  Object.assign(el.style, {left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px'});
+}
+function opacity(el, value) { el.style.opacity = Math.max(0, Math.min(1, value)); }
+function textLine(parent, value, x, y, width, height, size, color = C.ink, weight = 850) {
+  const el = layer(parent, 'text');
+  box(el, x, y, width, height);
+  const svg = vector(el, '0 0 ' + width + ' ' + height);
+  const t = document.createElementNS(NS, 'text');
+  for (const [key, val] of Object.entries({x:width/2, y:height*0.5, dy:'.35em', 'text-anchor':'middle',
+    'font-size':size, 'font-weight':weight, fill:color, textLength:width, lengthAdjust:'spacingAndGlyphs'})) t.setAttribute(key, val);
+  if (weight >= 800) {
+    t.setAttribute('stroke',color);
+    t.setAttribute('stroke-width',size * .018);
+    t.setAttribute('paint-order','stroke');
+  }
+  t.textContent = value;
+  svg.append(t);
+  return el;
+}
+function mix(start, end, p) { return start + (end - start) * p; }
+// Interpolate the measured samples. Outside the measured ramp, hold its endpoint.
+function track(sample, start, values) {
+  const f = Math.min(values.length - 1, Math.max(0, sample - start));
+  const i = Math.floor(f);
+  return mix(values[i], values[Math.min(i + 1, values.length - 1)], f - i);
+}
+function place(el, cx, cy, w, h, angle = 0) {
+  box(el, cx-w/2, cy-h/2, w, h);
+  el.style.transform = 'rotate(' + angle + 'deg)';
+}
+function mark() {
+  const el = layer(stage, 'brand');
+  box(el, 775, 15, 173, 45);
+  if (CONFIG.brand.svg) {
+    el.innerHTML = CONFIG.brand.svg;
+  } else {
+    textLine(el, CONFIG.brand.label, 0, 2, 170, 40, 29, CONFIG.brand.ink);
+  }
+  el.setAttribute('aria-label', CONFIG.brand.label);
+}
+
+// A small offline set of geometric sets: studio, carriage, desk, snow and gym.
+let tileId = 0;
+function tile(parent, scene, {border = 3, radius = 12, shadow = true, product = false} = {}) {
+  const el = layer(parent, 'tile');
+  el.style.border = border + 'px solid ' + C.rim;
+  el.style.borderRadius = radius + 'px';
+  if (shadow) el.style.boxShadow = '0 8px 15px -3px rgb(0 0 0 / 17%)';
+  const k = ++tileId;
+  const palette = (product ? CONFIG.stills : CONFIG.sets)[scene];
+  const h = product ? 114 : 180;
+  const svg = vector(el, '0 0 100 ' + h);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const props = [
+    '<ellipse cx="50" cy="'+(h*.89)+'" rx="47" ry="'+(h*.067)+'" fill="#e4ddd6"/><path d="M3 '+h*.89+'q47 18 94 0v5q-47 19-94 0z" fill="#bbb3ad"/>',
+    '<path d="M5 -5h27L17 114 0 139zM72 5l20-7-13 113-8 32z" fill="#879094" opacity=".37"/><path d="M0 145l48-22 52 14v43H0z" fill="#283743"/>',
+    '<circle cx="88" cy="27" r="15" fill="#f9dcac"/><path d="M0 78l23-8 16 5 37-11 24 2v70H0z" fill="#363f51"/><path d="M0 140l100-18v58H0z" fill="#976d50"/><path d="M0 100l20-2 5 32-25 4z" fill="#b1bdc1"/>',
+    '<path d="M0 105l37-61 25 35 17-24 21 22v49H0z" fill="#6f839a"/><path d="M0 111l37-65 11 16-12-5-18 34-6 7z" fill="#d4dce2"/><path d="M0 118l47-23 53 19v66H0z" fill="#d2d9dd"/><path d="M0 152l78-30 22 6v39l-30 13H0z" fill="#81634c"/>',
+    '<path d="M0 51V25l100-21v27zM0 81V62l100-19v18z" fill="#c4cacc" opacity=".65"/><rect x="5" y="111" width="90" height="8" rx="4" fill="#657177"/><path d="M5 144l95-14v50H0z" fill="#a4aeb0"/>'
+  ];
+  // The still-photo variants use a single product motif and restrained layout blocks.
+  const packaging = product && scene > 0 ? '<path d="M4 11h26v3H4zm0 6h19v2H4zM4 79h22v2H4zm0 5h16v2H4z" fill="#7c756d" opacity=".66"/><circle cx="90" cy="18" r="12" fill="#dddfd4"/>' : '';
+  const bg = '<defs><linearGradient id="set'+k+'" x2=".78" y2="1"><stop stop-color="'+palette[0]+'"/><stop offset="1" stop-color="'+palette[1]+'"/></linearGradient><linearGradient id="cup'+k+'"><stop stop-color="#ddd9cf"/><stop offset=".25" stop-color="#efede3"/><stop offset=".76" stop-color="#c8c1b2"/><stop offset="1" stop-color="#a69e92"/></linearGradient><linearGradient id="lid'+k+'"><stop stop-color="#67605a"/><stop offset=".26" stop-color="#d7d4cc"/><stop offset=".6" stop-color="#99948a"/><stop offset="1" stop-color="#58534c"/></linearGradient></defs>';
+  const scale = product ? .73 : (scene === 4 ? 1.06 : .96);
+  const left = (product && scene ? [50,67,52,60,53][scene] : 50) - 20*scale;
+  const top = product ? 15 : [39,44,49,44,46][scene];
+  const pose = product ? [0,0,0,0,-15][scene] : [0,-4,0,0,0][scene];
+  svg.innerHTML = bg + '<rect width="100" height="'+h+'" fill="url(#set'+k+')"/>' + (product ? packaging : props[scene]) +
+    '<g transform="translate('+left+' '+top+') rotate('+pose+' 20 58) scale('+scale+')"><ellipse cx="21" cy="118" rx="25" ry="3" fill="#514b45" opacity=".15"/><path d="M0 24q0-4 4-4h32q4 0 4 4l-2 87q0 6-7 7H9q-7-1-7-7z" fill="url(#cup'+k+')"/><rect x="2" y="0" width="36" height="25" rx="6" fill="url(#lid'+k+')"/><rect x="2" y="21" width="36" height="3" rx="1.5" fill="#554f47"/><rect x="14" y="5" width="13" height="12" rx="3.5" fill="#544f49"/><rect x="16" y="6" width="9" height="8" rx="2" fill="#363331"/></g>';
+  return el;
+}
+
+const rootCard = tile(stage,0,{product:true,border:4,radius:14});
+rootCard.setAttribute('aria-label',CONFIG.copy.source);
+const lines = layer();
+box(lines,0,0,960,540);
+const svg = vector(lines,'0 0 960 540');
+svg.style.width = '960px';
+const flights = [
+  {start:311, travel:[0,.57,.833,.948,.987,1]},
+  {start:313.8, first:314, travel:[.385,.771,.924,.978,.995,1]},
+  {start:315.8, first:316, travel:[.14,.654,.88,.961,.989,1]},
+  {start:318.5, first:319, travel:[.488,.817,.937,.985,.995,1]},
+  {start:320.7, first:321, travel:[.268,.72,.905,.97,.994,1]}
+];
+const children = flights.map((flight,i) => {
+  const x = 222.5 + 128.75*i;
+  const direction = Math.sign(x-480), arm = Math.min(78,Math.abs(x-480)/2);
+  const line = document.createElementNS(NS,'path');
+  const d = i===2 ? 'M480 226V257' :
+    'M480 226Q480 240 '+(480+direction*arm)+' 240H'+(x-direction*arm)+'Q'+x+' 240 '+x+' 257';
+  for (const [k,v] of Object.entries({d,fill:'none',stroke:C.wire,'stroke-width':1.45,pathLength:1,'stroke-dasharray':1})) line.setAttribute(k,v);
+  svg.append(line);
+  const card = tile(stage,i,{border:0,radius:10,shadow:false});
+  card.setAttribute('aria-label',CONFIG.copy.scenes[i]);
+  return {...flight,x,line,card};
+});
+function render(s) {
+  const intro = track(s,302,[0,.42,.90,.985,1]);
+  place(rootCard,480,150+17*(1-intro),150*mix(.88,1,intro),150*mix(.88,1,intro));
+  opacity(rootCard,intro);
+  const focus = track(s,349,[0,.56,.85,.954,.994,1])*(1-track(s,366,[0,.76,1]));
+  children.forEach(({start,first = start,travel,x,line,card},i) => {
+    const t = s-start;
+    const p = s < first ? (first === start ? 0 : travel[0]*Math.max(0,t)/(first-start)) : track(s,first,travel);
+    const selected = i===1 ? focus : 0;
+    const w = mix(142,99,p)+20*selected, h = mix(142,182,p)+31*selected;
+    place(card,mix(480,x,p),mix(150,355,p)-20*selected,w,h);
+    card.style.borderWidth = (4*selected)+'px';
+    card.style.boxShadow = selected>0 ? '0 '+(13*selected)+'px '+(28*selected)+'px rgb(0 0 0 / '+(.29*selected)+')' : 'none';
+    opacity(card,(t<0?0:1)*(i===1?1:1-.40*focus));
+    line.setAttribute('stroke-dashoffset',1-p);
+    line.setAttribute('stroke',i===1 && selected>.15 ? C.ink : C.wire);
+    line.setAttribute('stroke-width',1.45+1.3*selected);
+    opacity(line,i===1?1:1-.54*focus);
+  });
+}
+
+mark();
+DemoShell.register(({ speed }) => {
+  const clock = { sample: 302 };
+  render(clock.sample);
+  return gsap.timeline().timeScale(speed).to(clock, {
+    sample: 368, duration: (368 - 302) / 15, ease: 'none',
+    onUpdate: () => render(clock.sample)
+  });
+});
+</script></body></html>

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>和解明细逐行弹出与诉讼总账</title>
+<script>
+const CONFIG = {
+  "total": "8650",
+  "unit": "万",
+  "currency": "$",
+  "totalTitle": "诉 讼",
+  "totalEnglish": "L a w s u i t",
+  "report": [
+    "2025",
+    "特朗普个人收入报告",
+    "Trump Personal Income Report"
+  ],
+  "claims": [
+    {
+      "name": "YouTube",
+      "mark": "play",
+      "value": "2200",
+      "booked": "22,000,000.00",
+      "brand": "#ed080b"
+    },
+    {
+      "name": "Meta",
+      "mark": "loop",
+      "value": "2400",
+      "booked": "24,500,000.00",
+      "brand": "#097af0"
+    },
+    {
+      "name": "CBS",
+      "mark": "eye",
+      "value": "1600",
+      "booked": "16,000,000.00",
+      "brand": "#0071db"
+    },
+    {
+      "name": "abc",
+      "mark": "disc",
+      "value": "1600",
+      "booked": "16,000,000.00",
+      "brand": "#c90029"
+    },
+    {
+      "name": "X",
+      "mark": "square",
+      "value": "800",
+      "booked": "8,000,000.00",
+      "brand": "#100d10"
+    }
+  ],
+  "colors": {
+    "paper": "#fdfdfd",
+    "grid": "#242424",
+    "type": "#151593",
+    "section": "#04eff4",
+    "pill": "#fad3d2",
+    "edge": "#c49e9d",
+    "red": "#d73530",
+    "highlight": "#fc858a",
+    "lead": "#ee777b",
+    "chevron": "#f7a8a9",
+    "unit": "#ba8283",
+    "ink": "#16151a",
+    "metal": [
+      "#f6edce",
+      "#a69b83",
+      "#635a4b",
+      "#c6bba3"
+    ],
+    "sky": "#202d35",
+    "stone": "#272827",
+    "lawn": "#302f23"
+  },
+  "ledger": {
+    "notes": [
+      [
+        "Value not readily ascertainable"
+      ],
+      [
+        "Entertainment Partners",
+        "Residual income earned from movies/television",
+        "Individual programs generated less than $200 of",
+        "income (Zoolander, The Nanny, Sex & the City)",
+        "Value not readily ascertainable"
+      ],
+      [
+        "Settlements"
+      ],
+      [
+        "Donald J. Trump, et al. v Twitter, Inc and Jack Dorsey;",
+        "X Corp."
+      ],
+      [
+        "Donald J. Trump v. American Broadcasting",
+        "Companies, Inc. ABC News, Inc and George",
+        "Stephanopoulos; Source: American Broadcasting",
+        "Companies, Inc. (net proceeds paid to The",
+        "Donald J. Trump Presidential Library Foundation,"
+      ],
+      [
+        "Donald J. Trump v. CBS Broadcasting Inc. and CBS",
+        "Interactive; Source: All defendants (net proceeds",
+        "paid to The Donald J. Trump Presidential Library"
+      ],
+      [
+        "Donald J. Trump, et al. v. Meta Platforms, Inc., et al;",
+        "Source: Meta Platforms, Inc. (net proceeds paid to The",
+        "Donald J. Trump Presidential Library Foundation, Inc.)"
+      ],
+      [
+        "Donald J. Trump, et al. v Youtube, LLC and Sundar",
+        "Pichai; Source: Alphabet, Inc. (proceeds paid to The",
+        "National Trust for the National Mall)"
+      ],
+      [
+        "As set forth on Exhibit A to Part 2, Pages",
+        "Registered individual trademark and",
+        "Value not readily ascertainable.*"
+      ]
+    ],
+    "location": "Location: Burbank, CA",
+    "trademarks": "Trademarks and copyright (see Exhibit A)",
+    "settled": "Settlement",
+    "na": "N/A",
+    "date": "Dissolved: 11/17/2025",
+    "minor": "None (or less than $1,001)",
+    "range": "$201 to $1,000"
+  },
+  "symbols": {
+    "presenter": "presenter",
+    "bubble": "bubble",
+    "official": "official"
+  },
+  "art": {
+    "books": [
+      "#737572",
+      "#9a929d",
+      "#62565e",
+      "#777e91",
+      "#b0a8a7"
+    ],
+    "frame": "#bdbcc1",
+    "shelf": "#4d4e52",
+    "lower": "#393537",
+    "hair": "#29252d",
+    "blouse": "#ece9f2",
+    "seam": "#c8c4d3",
+    "skin": "#e2b9a7",
+    "contour": "#b58879",
+    "lip": "#aa635f",
+    "rim": "#878386"
+  },
+  "portrait": {
+    "suit": "#24262d",
+    "skin": "#c1a393",
+    "hair": "#c6b59f",
+    "shade": "#85736b",
+    "shirt": "#eae5df",
+    "tie": "#873c39"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius:0; background:#101014; box-shadow:none }
+#scene { display:block; width:100%; height:100%; font-family:"PingFang SC","Helvetica Neue",sans-serif }
+</style>
+</head>
+<body>
+<main id="stage"><svg id="scene" viewBox="0 0 960 540" role="img" aria-label="和解明细逐行弹出与诉讼总账"></svg></main>
+<script src="../_lib/gsap.min.js"></script>
+<script src="../_lib/demo-shell.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const clamp = (value, lo=0, hi=1) => Math.min(hi, Math.max(lo, value));
+const segment = (frame, a, b) => clamp((frame-a)/(b-a));
+const mix = (a,b,p) => a+(b-a)*p;
+// Linear interpolation between measured 15 Hz poses. Cuts use a discrete frame test.
+function sample(frame, poses) {
+  if (frame <= poses[0][0]) return poses[0].slice(1);
+  for (let i=1; i<poses.length; i++) {
+    const a=poses[i-1], b=poses[i];
+    if (frame <= b[0]) return b.slice(1).map((v,j)=>mix(a[j+1],v,segment(frame,a[0],b[0])));
+  }
+  return poses.at(-1).slice(1);
+}
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function txt(x,y,value,size,attrs='') {
+  return `<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${esc(value)}</text>`;
+}
+const rect = (x,y,w,h,fill,r=0,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${attrs}/>`;
+const group = (id,inside,attrs='')=>`<g id="${id}" ${attrs}>${inside}</g>`;
+const use = (id,x,y,w,h)=>`<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const attr = (id,name,value)=>el(id).setAttribute(name,value);
+const pose = (id,x,y,sx=1,sy=sx)=>attr(id,'transform',`translate(${x} ${y}) scale(${sx} ${sy})`);
+const visible = (id,on)=>el(id).style.display=on?'':'none';
+const alpha = (id,value)=>attr(id,'opacity',clamp(value));
+// All footage substitutes share a replaceable vector palette and symbol interface.
+function studioSymbols() {
+  const c=CONFIG.art;
+  const books=Array.from({length:6},(_,k)=> {
+    const x=12+k*162;
+    const spines=Array.from({length:9},(_,j)=>{
+      const h=60+(j*29+k*17)%66;
+      return rect(x+8+j*14,205-h,10+j%3,h,c.books[(j*3+k)%c.books.length],1);
+    }).join('');
+    return rect(x,0,144,219,c.shelf)+spines+rect(x,215,144,22,c.frame);
+  }).join('');
+  return `<symbol id="room" viewBox="0 0 960 540">
+    ${rect(0,0,960,540,c.frame)}${books}${rect(0,249,960,148,c.lower)}${rect(0,407,960,133,c.frame)}
+    ${rect(24,341,125,46,c.shelf,13)}${rect(781,335,70,50,c.frame,10)}${rect(865,342,51,44,c.frame,7)}
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 460 540">
+    <path fill="${c.hair}" d="M106 307Q120 267 119 167Q116 22 225 18Q338 13 344 159L350 250Q350 293 382 326Q335 362 268 346L123 344Z"/>
+    <path fill="${c.blouse}" d="M145 286L192 267H266L324 290Q385 307 413 394L453 540H10L51 393Q77 311 145 286Z"/>
+    <path fill="${c.skin}" d="M192 215H265V276Q232 323 193 276Z"/>
+    <path fill="${c.skin}" d="M146 133Q142 57 220 55Q310 53 316 145L307 200Q284 251 235 268Q184 261 156 216Z"/>
+    <path fill="${c.hair}" d="M139 171Q110 22 227 20Q334 12 327 164Q315 84 216 58Q184 104 148 114Z"/>
+    <g fill="none" stroke="${c.hair}" stroke-width="4.2" stroke-linecap="round"><path d="M165 134Q183 124 202 133M252 132Q273 123 291 132"/><path d="M166 151Q181 140 201 151M252 151Q271 139 291 150" stroke-width="3"/></g>
+    <g fill="${c.hair}"><ellipse cx="186" cy="151" rx="5" ry="6"/><ellipse cx="272" cy="151" rx="5" ry="6"/></g>
+    <path d="M225 155L220 178Q226 184 235 180" fill="none" stroke="${c.contour}" stroke-width="2"/>
+    <path d="M205 206Q223 202 230 204Q241 201 253 205Q233 219 214 213Z" fill="${c.lip}"/>
+    <path d="M173 276L221 305L203 327L154 288M281 273L230 305L248 328L302 289M225 308V540" stroke="${c.seam}" fill="none" stroke-width="3"/>
+    <g fill="${c.seam}"><circle cx="233" cy="350" r="3"/><circle cx="233" cy="393" r="3"/><circle cx="233" cy="436" r="3"/><circle cx="233" cy="479" r="3"/></g>
+    </symbol>
+    <symbol id="presenter" viewBox="0 0 960 540">${use('room',0,0,960,540)}${use('speaker',208,9,531,624)}</symbol>
+    <symbol id="bubble" viewBox="0 0 180 180"><defs><clipPath id="roundCrop"><circle cx="90" cy="90" r="88"/></clipPath></defs><g clip-path="url(#roundCrop)">${use('room',-80,-20,365,205)}${use('speaker',-2,1,189,222)}</g><circle cx="90" cy="90" r="88" fill="none" stroke="${c.rim}" stroke-width="1.5"/></symbol>`;
+}
+function portraitSymbol() {
+  const c=CONFIG.portrait;
+  return `<symbol id="official" viewBox="0 0 250 360">
+    <path fill="${c.suit}" d="M0 360Q3 298 79 271L115 249H198L235 282L250 306V360Z"/>
+    <path fill="${c.shirt}" d="M91 265L139 283L199 254L181 360H156Z"/><path fill="${c.tie}" d="M146 281L165 279L174 293L160 302L179 360H146L151 299Z"/>
+    <path fill="${c.skin}" d="M75 122Q76 50 146 48Q210 44 230 102L234 198Q227 242 192 263Q164 281 136 267Q91 251 82 211Q52 199 63 158Z"/>
+    <path fill="${c.hair}" d="M64 165Q44 112 73 69Q91 31 154 24Q204 21 226 36L247 18Q251 58 222 79Q194 97 153 96L107 111L90 151L84 183Z"/>
+    <path fill="none" stroke="${c.shade}" stroke-width="5" d="M105 141Q124 136 142 145M179 144Q201 132 220 137M164 150L158 184Q168 193 180 185"/>
+    <path fill="${c.suit}" d="M108 151Q125 146 140 152Q124 159 108 151M182 150Q203 144 218 146Q202 154 182 150"/>
+    <path fill="none" stroke="${c.shade}" stroke-width="4" d="M144 219Q168 210 193 215M150 238Q174 244 189 235"/>
+    </symbol>`;
+}
+const duration=8, C=CONFIG.colors, L=CONFIG.ledger;
+const center='text-anchor="middle"', bold='font-weight="700"';
+function brand(index) {
+  const {mark,name,brand}=CONFIG.claims[index];
+  if (mark==='play' && name==='YouTube') return txt(-150,13,'You',34,bold+' textLength="49" lengthAdjust="spacingAndGlyphs"')+rect(-98,-23,75,47,brand,9)+txt(-60,12,'Tube',32,center+' '+bold+' fill="white" textLength="62" lengthAdjust="spacingAndGlyphs"');
+  if (mark==='loop') return `<path d="M-158 12C-187 32 -175 -44 -153 -5C-144 10 -133 26 -130 10C-127 -12 -140 -32 -154 -6L-164 10" fill="none" stroke="${brand}" stroke-width="5"/>`+txt(-124,13,name,36,bold+' textLength="98" lengthAdjust="spacingAndGlyphs"');
+  if (mark==='eye') return `<g fill="${brand}"><ellipse cx="-148" cy="0" rx="18" ry="14"/><path fill="white" d="M-165 0Q-148 -19 -131 0Q-148 19 -165 0"/><circle cx="-148" r="10"/></g>`+txt(-128,14,name,40,bold+` fill="${brand}" textLength="84" lengthAdjust="spacingAndGlyphs"`);
+  if (mark==='disc'||mark==='square') return (mark==='disc'?`<ellipse cx="-124" cy="0" rx="40" ry="36" fill="${brand}"/>`:rect(-163,-31,76,62,brand))+txt(-125,11,name,37,center+' '+bold+` fill="${mark==='disc'?C.ink:'white'}" textLength="${mark==='disc'?66:43}" lengthAdjust="spacingAndGlyphs"`);
+  return txt(-91,10,name,31,center+' '+bold);
+}
+function pill(i) {
+  const entry=CONFIG.claims[i],narrow=i>=2;
+  return group('pill'+i,`<path id="face${i}" fill="${C.pill}" stroke="${C.edge}" stroke-width="1"/>`+group('print'+i,brand(i)+txt(narrow?-27:-17,13,'❯❯',22,`fill="${C.chevron}"`)+txt(34,11,CONFIG.currency,27,`fill="${C.unit}" font-weight="700"`)+txt(64,17,entry.value,48,`font-family="Helvetica Neue,Arial,sans-serif" font-style="italic" font-weight="700" fill="${C.red}" textLength="${entry.value.length*22}" lengthAdjust="spacingAndGlyphs"`)+txt(entry.value.length===3?148:163,10,CONFIG.unit,24,`fill="${C.unit}" font-weight="700"`)));
+}
+// Row boundaries and intersecting column lines from the undistorted horizontal rules.
+// At 3.80 s the virtual camera changes pitch within two sample intervals.
+const ledgerPoses=[
+ [7,[10,62,75,98,176,227,267,308,352,370,390,408,427,460,516],[242,487,521,660,747,886],[-.164,-.014,.006,.094,.148,.233]],
+ [56,[17,69,82,105,184,235,275,317,361,379,400,418,437,471,527],[242,487,521,660,747,886],[-.164,-.014,.006,.094,.148,.233]],
+ [57,[14,84,101,130,226,285,330,376,422,440,460,479,498,530,580],[190,489,531,701,808,980],[-.072,-.031,-.03,-.007,.01,.026]],
+ [58,[11,107,129,165,277,338,382,425,464,480,497,511,527,551,592],[118,489,540,752,884,1094],[.093,-.063,-.081,-.171,-.229,-.32]],
+ [59,[14,116,140,177,288,347,388,427,463,477,492,505,518,542,580],[117,496,548,764,899,1112],[.159,-.062,-.092,-.222,-.303,-.43]],
+ [97,[68,164,186,222,326,382,421,458,493,506,521,533,546,569,606],[117,496,548,764,899,1112],[.159,-.062,-.092,-.222,-.303,-.43]]
+].map(([f,...v])=>[f,...v.flat()]);
+const entries=[9,30,57.7,68.5,78.7];
+function ledger(f) {
+  const values=sample(f,ledgerPoses), y=[-100,...values.slice(0,15),650], intercept=values.slice(15,21), slope=values.slice(21);
+  const col=(i,h)=>intercept[i]+slope[i]*h;
+  let ink='',lines='',marks='',leads='';
+  for (let j=0;j<y.length-1;j++) {
+    const top=y[j],bottom=y[j+1],h=bottom-top,mid=(top+bottom)/2;
+    if(j===10) marks+=rect(0,top,960,h,C.section);
+    lines+=`<path d="M0 ${bottom}H960"/>`;
+    const ci=7-j;
+    if (ci>=0&&ci<5) {
+      const intensity=segment(f,entries[ci],entries[ci]+2);
+      const left=col(4,mid)+4,right=col(5,mid)-4;
+      marks+=`<g opacity="${intensity}"><path fill="${C.highlight}" d="M${col(4,top)+4} ${top+4}H${col(5,top)-4}L${col(5,bottom)-4} ${bottom-3}H${col(4,bottom)+4}Z"/>${rect(Math.max(-38,col(0,top)-177),top+2,ci===4?176:85,Math.min(19,h*.35),C.highlight,2)}</g>`;
+      leads+=`<g id="lead${ci}" data-left="${Math.max(0,col(0,top)-95)}" data-y="${top+7}" data-right="${left}" data-mid="${mid}" opacity="${intensity}"></g>`;
+      ink+=txt(left+4,mid+4,CONFIG.currency,13)+txt(right-3,mid+4,CONFIG.claims[ci].booked,12,'text-anchor="end"');
+    }
+    const ls=L.notes[j] || (j>10?['Managing Member LLC']:[]);
+    const leading=Math.min(h/Math.max(1,ls.length),15), point=clamp(leading*.90,9,15);
+    ls.forEach((s,k)=>ink+=txt(col(0,top+(k+.8)*leading)-8,top+(k+.83)*leading,s,point,'text-anchor="end" font-style="italic"'));
+    if(j===1||j===8||j>10) ink+=txt(col(0,mid)+6,mid+4,j===1?L.location:j===8?L.trademarks:L.date,13);
+    if(j!==2&&j!==9&&j!==10){
+      ink+=txt(col(1,mid)+8,mid+4,L.na,12)+txt(col(3,mid)+6,mid+4,ci>=0&&ci<5?L.settled:L.na,12);
+      if(ci<0||ci>4) ink+=txt(col(4,mid)+5,mid+4,j>10?L.minor:L.range,12);
+      if(j>10) ink+=txt(col(2,mid)+6,mid+4,L.minor,11);
+    }
+  }
+  slope.forEach((s,i)=>lines+=`<path d="M${col(i,-100)} -100L${col(i,650)} 650"/>`);
+  return marks+`<g fill="none" stroke="${C.grid}" stroke-width="1">${lines}</g><g font-family="Arial,sans-serif" fill="${C.type}">${ink}</g>`+leads;
+}
+// Each row stores top Y, bottom Y, and left/right corners on both edges.
+const faces=[
+ [[7,277,361,306,694,298,702],[56,286,370,306,695,298,702],[57,342,430,284,708,281,706],[58,393,471,275,693,280,680],[59,398,470,292,684,296,670],[97,431,499,294,676,300,662]],
+ [[30,187,266,304,693,297,701],[56,191,271,304,693,296,700],[57,234,325,280,717,275,717],[58,285,377,259,721,262,706],[59,296,383,274,715,280,697],[97,334,417,277,705,283,689]],
+ [[58,174,262,285,683,290,667],[59,191,273,295,686,300,670],[97,234,313,297,677,302,663]],
+ [[69,92,186,300,661,304,645],[97,129,219,302,655,306,640]],
+ [[79,-18,76,324,638,328,627],[97,10,100,326,636,328,624]]
+];
+function drawPills(f) {
+  faces.forEach((track,i)=>{
+    const [t,b,l,r,bl,br]=sample(f,track), mid=(t+b)/2, x=(l+r+bl+br)/4;
+    const p=segment(f,entries[i],entries[i]+2);
+    attr('face'+i,'d',`M${l+5} ${t}H${r-5}Q${r} ${t} ${r} ${t+5}L${br} ${b-5}Q${br} ${b} ${br-5} ${b}H${bl+5}Q${bl} ${b} ${bl} ${b-5}L${l} ${t+5}Q${l} ${t} ${l+5} ${t}Z`);
+    pose('print'+i,x,mid,((r-l)+(br-bl))/800,(b-t)/84);alpha('pill'+i,p);
+    const line=el('lead'+i),{left,y,right,mid:amountY}=line.dataset;
+    line.innerHTML=`<path fill="${C.lead}" d="M${left} ${y}L${l-4} ${mid-3}Q${l+2} ${mid} ${l-4} ${mid+3}ZM${right} ${amountY}L${br+3} ${mid-3}L${br+3} ${mid+4}Z"/>`;
+  });
+}
+function estate(){
+  let buildings='';
+  for (const [x,y,w,h] of [[-20,320,265,198],[160,313,254,195],[397,208,159,302],[515,320,303,188],[452,117,127,391]]) {
+    buildings+=rect(x,y,w,h,C.stone)+`<path fill="#14191c" d="M${x-11} ${y+4}l${w/2+11} -38l${w/2+11} 38Z"/>`;
+    for(let a=0;a<Math.floor(w/22);a++)for(let b=0;b<Math.floor(h/47);b++)buildings+=rect(x+a*21+6,y+b*46+9,10,22,'#14191b',3);
+  }
+  return rect(0,0,960,540,C.sky)+buildings+rect(0,505,960,35,C.lawn)+rect(0,65,960,382,'#06090b',0,'opacity=".53"')+'<path d="M0 65H960M0 446H960" stroke="#6b6a5e" opacity=".5"/>';
+}
+const metal=C.metal, report=CONFIG.report;
+el('scene').innerHTML=`<defs>${studioSymbols()}${portraitSymbol()}<mask id="develop" maskUnits="userSpaceOnUse" x="165" y="175" width="402" height="165"><rect x="165" y="175" width="402" height="165" fill="white" filter="url(#grainReveal)"/></mask>
+<filter id="grainReveal" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".059" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="grainR" type="linear" slope="6"/><feFuncG id="grainG" type="linear" slope="6"/><feFuncB id="grainB" type="linear" slope="6"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter><linearGradient id="metal" x2=".3" y2="1"><stop stop-color="${metal[0]}"/><stop offset=".36" stop-color="${metal[1]}"/><stop offset=".65" stop-color="${metal[2]}"/><stop offset="1" stop-color="${metal[3]}"/></linearGradient></defs>`+
+group('opening',use(CONFIG.symbols.presenter,0,0,960,540))+
+group('accounts',rect(0,0,960,540,C.paper)+group('ledger','')+CONFIG.claims.map((_,i)=>pill(i)).join('')+group('badge',rect(688,27,287,59,'#eff0f2',5,'stroke="#c5c6cc"')+rect(693,31,277,51,'#dfe3e8',3)+txt(793,42,report[0],9,center)+txt(794,64,report[1],20,center+' '+bold)+txt(794,76,report[2],7,center+' letter-spacing="1"')+use(CONFIG.symbols.official,870,11,97,73)))+
+group('sum',estate()+use(CONFIG.symbols.official,579,-174,682,892)+`<g fill="url(#metal)" stroke="#a39e8d" stroke-width=".7">${txt(366,145,CONFIG.totalTitle,47,center)}${txt(118,278,CONFIG.currency,52,center)}${txt(620,278,CONFIG.unit,50,center)}${group('amount',txt(371,325,CONFIG.total,197,center+' font-family="Times New Roman,serif" font-weight="700" fill="#4d4438" stroke="#5d5343" stroke-width="2" textLength="381" lengthAdjust="spacingAndGlyphs"')+txt(368,322,CONFIG.total,197,center+' font-family="Times New Roman,serif" font-weight="700" stroke="#d2c3a8" stroke-width="1.1" textLength="381" lengthAdjust="spacingAndGlyphs"'))}${txt(363,395,CONFIG.totalEnglish,23,center)}</g>`)+group('host',use(CONFIG.symbols.bubble,22,352,162,162));
+let previousLedger=-1;
+function renderAt(seconds) {
+  const f=Math.round(clamp(seconds,0,duration)*15*1e4)/1e4, opening=f<7, table=f>=7&&f<98;
+  visible('opening',opening);visible('accounts',table);visible('sum',f>=98);visible('host',!opening);
+  if(table) {
+    const tick=Math.floor(f+.00001);
+    if(tick!==previousLedger){el('ledger').innerHTML=ledger(tick);previousLedger=tick;}
+    drawPills(f);
+    const slide=sample(f,[[12,290],[14,117],[16,39],[19,0]])[0];
+    pose('badge',slide,0);
+  } else if(f>=98) {
+    const light=sample(f,[[98,0],[99,.13],[100,.32],[101,.57],[102,.83],[103,1]])[0];
+    attr('amount','mask',light<1?'url(#develop)':'none');
+    for(const channel of ['R','G','B'])attr('grain'+channel,'intercept',-3.7+2.3*light);
+    alpha('amount',light===0?0:Math.min(1,light*2.6));
+  }
+}
+
+window.renderAt = renderAt;
+DemoShell.register(({speed}) => {
+  const clock={seconds:0};
+  renderAt(0);
+  const timeline=gsap.timeline();
+  timeline.to(clock,{seconds:duration,duration,ease:"none",onUpdate:()=>renderAt(clock.seconds)});
+  return timeline.timeScale(speed);
+});
+</script>
+</body>
+</html>

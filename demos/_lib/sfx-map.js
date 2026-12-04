@@ -1,0 +1,1 @@
+window.SFX_MAP = {};

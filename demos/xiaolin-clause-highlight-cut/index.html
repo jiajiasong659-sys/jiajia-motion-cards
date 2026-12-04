@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三份公告的共同条款</title>
+<script>
+const CONFIG = {
+  "symbols": {
+    "presenter": "presenter",
+    "green": "chip-partnership",
+    "cloud": "cloud-partnership",
+    "pink": "stairs"
+  },
+  "colors": {
+    "white": "#fdfdfd",
+    "paper": "#f9f6f5",
+    "ink": "#1e1b1c",
+    "pink": "#c56d8a",
+    "green": [
+      "#2799af",
+      "#65df95",
+      "#53cb39",
+      "#27ab48"
+    ],
+    "orange": "#ff9900",
+    "mask": "#101010",
+    "glass": [
+      "#505050",
+      "#424242"
+    ],
+    "chalk": "#d2d2d2"
+  },
+  "nav": [
+    [
+      "OpenAI",
+      "研究",
+      "产品",
+      "企业",
+      "开发人员",
+      "公司",
+      "基金会"
+    ],
+    [
+      "ANTHROPIC",
+      "研究",
+      "政策",
+      "承诺 ﹀",
+      "学习 ﹀",
+      "消息"
+    ]
+  ],
+  "buttons": [
+    "登录 ﹀",
+    "试用 ChatGPT ↗",
+    "试试克劳德　 ﹀"
+  ],
+  "category": [
+    "公司",
+    "公告"
+  ],
+  "dates": [
+    "2025年9月22日",
+    "2023年9月25日",
+    "2026年4月6日"
+  ],
+  "titles": [
+    [
+      "OpenAI 与英伟达宣布达成战略",
+      "合作伙伴关系，计划使用英伟",
+      "达系统部署 10 吉瓦 AI 数据中心"
+    ],
+    [
+      "借助亚马逊扩大更安全的人工智能的获取途径"
+    ],
+    [
+      "Anthropic扩大与谷歌和博通的合作，",
+      "共同开发数吉瓦的下一代计算能力。"
+    ]
+  ],
+  "brands": [
+    "OpenAI",
+    "NVIDIA",
+    "amazon",
+    "ANTHROPIC"
+  ],
+  "phrase": "承诺最多",
+  "dots": "·",
+  "amount": "亿美元",
+  "english": "Intends to invest up to",
+  "art": {
+    "books": [
+      "#737572",
+      "#9a929d",
+      "#62565e",
+      "#777e91",
+      "#b0a8a7"
+    ],
+    "frame": "#bdbcc1",
+    "shelf": "#4d4e52",
+    "lower": "#393537",
+    "hair": "#29252d",
+    "blouse": "#ece9f2",
+    "seam": "#c8c4d3",
+    "skin": "#e2b9a7",
+    "contour": "#b58879",
+    "lip": "#aa635f",
+    "rim": "#f3d77b"
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { background: #101010; border-radius: 0; box-shadow: none }
+#stage > svg,#board { position:absolute; inset:0; overflow:hidden }
+svg text { font-family: "PingFang SC", Arial, sans-serif }
+#board { width:1750px;height:930px;transform-origin:0 0;overflow:visible; }
+</style></head><body>
+<main id="stage" aria-label="三份公告的共同条款"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const stage = document.querySelector('#stage');
+const el = id => document.getElementById(id);
+const clamp = (v,lo=0,hi=1) => Math.min(hi,Math.max(lo,v));
+const mix = (a,b,p) => a+(b-a)*p;
+function sample(frame, keys) {
+  if (frame<=keys[0][0]) return keys[0].slice(1);
+  for (let i=1;i<keys.length;i++) {
+    const a=keys[i-1], b=keys[i];
+    if (frame<=b[0]) return b.slice(1).map((v,j)=>mix(a[j+1],v,(frame-a[0])/(b[0]-a[0])));
+  }
+  return keys.at(-1).slice(1);
+}
+const esc = v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const rect=(x,y,w,h,fill,r=0,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${attrs}/>`;
+const txt=(x,y,v,size,attrs='')=>`<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${esc(v)}</text>`;
+const path=(d,fill,attrs='')=>`<path d="${d}" fill="${fill}" ${attrs}/>`;
+const use=(id,x,y,w,h)=>`<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const group=(id,body,attrs='')=>`<g id="${id}" ${attrs}>${body}</g>`;
+const svg=(body)=>`<svg viewBox="0 0 960 540" width="960" height="540">${body}</svg>`;
+const attr=(id,k,v)=>el(id).setAttribute(k,v);
+const show=(id,on)=>el(id).setAttribute('display',on?'inline':'none');
+const palette=CONFIG.colors;
+const centered='text-anchor="middle"';
+function gradient(id,colors,x2=1,y2=1) {
+  return `<linearGradient id="${id}" x2="${x2*100}%" y2="${y2*100}%">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+
+function studioSymbols() {
+  const c=CONFIG.art;
+  const books=Array.from({length:6},(_,k)=> {
+    const x=12+k*162;
+    const spines=Array.from({length:9},(_,j)=>{
+      const h=60+(j*29+k*17)%66;
+      return rect(x+8+j*14,205-h,10+j%3,h,c.books[(j*3+k)%c.books.length],1);
+    }).join('');
+    return rect(x,0,144,219,c.shelf)+spines+rect(x,215,144,22,c.frame);
+  }).join('');
+  return `<symbol id="room" viewBox="0 0 960 540">
+    ${rect(0,0,960,540,c.frame)}${books}${rect(0,249,960,148,c.lower)}${rect(0,407,960,133,c.frame)}
+    ${rect(24,341,125,46,c.shelf,13)}${rect(781,335,70,50,c.frame,10)}${rect(865,342,51,44,c.frame,7)}
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 460 540">
+    <path fill="${c.hair}" d="M106 307Q120 267 119 167Q116 22 225 18Q338 13 344 159L350 250Q350 293 382 326Q335 362 268 346L123 344Z"/>
+    <path fill="${c.blouse}" d="M145 286L192 267H266L324 290Q385 307 413 394L453 540H10L51 393Q77 311 145 286Z"/>
+    <path fill="${c.skin}" d="M192 215H265V276Q232 323 193 276Z"/>
+    <path fill="${c.skin}" d="M146 133Q142 57 220 55Q310 53 316 145L307 200Q284 251 235 268Q184 261 156 216Z"/>
+    <path fill="${c.hair}" d="M139 171Q110 22 227 20Q334 12 327 164Q315 84 216 58Q184 104 148 114Z"/>
+    <g fill="none" stroke="${c.hair}" stroke-width="4.2" stroke-linecap="round"><path d="M165 134Q183 124 202 133M252 132Q273 123 291 132"/><path d="M166 151Q181 140 201 151M252 151Q271 139 291 150" stroke-width="3"/></g>
+    <g fill="${c.hair}"><ellipse cx="186" cy="151" rx="5" ry="6"/><ellipse cx="272" cy="151" rx="5" ry="6"/></g>
+    <path d="M225 155L220 178Q226 184 235 180" fill="none" stroke="${c.contour}" stroke-width="2"/>
+    <path d="M205 206Q223 202 230 204Q241 201 253 205Q233 219 214 213Z" fill="${c.lip}"/>
+    <path d="M173 276L221 305L203 327L154 288M281 273L230 305L248 328L302 289M225 308V540" stroke="${c.seam}" fill="none" stroke-width="3"/>
+    <g fill="${c.seam}"><circle cx="233" cy="350" r="3"/><circle cx="233" cy="393" r="3"/><circle cx="233" cy="436" r="3"/><circle cx="233" cy="479" r="3"/></g>
+    </symbol>
+    <symbol id="presenter" viewBox="0 0 960 540">${use('room',0,0,960,540)}${use('speaker',208,9,531,624)}</symbol>
+    <symbol id="bubble" viewBox="0 0 180 180"><defs><clipPath id="roundCrop"><circle cx="90" cy="90" r="88"/></clipPath></defs><g clip-path="url(#roundCrop)">${use('room',-80,-20,365,205)}${use('speaker',-2,1,189,222)}</g><circle cx="90" cy="90" r="88" fill="none" stroke="${c.rim}" stroke-width="1.5"/></symbol>`;
+}
+
+const duration=7, C=palette, B=CONFIG.brands;
+function navigation(open) {
+  const nav=CONFIG.nav[open?0:1], y=open?52:79;
+  const xs=open?[89,145,178,211,244,292,325]:[85,584,618,651,696,743];
+  let items=nav.map((word,i)=>txt(xs[i],y,word,i===0?(open?11:14):(open?8:10),i===0?'font-weight="750"':'')).join('');
+  if (open) {
+    items+=path('M366 47a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0m4 2 3 3','none','stroke="#555" stroke-width=".9"');
+    items+=rect(735,39,48,21,'#f2f2f2',11)+txt(759,53,CONFIG.buttons[0],8,centered);
+  }
+  return items+rect(open?788:776,open?39:63,open?83:93,22,C.ink,open?12:5)+txt(open?829:822,open?53:78,CONFIG.buttons[open?1:2],open?8:10,centered+' fill="white"');
+}
+function brandLockup(left,right,color) {
+  return txt(452,388,left,26,`text-anchor="end" fill="${color}" font-weight="800"`)+
+    path('M460 360v41','none','stroke="currentColor" stroke-width="1.5"')+
+    txt(475,389,right,21,`fill="${color}" font-weight="750"`);
+}
+function page(i) {
+  const open=i===0, cloud=i===1, top=open?178:cloud?207:186;
+  const heading=CONFIG.titles[i].map((line,j)=>txt(open?480:477,top+j*(open?36:36),line,open?38:33,
+    `${centered} font-weight="${open?400:750}" textLength="${open?[481,460,487][j]:cloud?642:[548,519][j]}" lengthAdjust="spacingAndGlyphs"`)).join('');
+  let content=group('masthead'+i,navigation(open),cloud?'transform="translate(0 18)"':'')+heading;
+  if (open) content+=txt(438,126,CONFIG.dates[0]+'　'+CONFIG.category[0],8);
+  else content+=txt(477,cloud?152:134,CONFIG.category[1],9,centered+' font-weight="700"')+txt(477,cloud?240:257,CONFIG.dates[i],10,centered);
+  return group('page'+i,content+use(CONFIG.symbols[['green','cloud','pink'][i]],0,0,960,540),`fill="${C.ink}"`);
+}
+const artDefs=gradient('greenWash',C.green,1,.15)+gradient('slate',C.glass,0,1)+
+  `<radialGradient id="mint"><stop stop-color="#9bf898" stop-opacity=".65"/><stop offset="1" stop-color="#9bf898" stop-opacity="0"/></radialGradient>
+  <filter id="bloom" x="-30%" width="160%" y="-60%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+  <symbol id="chip-partnership" viewBox="0 0 960 540">${rect(156,292,649,370,'url(#greenWash)',3)}${rect(156,292,649,370,'url(#mint)',3)}
+  ${txt(458,486,B[0],35,'fill="white" text-anchor="end" font-weight="600"')}${path('M476 440v70','none','stroke="white"')}${txt(497,484,B[1],27,'fill="white" font-weight="850"')}</symbol>
+  <symbol id="cloud-partnership" viewBox="0 0 960 540">${rect(279,272,396,224,C.white,11)}${brandLockup(B[2],B[3],C.ink)}
+  ${path('M366 391q24 12 45 0m-8 0 8-1-3 6','none',`stroke="${C.orange}" stroke-width="2"`)}</symbol>
+  <symbol id="stairs" viewBox="0 0 960 540">${rect(205.5,280,543,302,C.pink,15)}
+  ${path('M426 520v-60l34-1v-36l48-2 1-36 55 1 1 133Z',C.paper)}
+  ${path('M390 512q-3-67 26-72 21-5 28 18-1-54 21-61 17-7 20 29 3-57 26-61 16-4 18 25 3-41 33-43','none',`stroke="${C.ink}" stroke-width="4" stroke-linecap="round"`)}</symbol>`;
+stage.innerHTML=svg(`<defs>${studioSymbols()}${artDefs}</defs>`+rect(0,0,960,540,C.white,0,'id="paper"')+
+  [0,1,2].map(page).join('')+group('veil',rect(0,0,960,540,C.mask))+
+  group('panel',rect(0,203.5,290,128.5,'url(#slate)',5,'id="glass" opacity=".93"')+
+    group('writing',txt(0,0,'',48,'id="glowType" filter="url(#bloom)" opacity=".55"')+txt(0,0,'',48,'id="type"')+
+      txt(5,28,CONFIG.english,11,'fill="#939393" letter-spacing="1.4"'),`fill="${C.chalk}"`))+
+  group('studio',use(CONFIG.symbols.presenter,0,0,960,540)));
+function paintFrame(seconds) {
+  const f=clamp(Math.round(seconds*15*10000)/10000,0,105), i=f<23?0:f<38?1:2, live=f<6||f>=100;
+  show('studio',live); attr('paper','fill',i===0?C.white:C.paper);
+  for (let k=0;k<3;k++) show('page'+k,!live&&i===k);
+  for (const [k,anchor] of [15,25,45].entries()) {
+    attr('page'+k,'transform',`translate(0 ${(anchor-Math.min(f,59))*.185})`);
+  }
+  const fade=sample(f,[[57,0],[58,.205],[59,.635],[60,.852],[61,.93]])[0];
+  show('veil',!live&&f>=57); attr('veil','opacity',fade);
+  show('panel',!live&&f>=58); attr('panel','opacity',clamp(fade/.93));
+  const [x,w]=sample(f,[[74,340,290],[75,334,302],[76,277,420],[77,230,517],[78,212,554],[79,207,564]]);
+  const [y]=sample(f,[[58,211],[59,212],[60,218],[61,209],[63,203.5]]);
+  attr('panel','transform',`translate(${x} ${y-203.5})`);attr('glass','width',w);
+  const length=f<59?0:f<61?1:f<62?2:f<64?3:CONFIG.phrase.length;
+  const dots=f<76?0:f<77?3:5, amount=f<77?0:f<78?1:f<79?2:3;
+  const cursor=(f<67||f>=72&&f<80)?'_':'';
+  const phrase=CONFIG.phrase.slice(0,length)+(dots?' '+Array(dots).fill(CONFIG.dots).join(' '):'')+CONFIG.amount.slice(0,amount)+cursor;
+  for(const id of ['glowType','type']) {
+    el(id).innerHTML=dots?esc(CONFIG.phrase)+`<tspan dy="-9" font-size="26"> ${esc(Array(dots).fill(CONFIG.dots).join('　'))} </tspan><tspan dy="9">${esc(CONFIG.amount.slice(0,amount)+cursor)}</tspan>`:esc(phrase);
+    attr(id,'transform','skewX(-8)');
+    attr(id,'font-weight',500);
+    attr(id,'letter-spacing',1);
+    if (dots) { attr(id,'textLength',Math.min(w-70,181+dots*30+amount*46+(cursor?22:0)));attr(id,'lengthAdjust','spacingAndGlyphs'); }
+    else { el(id).removeAttribute('textLength'); el(id).removeAttribute('lengthAdjust'); }
+  }
+  attr('writing','transform','translate(40 277)');
+}
+
+window.renderAt = seconds => {
+  const time = clamp(seconds, 0, duration);
+  DemoShell.seek(time);
+  paintFrame(time);
+};
+DemoShell.register(({ speed }) => {
+  const clock = { seconds: 0 };
+  paintFrame(0);
+  return gsap.timeline({ onUpdate: () => paintFrame(clock.seconds) })
+    .to(clock, { seconds: duration, duration, ease: "none" }).timeScale(speed);
+});
+</script></body></html>

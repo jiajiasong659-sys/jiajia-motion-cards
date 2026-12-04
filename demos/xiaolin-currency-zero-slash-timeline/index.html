@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三次货币抹零与跨代换算</title>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { background:#070709; border-radius:0; box-shadow:none; font-family:"PingFang SC","Hiragino Sans GB",sans-serif; }
+#stage svg { display:block; }
+#stage[data-brand]:not([data-brand=""])::after { content:attr(data-brand); position:absolute; top:18px; right:22px; font:600 14px system-ui; color:#eee; }
+</style>
+<script>
+const CONFIG = {
+  "brand": "",
+  "seconds": 60,
+  "unit": "1",
+  "yearSuffix": "年",
+  "markets": [
+    "（官方）",
+    "（黑市）"
+  ],
+  "currencies": [
+    [
+      "美元",
+      "USD",
+      "#e6e5e1",
+      "#bcbaba",
+      "#595958"
+    ],
+    [
+      "玻利瓦尔",
+      "VEB",
+      "#f4f6c6",
+      "#bebd70",
+      "#777541"
+    ],
+    [
+      "强玻利瓦尔",
+      "VEF",
+      "#bce2d5",
+      "#69a68e",
+      "#406e63"
+    ],
+    [
+      "主权玻利瓦尔",
+      "VES",
+      "#c8ccdd",
+      "#768899",
+      "#424a5f"
+    ],
+    [
+      "数字玻利瓦尔",
+      "VED",
+      "#e596a8",
+      "#ad5369",
+      "#672639"
+    ]
+  ],
+  "badgeWidths": [102, 141, 164, 187, 165],
+  "notes": [
+    "200",
+    "20000",
+    "5000",
+    "100",
+    "1000"
+  ],
+  "rows": [
+    {
+      "year": 2003,
+      "at": 0,
+      "first": [
+        "1,600",
+        1,
+        69
+      ],
+      "rule": 455
+    },
+    {
+      "year": 2007,
+      "at": 19,
+      "first": [
+        "2,150",
+        1,
+        69
+      ],
+      "rule": 455,
+      "remove": [35, 0.66],
+      "next": [
+        "2.15",
+        2,
+        54
+      ],
+      "nextAt": 67
+    },
+    {
+      "year": 2017,
+      "at": 158,
+      "first": [
+        "10",
+        2,
+        31
+      ],
+      "rule": 530,
+      "next": [
+        "10,000",
+        2,
+        89
+      ],
+      "nextAt": 265
+    },
+    {
+      "year": 2018,
+      "at": 374,
+      "first": [
+        "4,000,000",
+        2,
+        136
+      ],
+      "rule": 530,
+      "remove": [433, 0.695],
+      "next": [
+        "40",
+        3,
+        32
+      ],
+      "nextAt": 462
+    },
+    {
+      "year": 2021,
+      "at": 638,
+      "first": [
+        "4,300,000",
+        3,
+        139
+      ],
+      "rule": 530,
+      "remove": [652, 0.79],
+      "next": [
+        "4.3",
+        4,
+        42
+      ],
+      "nextAt": 657
+    },
+    {
+      "year": 2026,
+      "at": 744,
+      "first": [
+        "325",
+        4,
+        48
+      ],
+      "rule": 530
+    }
+  ],
+  "links": [
+    [1, 7, 6],
+    [2, 146, 6],
+    [3, 359, 7],
+    [4, 637, 7],
+    [5, 736, 7]
+  ],
+  "finalSteps": [
+    [
+      [
+        "325,000,000",
+        3,
+        168
+      ],
+      798,
+      56
+    ],
+    [
+      [
+        "32,500,000,000,000",
+        2,
+        259
+      ],
+      815,
+      106
+    ],
+    [
+      [
+        "32,500,000,000,000,000",
+        1,
+        337
+      ],
+      846,
+      162
+    ]
+  ],
+  "conclusion": "(3.25亿亿)",
+  "inflationLabel": "通货膨胀率",
+  "inflation": "300,000%",
+  "rail": [
+    [0, 93.0],
+    [60, 93.0],
+    [61, 177.5],
+    [118, 177.5],
+    [119, 419.0],
+    [143, 419.0],
+    [144, 416.0],
+    [180, 214.0],
+    [193, 209.5],
+    [208, 207.5],
+    [210, 205.0],
+    [232, 199.5],
+    [233, 172.0],
+    [307, 145.5],
+    [308, 203.5],
+    [354, 190.5],
+    [355, 188.0],
+    [359, 167.5],
+    [386, 24.5],
+    [426, 11.0],
+    [638, 345.2],
+    [641, 323.5],
+    [642, 319.7],
+    [643, 308.0],
+    [662, 167.5],
+    [710, 144.5],
+    [719, 143.5],
+    [720, 138.5],
+    [748, 138.5],
+    [749, 154.5],
+    [759, 148.5],
+    [780, 140.0]
+  ],
+  "overview": [1.045, -0.35825, 59.41, 0, 0.35631, 307.917, 0, -0.00090345, 1],
+  "colors": {
+    "chalk": "#e9e8e6",
+    "arrow": "#ffffbb"
+  }
+};
+</script>
+</head>
+<body><main id="stage" aria-label="三次货币抹零与跨代换算"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const duration = CONFIG.seconds;
+const stage = document.getElementById('stage');
+const clamp = (x, lo=0, hi=1) => Math.max(lo, Math.min(hi,x));
+const mix = (a,b,p) => a+(b-a)*p;
+const ramp = (f,start,end) => clamp((f-start)/(end-start));
+function interp(f, keys) {
+  let i=1;
+  while(i<keys.length && keys[i][0]<f) i++;
+  if(i===keys.length) return keys[i-1][1];
+  const [a,v]=keys[i-1],[b,w]=keys[i];
+  return mix(v,w,ramp(f,a,b));
+}
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const color = (a,b,p) => 'rgb('+[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),p))).join(',')+')';
+const rect = (x,y,w,h,fill,r=0,extra='') => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+extra+'/>';
+const path = (d,fill,extra='') => '<path d="'+d+'" fill="'+fill+'" '+extra+'/>';
+const group = (content,tf='',opacity=1) => '<g transform="'+tf+'" opacity="'+clamp(opacity)+'">'+content+'</g>';
+const txt = (x,y,str,size,fill,attr='') => '<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" '+attr+'>'+esc(str)+'</text>';
+const use = (id,tf='') => '<use href="#'+id+'" transform="'+tf+'"/>';
+const svg = (s,attr='') => '<svg width="960" height="540" viewBox="0 0 960 540" '+attr+'>'+s+'</svg>';
+const mid='text-anchor="middle"';
+function portrait(x,y,w,h,round=false,outline='#e5ca90'){
+  const r=round?w/2:Math.min(w,h)*.055;
+  const edge=round?'<ellipse cx="'+(x+w/2)+'" cy="'+(y+h/2)+'" rx="'+w/2+'" ry="'+h/2+'"/>':rect(x,y,w,h,'inherit',r);
+  return '<defs><clipPath id="portrait-mask">'+edge+'</clipPath></defs><g clip-path="url(#portrait-mask)"><svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 180 250" preserveAspectRatio="none">'+use('portrait')+'</svg></g><g fill="none" stroke="'+outline+'" stroke-width="1.6">'+edge+'</g>';
+}
+const dots=rect(0,0,960,540,'url(#dots)');
+const defs='<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="2" cy="2" r="1" fill="#e3ded0" opacity=".044"/></pattern><g id="portrait">'+rect(0,0,180,250,'#a5b0aa')+rect(0,0,180,96,'#4b5856')+
+  [0,1,2,3,4,5,6].map((n)=>rect(n*27,-3,4,105,'#bdc8c0')+rect(n*27+6,36-(n%3)*11,9,55,'#637780')).join('')+
+  path('M5 250 Q8 182 60 164 L120 164 Q171 180 178 250Z','#a5c1d1')+
+  path('M50 183 Q41 138 43 98 Q40 54 79 43 Q124 31 139 87 Q148 132 135 196 L123 172 L106 144 L71 144Z','#303337')+
+  '<ellipse cx="91" cy="103" rx="34" ry="46" fill="#d5b4a2"/>'+path('M52 97 Q52 43 95 44 Q127 43 132 81 Q112 79 101 60 Q82 84 52 97Z','#303337')+
+  path('M77 142 L77 162 L90 178 L104 160 L103 141Z','#d5b4a2')+path('M62 159 L90 177 L120 157 L107 187 L90 178 L77 188Z','#c9dce1')+'</g>'+
+  '<g id="studio">'+rect(0,0,960,540,'#babeb2')+
+  [0,1,2,3,4,5].map(i=>rect(i*167+4,0,152,257,'#566260',2)+[0,1,2,3,4,5].map(j=>rect(i*167+12+j*23,35+(i+j)%3*13,13+(j%2)*5,176-(i+j)%3*14,['#77848c','#aab4ad','#716968','#9caaba'][j%4])).join('')+rect(i*167,116,163,6,'#bac3b8')).join('')+
+  rect(0,267,960,132,'#272c2b')+rect(0,411,960,129,'#b6b8ac')+
+  path('M205 540 Q220 350 380 300 L561 301 Q725 341 760 540Z','#a5c1d1')+
+  path('M372 363 Q354 274 362 159 Q357 56 450 45 Q547 18 580 125 Q596 234 561 377 L528 318 L414 288Z','#303337')+
+  '<ellipse cx="473" cy="174" rx="76" ry="102" fill="#d5b4a2"/>'+path('M391 153 Q390 56 463 48 Q535 35 555 119 Q521 122 495 79 Q459 123 391 153Z','#303337')+
+  path('M443 253 L441 297 L475 330 L510 293 L507 254Z','#d5b4a2')+path('M413 289 L475 330 L535 285 L511 346 L475 330 L442 353Z','#c9dce1')+'</g>'+
+  '<g id="sprig"><path d="M-39 1 Q-25 1 -20 -1 L-18 0 L-7 0 Q0 -1 0 -6 Q-4 -3 -1 1 Q5 -3 3 -7 M-9 -2 Q-4 -1 0 3 Q4 -1 9 -2 M5 0 L18 0 L20 -1 Q25 1 39 1" fill="none" stroke="currentColor" stroke-width=".9"/></g></defs>';
+
+stage.dataset.brand=CONFIG.brand;
+const C=CONFIG.colors, rows=CONFIG.rows, Y=[0,156,372,598,814,1030];
+const track=CONFIG.rail;
+function projected(h,worldShift) {
+  // CSS column-major matrix. The content is translated along the timeline before projection.
+  const [a,b,c,d,e,k,g,j,w]=h;
+  return 'matrix3d('+[a,d,0,g,b,e,0,j,0,0,1,0,c+b*worldShift,k+e*worldShift,0,w+j*worldShift].join(',')+')';
+}
+function camera(f){
+  if(f>=781)return projected(CONFIG.overview,-1030-(f-781)*.259);
+  if(f>=638){
+    let center=interp(f,track);
+    if(f>=714)center=interp(f,[[714,143],[719,140],[720,139],[721,132],[727,67],[733,7],[747,-142],[749,-158],[780,-173]]);
+    return projected([1.44,0,181,.185,1.45,160,.00059,0,1],-814+(center-160)/1.45);
+  }
+  if(f>=427)return 'translate(-201px,'+(194-(f-427)*.60)+'px) scale(1.81) translateY(-598px)';
+  const [x,s,focus]=f>=308?[135,1,372]:f>=233?[18,1.27,372]:f>=119?[152,1,372]:f>=61?[16,1.45,156]:[151,1,0];
+  return 'translate('+x+'px,'+interp(f,track)+'px) scale('+s+') translateY('+(-focus)+'px)';
+}
+const rowColors=CONFIG.currencies;
+const billPalette=['#676257','#60635b','#615560','#59616d','#645955'];
+function bankpaper(){
+  const notes=Array.from({length:8},(_,i)=>{
+    const x=(i%2)*318,y=Math.floor(i/2)*159, paper=billPalette[i%5];
+    const fine=Array.from({length:12},(_,n)=>'<ellipse cx="205" cy="78" rx="'+(22+n*3.4)+'" ry="'+(39+n*1.75)+'" fill="none" stroke="#2f3030" opacity=".44" stroke-width=".9" transform="rotate('+(n%3-1)*5+' 205 78)"/>').join('');
+    return group(rect(0,0,318,158,paper)+rect(6,6,306,146,'none',3,'stroke="#41403f" stroke-width="2"')+rect(23,0,18,158,'#565658',0,'opacity=".7"')+fine+'<ellipse cx="205" cy="68" rx="19" ry="24" fill="#373639"/>'+path('M169 114 Q174 87 205 85 Q235 87 242 114Z','#393838')+
+      txt(55,41,CONFIG.notes[i%CONFIG.notes.length],31,'#262326','font-family="Georgia,serif"')+
+      txt(57,65,'República Bolivariana',12,'#262629','font-family="Georgia,serif"')+
+      Array.from({length:5},(_,n)=>path('M57 '+(76+n*7)+'q37 -6 78 0t27 0','none','stroke="#3a3438" stroke-width="1"')).join('')+
+      txt(304,141,CONFIG.notes[i%CONFIG.notes.length],33,'#322b2d','text-anchor="end" font-family="Georgia,serif"'),'translate('+x+' '+y+')');
+  }).join('');
+  return '<pattern id="bills" width="636" height="636" patternUnits="userSpaceOnUse">'+notes+'</pattern>';
+}
+const gradients=rowColors.map(([label,code,hi,lo],i)=>'<linearGradient id="currency'+i+'" x2="100%" y2="75%"><stop stop-color="'+hi+'"/><stop offset="1" stop-color="'+lo+'"/></linearGradient>').join('');
+const bankDefs='<defs>'+bankpaper()+gradients+'<linearGradient id="bank-shade" x2="100%" y2="75%"><stop stop-color="#1e1a1e" stop-opacity=".52"/><stop offset=".6" stop-color="#111217" stop-opacity=".58"/><stop offset="1" stop-color="#17131b" stop-opacity=".68"/></linearGradient></defs>';
+function bankScene(f){
+  const dy=f<519?(f<119?0:interp(f,track)*.32):-(f-638)*.53;
+  return group(rect(-1250,-1250,3300,3300,'url(#bills)'),'translate(5 '+dy+') rotate(-64 480 270) scale('+(f>=781?1.48:f>=638?1.23:1.04)+')')+
+    rect(0,0,960,540,'url(#bank-shade)')+dots;
+}
+function badge(x,y,i,glow=false) {
+  const [label,code,hi,lo,dark]=rowColors[i],w=CONFIG.badgeWidths[i],chip=i===0?31:34;
+  return group((glow?rect(-2,-2,w+4,38,'#ffe8b8',6,'opacity=".65" style="filter:blur(6px)"'):'')+rect(0,0,w,34,'url(#currency'+i+')',4)+
+    txt(7,25,label,22,dark,'font-weight="500" textLength="'+(w-chip-18)+'" lengthAdjust="spacingAndGlyphs"')+
+    rect(w-chip-6,6,chip,22,dark,2,'opacity=".64"')+
+    txt(w-chip/2-6,24,code,20,hi,mid+' font-family="DIN Condensed,Impact,sans-serif" font-weight="400"'),'translate('+x+' '+(y-17)+')');
+}
+const dash=(y,w)=>path('M16 '+y+'h'+w,'none','stroke="#cabfb6" opacity=".48" stroke-width=".7" stroke-dasharray="2 2"');
+function formula(entry,y,f,options={}) {
+  const [value,i,width]=entry,scale=options.feature?1.22:1,numberX=190;
+  const labelX=numberX+width*scale+10;
+  let s=options.usd?txt(22,y+13,CONFIG.unit,39,C.chalk,'font-family="DIN Condensed,Impact,sans-serif" font-weight="400"')+badge(47,y,0):'';
+  s+=txt(163,y+9,'=',27,C.chalk,'font-family="Arial,sans-serif"')+
+    txt(numberX,y+14*scale,value,43*scale,rowColors[i][2],'font-family="DIN Condensed,Impact,sans-serif" font-weight="400" textLength="'+(width*scale)+'" lengthAdjust="spacingAndGlyphs"')+
+    badge(labelX,y,i,options.glow);
+  if(options.note)s+=txt(labelX+CONFIG.badgeWidths[i]+9,y+8,options.note,21,'#ccc7c6');
+  if(options.remove){
+    const [at,fraction]=options.remove,p=ramp(f,at,at+2);
+    s+=rect(numberX+width*(1-fraction),y-1.4,width*fraction*p,2.8,'#ffe4db',1);
+  }
+  return s;
+}
+function dateTag(year,y){
+  return group(rect(-105,-14,80,28,'#161718',2,'stroke="#ece8c6" stroke-width=".8" style="filter:drop-shadow(0 0 5px #797654)"')+
+    txt(-67,6,year,17,'#ffffdd',mid+' font-family="Arial,sans-serif" font-weight="800"')+
+    txt(-41,5,CONFIG.yearSuffix,12,'#f2efd5',mid)+'<circle r="7" fill="#f6f5b9"/>','translate(0 '+y+')');
+}
+function chevrons(y,n,f,at) {
+  const opacity=ramp(f,at,at+3);if(!opacity)return '';
+  return group(Array.from({length:n},(_,i)=>group(path('M-9 -11 L0 -3 L9 -11 V-5 L0 3 L-9 -5Z M-9 -1 L0 7 L9 -1 V5 L0 13 L-9 5Z',C.arrow),'translate('+(66+i*68.5)+' '+y+')')).join(''),'',opacity);
+}
+function ledger(f) {
+  let s=rect(-1.2,-1300,2.4,3250,'#f2eeed');
+  rows.forEach((r,i)=>{
+    const y=Y[i],opacity=ramp(f,r.at-1,r.at+4);if(!opacity&&i>0)return;
+    let row=dateTag(r.year,y)+dash(y-36,r.rule)+formula(r.first,y,f,{usd:true,remove:r.remove,note:i===2&&f>=247?CONFIG.markets[0]:''});
+    if(r.next){
+      const a=ramp(f,r.nextAt-1,r.nextAt+3);
+      if(a)row+=group(formula(r.next,y+(i===2?70:58),f,{usd:i===2,glow:i!==2&&f<781,note:i===2?CONFIG.markets[1]:''})+dash(y+(i===2?105:93),r.rule),'',a);
+    }
+    if(i===0)row+=dash(y+35,r.rule);
+    if(i===5){
+      CONFIG.finalSteps.forEach(([entry,at,dy],n)=>{
+        const a=ramp(f,at-1,at+3);if(!a)return;
+        row+=group(formula(entry,y+dy,f,{feature:n===2})+(n===2?txt(191,y+dy+42,CONFIG.conclusion,20,rowColors[1][2],'font-style="italic"'):''),'',a);
+      });
+    }
+    s+=group(row,'',i===0?1:opacity);
+  });
+  CONFIG.links.forEach(([i,at,n])=>{s+=chevrons(Y[i]-78,n,f,at);});
+  return s;
+}
+function cutaway(f) {
+  if(f>=607)return use('studio');
+  const shot=f<529?0:f<541?1:f<552?2:f<578?3:4;
+  const roll=group(rect(-1100,-850,3000,2400,'url(#bills)'),'translate('+(shot*111+(f%17)*2)+' '+shot*39+') rotate('+[-23,12,-61,32,4][shot]+' 480 270) scale('+[2.2,2.6,1.45,1.2,2.05][shot]+')');
+  if(f<587)return roll;
+  return roll+rect(0,0,960,540,'#0e0e0f',0,'opacity=".79"')+dots+
+    txt(480,135,CONFIG.inflationLabel,43,'#7f8b8b',mid+' font-weight="650" letter-spacing="2"')+
+    txt(480,324,CONFIG.inflation,210,'#829194',mid+' font-family="DIN Condensed,Impact,sans-serif" font-weight="400" textLength="632" lengthAdjust="spacingAndGlyphs"');
+}
+function render(f){
+  if(f>=519&&f<638){stage.innerHTML=svg(defs+bankDefs+cutaway(f));return;}
+  const glitch=f>=714&&f<731;
+  const [x,y,w,h]=glitch?[661,35,253,431]:f>=781?[751,23,181,310]:f>=638?[755,25,181,310]:[727,34,203,345];
+  const scan=glitch?'<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">'+rect(0,0,4,1,'#051715')+'</pattern></defs>'+rect(0,0,960,540,'#325b54',0,'opacity=".28"')+rect(0,0,960,540,'url(#scan)',0,'opacity=".38"'):'';
+  const plane='<div style="position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;transform:'+camera(f)+';'+(glitch?'filter:drop-shadow(-2px 0 0 #70525a) drop-shadow(2px 0 0 #4f847b);':'')+'">'+svg(ledger(f),'style="overflow:visible"')+'</div>';
+  stage.innerHTML=svg(defs+bankDefs+bankScene(f))+plane+svg(scan+portrait(x,y,w,h,false,'#f1d995'),'style="position:absolute;inset:0"');
+}
+DemoShell.register(({ speed }) => {
+  const clock={seconds:0}; let last=-1;
+  function paint() {
+    const f=Math.min(duration*15-1,Math.max(0,Math.floor(clock.seconds*15+1e-5)));
+    if(f!==last){render(f);last=f;}
+  }
+  paint();
+  const timeline=gsap.timeline();
+  timeline.to(clock,{seconds:duration,duration,ease:'none',onUpdate:paint},0);
+  return timeline.timeScale(speed);
+});
+</script></body></html>

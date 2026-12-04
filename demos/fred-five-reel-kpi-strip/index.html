@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五联竖卡与双项总账</title>
+<script>
+const CONFIG = {
+  "copy": {
+    "scenes": [
+      "棚拍主图",
+      "早高峰地铁",
+      "办公桌",
+      "雪地露营",
+      "健身房"
+    ],
+    "accounts": [
+      {
+        "value": 13,
+        "unit": "分钟",
+        "caption": "商品图到五条全部出来"
+      },
+      {
+        "value": 280,
+        "unit": "积分",
+        "caption": "五条视频一共"
+      }
+    ]
+  },
+  "colors": {
+    "paper": "#fdfdfd",
+    "ink": "#171719",
+    "muted": "#66666b",
+    "purple": "#8453e8",
+    "rim": "#ffffff",
+    "wire": "#c6c6cb",
+    "track": "#e9e9eb"
+  },
+  "sets": [
+    [
+      "#a39280",
+      "#d0c4b4"
+    ],
+    [
+      "#525c64",
+      "#19232c"
+    ],
+    [
+      "#e5ccae",
+      "#475163"
+    ],
+    [
+      "#2a4b71",
+      "#98acbd"
+    ],
+    [
+      "#64777f",
+      "#d8dddc"
+    ]
+  ],
+  "stills": [
+    [
+      "#efefef",
+      "#e4e4e6"
+    ],
+    [
+      "#f2efe9",
+      "#d6cbbd"
+    ],
+    [
+      "#eae8e2",
+      "#c8beb2"
+    ],
+    [
+      "#dfdbd0",
+      "#c9c2b7"
+    ],
+    [
+      "#e9e7de",
+      "#c0bbae"
+    ]
+  ],
+  "brand": {
+    "label": "",
+    "ink": "#270682",
+    "svg": ""
+  }
+};
+</script>
+<link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage { border-radius:0; box-shadow:none; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+.layer { position:absolute; }
+.tile { overflow:hidden; background:#fff; }
+.tile svg,.text svg,.brand svg { display:block; width:100%; height:100%; }
+.brand { pointer-events:none; z-index:10; }
+</style></head>
+<body><main id="stage" aria-label="五联竖卡与双项总账"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const stage = document.getElementById('stage');
+const C = CONFIG.colors;
+stage.style.background = C.paper;
+stage.style.color = C.ink;
+const NS = 'http://www.w3.org/2000/svg';
+
+function layer(parent = stage, className = '') {
+  const el = document.createElement('div');
+  el.className = 'layer ' + className;
+  parent.append(el);
+  return el;
+}
+function vector(parent, viewBox) {
+  const el = document.createElementNS(NS, 'svg');
+  el.setAttribute('viewBox', viewBox);
+  el.setAttribute('aria-hidden', 'true');
+  parent.append(el);
+  return el;
+}
+function box(el, x, y, width, height) {
+  Object.assign(el.style, {left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px'});
+}
+function opacity(el, value) { el.style.opacity = Math.max(0, Math.min(1, value)); }
+function textLine(parent, value, x, y, width, height, size, color = C.ink, weight = 850) {
+  const el = layer(parent, 'text');
+  box(el, x, y, width, height);
+  const svg = vector(el, '0 0 ' + width + ' ' + height);
+  const t = document.createElementNS(NS, 'text');
+  for (const [key, val] of Object.entries({x:width/2, y:height*0.5, dy:'.35em', 'text-anchor':'middle',
+    'font-size':size, 'font-weight':weight, fill:color, textLength:width, lengthAdjust:'spacingAndGlyphs'})) t.setAttribute(key, val);
+  if (weight >= 800) {
+    t.setAttribute('stroke',color);
+    t.setAttribute('stroke-width',size * .018);
+    t.setAttribute('paint-order','stroke');
+  }
+  t.textContent = value;
+  svg.append(t);
+  return el;
+}
+function mix(start, end, p) { return start + (end - start) * p; }
+// Interpolate the measured samples. Outside the measured ramp, hold its endpoint.
+function track(sample, start, values) {
+  const f = Math.min(values.length - 1, Math.max(0, sample - start));
+  const i = Math.floor(f);
+  return mix(values[i], values[Math.min(i + 1, values.length - 1)], f - i);
+}
+function place(el, cx, cy, w, h, angle = 0) {
+  box(el, cx-w/2, cy-h/2, w, h);
+  el.style.transform = 'rotate(' + angle + 'deg)';
+}
+function mark() {
+  const el = layer(stage, 'brand');
+  box(el, 775, 15, 173, 45);
+  if (CONFIG.brand.svg) {
+    el.innerHTML = CONFIG.brand.svg;
+  } else {
+    textLine(el, CONFIG.brand.label, 0, 2, 170, 40, 29, CONFIG.brand.ink);
+  }
+  el.setAttribute('aria-label', CONFIG.brand.label);
+}
+
+// A small offline set of geometric sets: studio, carriage, desk, snow and gym.
+let tileId = 0;
+function tile(parent, scene, {border = 3, radius = 12, shadow = true, product = false} = {}) {
+  const el = layer(parent, 'tile');
+  el.style.border = border + 'px solid ' + C.rim;
+  el.style.borderRadius = radius + 'px';
+  if (shadow) el.style.boxShadow = '0 8px 15px -3px rgb(0 0 0 / 17%)';
+  const k = ++tileId;
+  const palette = (product ? CONFIG.stills : CONFIG.sets)[scene];
+  const h = product ? 114 : 180;
+  const svg = vector(el, '0 0 100 ' + h);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const props = [
+    '<ellipse cx="50" cy="'+(h*.89)+'" rx="47" ry="'+(h*.067)+'" fill="#e4ddd6"/><path d="M3 '+h*.89+'q47 18 94 0v5q-47 19-94 0z" fill="#bbb3ad"/>',
+    '<path d="M5 -5h27L17 114 0 139zM72 5l20-7-13 113-8 32z" fill="#879094" opacity=".37"/><path d="M0 145l48-22 52 14v43H0z" fill="#283743"/>',
+    '<circle cx="88" cy="27" r="15" fill="#f9dcac"/><path d="M0 78l23-8 16 5 37-11 24 2v70H0z" fill="#363f51"/><path d="M0 140l100-18v58H0z" fill="#976d50"/><path d="M0 100l20-2 5 32-25 4z" fill="#b1bdc1"/>',
+    '<path d="M0 105l37-61 25 35 17-24 21 22v49H0z" fill="#6f839a"/><path d="M0 111l37-65 11 16-12-5-18 34-6 7z" fill="#d4dce2"/><path d="M0 118l47-23 53 19v66H0z" fill="#d2d9dd"/><path d="M0 152l78-30 22 6v39l-30 13H0z" fill="#81634c"/>',
+    '<path d="M0 51V25l100-21v27zM0 81V62l100-19v18z" fill="#c4cacc" opacity=".65"/><rect x="5" y="111" width="90" height="8" rx="4" fill="#657177"/><path d="M5 144l95-14v50H0z" fill="#a4aeb0"/>'
+  ];
+  // The still-photo variants use a single product motif and restrained layout blocks.
+  const packaging = product && scene > 0 ? '<path d="M4 11h26v3H4zm0 6h19v2H4zM4 79h22v2H4zm0 5h16v2H4z" fill="#7c756d" opacity=".66"/><circle cx="90" cy="18" r="12" fill="#dddfd4"/>' : '';
+  const bg = '<defs><linearGradient id="set'+k+'" x2=".78" y2="1"><stop stop-color="'+palette[0]+'"/><stop offset="1" stop-color="'+palette[1]+'"/></linearGradient><linearGradient id="cup'+k+'"><stop stop-color="#ddd9cf"/><stop offset=".25" stop-color="#efede3"/><stop offset=".76" stop-color="#c8c1b2"/><stop offset="1" stop-color="#a69e92"/></linearGradient><linearGradient id="lid'+k+'"><stop stop-color="#67605a"/><stop offset=".26" stop-color="#d7d4cc"/><stop offset=".6" stop-color="#99948a"/><stop offset="1" stop-color="#58534c"/></linearGradient></defs>';
+  const scale = product ? .73 : (scene === 4 ? 1.06 : .96);
+  const left = (product && scene ? [50,67,52,60,53][scene] : 50) - 20*scale;
+  const top = product ? 15 : [39,44,49,44,46][scene];
+  const pose = product ? [0,0,0,0,-15][scene] : [0,-4,0,0,0][scene];
+  svg.innerHTML = bg + '<rect width="100" height="'+h+'" fill="url(#set'+k+')"/>' + (product ? packaging : props[scene]) +
+    '<g transform="translate('+left+' '+top+') rotate('+pose+' 20 58) scale('+scale+')"><ellipse cx="21" cy="118" rx="25" ry="3" fill="#514b45" opacity=".15"/><path d="M0 24q0-4 4-4h32q4 0 4 4l-2 87q0 6-7 7H9q-7-1-7-7z" fill="url(#cup'+k+')"/><rect x="2" y="0" width="36" height="25" rx="6" fill="url(#lid'+k+')"/><rect x="2" y="21" width="36" height="3" rx="1.5" fill="#554f47"/><rect x="14" y="5" width="13" height="12" rx="3.5" fill="#544f49"/><rect x="16" y="6" width="9" height="8" rx="2" fill="#363331"/></g>';
+  return el;
+}
+
+// The display numerals have square counters and a fixed advance. Keep the digits
+// independent so changing a KPI still uses the same face and count-up motion.
+const glyphs = {
+  "0": "M3 0H37Q41 0 41 4V68H3ZM20 5V63H25V5Z",
+  "1": "M6 7L26 1Q31 -1 31 3V68H15V13L6 16Z",
+  "2": "M4 0H37Q41 0 41 4V35H20V63H41V68H4V30H25V5H4Z",
+  "3": "M4 0H37Q41 0 41 4V68H4V63H25V37H4V32H25V5H4Z",
+  "4": "M7 0H22L18 46H25V0H40V46H44V51H40V68H25V51H1Z",
+  "5": "M4 0H41V5H20V30H37Q41 30 41 34V68H4V63H26V35H4Z",
+  "6": "M4 0H38Q42 0 42 4V20H27V5H20V32H38Q42 32 42 36V68H4ZM20 37V63H27V37Z",
+  "7": "M4 0H37Q42 0 41 5L27 68H10L25 5H4Z",
+  "8": "M4 0H37Q41 0 41 4V68H4ZM20 5V32H26V5ZM20 37V63H26V37Z",
+  "9": "M4 0H37Q41 0 41 4V68H4V45H19V63H25V39H4ZM19 5V34H25V5Z",
+  ".": "M2 55H16V69H2Z"
+};
+function digits(parent, x, y, height, color) {
+  const el = layer(parent);
+  box(el, x, y, 240, height);
+  const svg = vector(el, '0 0 300 69');
+  svg.style.width = 300 * height / 69 + 'px';
+  svg.style.height = height + 'px';
+  svg.style.overflow = 'visible';
+  const paths = [];
+  let last = '';
+  return function draw(value) {
+    if (last === value) return;
+    last = value;
+    let advance = 0;
+    for (const [i, ch] of [...value].entries()) {
+      if (!paths[i]) {
+        paths[i] = document.createElementNS(NS,'path');
+        paths[i].setAttribute('fill', color);
+        paths[i].setAttribute('fill-rule','evenodd');
+        svg.append(paths[i]);
+      }
+      paths[i].setAttribute('d', glyphs[ch] || '');
+      paths[i].setAttribute('transform', 'translate(' + (advance - (ch === '1' || ch === '.' ? 0 : 4)) + ' 0)');
+      advance += ch === '.' ? 23 : 44;
+    }
+    paths.slice(value.length).forEach(path => path.removeAttribute('d'));
+    el.setAttribute('aria-label', value);
+  };
+}
+function counted(sample, start, steps, max, target, precision = 0) {
+  const i = Math.min(steps.length - 1, Math.max(0, Math.floor(sample-start+0.00001)));
+  return (target * steps[i] / max).toFixed(precision);
+}
+
+const reels = CONFIG.copy.scenes.map((name, i) => ({
+  card: tile(stage, i, {border:4, radius:14}),
+  label: textLine(stage, name, 0, 0, name.length*16, 22, 16)
+}));
+const accounts = CONFIG.copy.accounts.map((account, i) => {
+  const group = layer();
+  const draw = digits(group, i ? 526 : 278, 342, 69, C.ink);
+  textLine(group, account.unit, i ? 664 : 372, 370, 53, 34, 27);
+  const width = account.caption.length * 18;
+  textLine(group, account.caption, (i ? 620 : 365)-width/2, 413, width, 24, 18, C.muted, 720);
+  return {group, draw, account};
+});
+function render(s) {
+  const squeeze = track(s, 50, [0,.245,.56,.763,.88,.94,.98,.994,1]);
+  const firstVisible = [0,1,5.5,10,14.5];
+  reels.forEach(({card,label}, i) => {
+    const t = s-firstVisible[i];
+    const lift = i ? track(t,0,[37,15,5,1,0]) : track(s,0,[1,0]);
+    const cx = 480 + (i-2)*mix(183.75,146.25,squeeze);
+    const w = mix(169.5,132.5,squeeze), h = mix(300,235,squeeze);
+    box(card,cx-w/2,mix(75,55,squeeze)+lift,w,h);
+    opacity(card,i ? track(t,-.55,[0,.85,1]) : 1);
+    const reveal = track(s,28.4+i*1.2,[0,.78,1]);
+    const width = CONFIG.copy.scenes[i].length*16;
+    box(label,cx-width/2,381+5*(1-reveal),width,22);
+    opacity(label,reveal * (1-track(s,49,[0,.65,.94,1])));
+  });
+  accounts.forEach(({group,draw,account}, i) => {
+    const start = i ? 120 : 78;
+    const values = i ? [98,177,225,251,266,274,277,279,280] : [3,7,10,11,12,13];
+    draw(counted(s,start,values,values.at(-1),account.value));
+    group.style.top = track(s,start-1,[30,i?8:11,3,1,0])+'px';
+    opacity(group,track(s,start-1,[0,i?.93:.79,1]));
+  });
+}
+
+mark();
+DemoShell.register(({ speed }) => {
+  const clock = { sample: 0 };
+  render(clock.sample);
+  return gsap.timeline().timeScale(speed).to(clock, {
+    sample: 150, duration: (150 - 0) / 15, ease: 'none',
+    onUpdate: () => render(clock.sample)
+  });
+});
+</script></body></html>

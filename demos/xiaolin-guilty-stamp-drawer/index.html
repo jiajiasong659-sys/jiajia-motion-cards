@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>法律依据裁决章与退税抽屉</title><link rel="stylesheet" href="../_lib/demo-shell.css">
+<style>
+#stage {border-radius:0; background:#08080a; isolation:isolate}
+.plane {position:absolute; inset:0; transform-origin:0 0; will-change:transform; pointer-events:none}
+.plane > svg {width:960px; height:540px; overflow:visible; display:block}
+</style></head><body>
+<main id="stage" aria-label="法律依据裁决章与退税抽屉"></main>
+<script src="../_lib/gsap.min.js"></script><script src="../_lib/demo-shell.js"></script>
+<script>
+const CONFIG = {
+  "cardTitle": "法律依据裁决章与退税抽屉",
+  "title": "特朗普关税的法律依据",
+  "english": "STATUTORY AUTHORITY FOR TRUMP’S TARIFFS",
+  "ribbon": "TARIFF　关税　TARIFF　关税",
+  "stamp": "GUILTY",
+  "authorities": [
+    {
+      "tag": "依据一",
+      "law": "IEEPA",
+      "scope": "针对国家",
+      "note": "（对等关税）",
+      "secondary": "芬太尼关税"
+    },
+    {
+      "tag": "依据二",
+      "law": "232条款",
+      "scope": "针对行业",
+      "note": "（钢铁，铝，汽车等）"
+    }
+  ],
+  "drawer": {
+    "title": "美国关税收入",
+    "english": "US Tariff Revenue",
+    "share": "60%",
+    "currency": "$",
+    "amount": "1660",
+    "unit": "亿",
+    "other": "其他"
+  },
+  "colors": {
+    "titleLight": "#f2aaac",
+    "title": "#c86368",
+    "titleDark": "#8c262c",
+    "goldLight": "#fcf5cd",
+    "gold": "#dec23f",
+    "border": "#c1a8ac",
+    "blueLight": "#36426d",
+    "blue": "#1c2951",
+    "redLight": "#713533",
+    "red": "#581f21",
+    "drawerTop": "#1e52bc",
+    "drawerBottom": "#1a3f8b",
+    "stamp": "#ad301e"
+  },
+  "footage": [
+    {
+      "kind": "decree",
+      "name": "总统展示报告",
+      "palette": [
+        "#3a383f",
+        "#323944",
+        "#dadae3"
+      ]
+    },
+    {
+      "kind": "customs",
+      "name": "海关查获芬太尼",
+      "palette": [
+        "#918a7c",
+        "#6d7067",
+        "#cfc7bc"
+      ]
+    },
+    {
+      "kind": "steel",
+      "name": "钢材轧制",
+      "palette": [
+        "#49251e",
+        "#833b28",
+        "#ff9951"
+      ]
+    },
+    {
+      "kind": "factory",
+      "name": "工厂生产线",
+      "palette": [
+        "#353430",
+        "#62666d",
+        "#bdc4c3"
+      ]
+    },
+    {
+      "kind": "auto",
+      "name": "汽车装配",
+      "palette": [
+        "#595c55",
+        "#333d48",
+        "#babac0"
+      ]
+    },
+    {
+      "kind": "meeting",
+      "name": "进口商会议",
+      "palette": [
+        "#5a5049",
+        "#7c7979",
+        "#c8c4bb"
+      ]
+    }
+  ],
+  "presenter": {
+    "art": "studio",
+    "name": "讲述人",
+    "palette": {
+      "skin": "#e6b69b",
+      "shade": "#cd9888",
+      "lip": "#ac625f",
+      "hair": "#332b2b",
+      "wall": "#a4a09b",
+      "shelf": "#e4ded6",
+      "blouse": "#d8d7df",
+      "collar": "#ece9eb",
+      "fold": "#b9b8c3"
+    },
+    "books": [
+      "#817a76",
+      "#87909a",
+      "#8f7c78",
+      "#c4c0bc",
+      "#9a8f9c",
+      "#7d8783"
+    ]
+  },
+  "boardCorners": [
+    [
+      282,
+      376,
+      181,
+      855,
+      181,
+      855,
+      394,
+      376,
+      394
+    ],
+    [
+      283,
+      376.5,
+      178.8,
+      853.8,
+      178.8,
+      854.1,
+      391.0,
+      376.3,
+      390.8
+    ],
+    [
+      284,
+      377.3,
+      173.0,
+      852.1,
+      173.1,
+      854.7,
+      383.5,
+      376.6,
+      383.2
+    ],
+    [
+      285,
+      378.7,
+      162.1,
+      847.9,
+      162.2,
+      854.1,
+      368.7,
+      377.4,
+      368.6
+    ],
+    [
+      286,
+      382.0,
+      143.6,
+      837.4,
+      143.2,
+      847.4,
+      341.1,
+      380.0,
+      341.5
+    ],
+    [
+      287,
+      386.5,
+      120.0,
+      821.6,
+      120.1,
+      835.1,
+      305.3,
+      384.2,
+      306.1
+    ],
+    [
+      288,
+      390.1,
+      104.1,
+      811.4,
+      104.2,
+      828.5,
+      280.8,
+      387.1,
+      281.1
+    ],
+    [
+      289,
+      391.8,
+      95.2,
+      806.9,
+      95.3,
+      827.4,
+      266.8,
+      388.0,
+      266.8
+    ],
+    [
+      290,
+      392.4,
+      90.2,
+      805.2,
+      90.3,
+      828.4,
+      258.2,
+      388.2,
+      258.3
+    ],
+    [
+      291,
+      392.5,
+      87.6,
+      805.1,
+      87.7,
+      830.4,
+      253.8,
+      388.0,
+      254.0
+    ],
+    [
+      292,
+      392.5,
+      86.8,
+      805.6,
+      86.8,
+      832.3,
+      252.3,
+      387.6,
+      252.4
+    ],
+    [
+      293,
+      392.4,
+      86.7,
+      805.7,
+      86.7,
+      832.6,
+      252.0,
+      387.6,
+      252.1
+    ],
+    [
+      294,
+      392.4,
+      86.7,
+      805.7,
+      86.7,
+      832.6,
+      252.0,
+      387.6,
+      252.1
+    ],
+    [
+      295,
+      392.4,
+      86.6,
+      805.7,
+      86.7,
+      832.6,
+      252.1,
+      387.5,
+      252.0
+    ],
+    [
+      300,
+      392.3,
+      86.6,
+      805.6,
+      86.6,
+      832.3,
+      251.7,
+      387.2,
+      252.0
+    ],
+    [
+      309,
+      391.8,
+      86.3,
+      805.4,
+      86.3,
+      831.8,
+      251.1,
+      385.9,
+      251.4
+    ],
+    [
+      320,
+      390.8,
+      85.7,
+      805.1,
+      85.8,
+      830.7,
+      250.0,
+      383.4,
+      250.3
+    ],
+    [
+      332,
+      389.8,
+      85.0,
+      804.6,
+      85.0,
+      829.7,
+      248.7,
+      380.1,
+      249.0
+    ],
+    [
+      344,
+      388.8,
+      84.3,
+      804.1,
+      84.3,
+      828.5,
+      247.4,
+      377.0,
+      247.6
+    ]
+  ],
+  "drawerEdge": [
+    [
+      282,
+      312,
+      527
+    ],
+    [
+      284,
+      322,
+      472
+    ],
+    [
+      285,
+      324,
+      442
+    ],
+    [
+      286,
+      326,
+      410
+    ],
+    [
+      287,
+      332,
+      372
+    ],
+    [
+      288,
+      334,
+      346
+    ],
+    [
+      289,
+      335,
+      332
+    ],
+    [
+      290,
+      334,
+      323
+    ],
+    [
+      291,
+      333,
+      318
+    ],
+    [
+      292,
+      332,
+      317
+    ],
+    [
+      300,
+      331,
+      316
+    ],
+    [
+      309,
+      329,
+      316
+    ],
+    [
+      320,
+      325,
+      314
+    ],
+    [
+      332,
+      319,
+      314
+    ],
+    [
+      344,
+      312,
+      312
+    ]
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const clamp = n => Math.max(0, Math.min(1, n));
+const ramp = (f, a, b) => clamp((f - a) / (b - a));
+const ease = (f, a, b) => { const p = ramp(f,a,b); return p*p*(3-2*p); };
+const mix = (a,b,p) => a + (b-a)*p;
+const blend = (a,b,p) => a.map((v,i)=>mix(v,b[i],p));
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const C = CONFIG.colors;
+const ink = val => val.startsWith('@') ? 'url(#'+val.slice(1)+')' : val;
+function box(x,y,w,h,fill,r=0,extra='') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${ink(fill)}" ${extra}/>`;
+}
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+}
+function label(x,y,content,size,color,opts={}) {
+  const {weight=650,face='PingFang SC, sans-serif',anchor='middle',spacing=0,extra='',width}=opts;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${face}" font-size="${size}" font-weight="${weight}" fill="${ink(color)}" letter-spacing="${spacing}" ${width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':''} ${extra}>${esc(content)}</text>`;
+}
+const group = (id,body,attrs='')=>`<g ${id?'id="'+id+'"':''} ${attrs}>${body}</g>`;
+const path = (d,fill,extra='')=>`<path d="${d}" fill="${ink(fill)}" ${extra}/>`;
+const grad = (id,stops,diagonal=false)=>`<linearGradient id="${id}" x2="${diagonal?'100%':'0%'}" y2="100%">${stops.map(([offset,color,opacity=1])=>`<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+const op = (id,v) => { $(id).style.opacity=String(clamp(v)); };
+const show = (id,visible) => { $(id).style.display=visible?'':'none'; };
+const tr = (id,value) => $(id).setAttribute('transform',value);
+function layer(id,body) {
+  return `<div class="plane" id="${id}"><svg viewBox="0 0 960 540" aria-hidden="true">${body}</svg></div>`;
+}
+function mount(defs,body) {
+  $('stage').innerHTML=`<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>`+body;
+}
+// Project a measured rectangle onto its four observed image corners (TL, TR, BR, BL).
+function project(id,[x,y,w,h],q) {
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q;
+  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+  const dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  const det=dx1*dy2-dx2*dy1, g=(dx3*dy2-dx2*dy3)/det, h1=(dx1*dy3-dx3*dy1)/det;
+  const a=(x1-x0+g*x1)/w, b=(y1-y0+g*y1)/w;
+  const c=(x3-x0+h1*x3)/h, d=(y3-y0+h1*y3)/h;
+  $(id).style.transform=`matrix3d(${a},${b},0,${g/w},${c},${d},0,${h1/h},0,0,1,0,${x0-a*x-c*y},${y0-b*x-d*y},0,${1-g*x/w-h1*y/h})`;
+}
+function corners(x,y,w,h){return [x,y,x+w,y,x+w,y+h,x,y+h];}
+function sampled(f,rows) {
+  if(f<=rows[0][0])return rows[0].slice(1);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1], b=rows[i];
+    if(f<=b[0])return blend(a.slice(1),b.slice(1),ramp(f,a[0],b[0]));
+  }
+  return rows.at(-1).slice(1);
+}
+function setup(duration,draw) {
+  const paint = seconds => {
+    const frame=Math.min(duration,Math.max(0,Number(seconds)||0))*15;
+    // GSAP rounds its seconds clock. Snap only round-off at an exact source sample.
+    draw(Math.abs(frame-Math.round(frame))<.0001 ? Math.round(frame) : frame);
+  };
+  window.renderAt = seconds => {
+    const t=Math.max(0,Math.min(duration,Number(seconds)||0));
+    DemoShell.seek(t);
+    paint(t);
+  };
+  paint(0);
+  DemoShell.register(({speed})=>{
+    const clock={t:0};
+    paint(0);
+    return gsap.timeline().to(clock,{t:duration,duration,ease:'none',onUpdate:()=>paint(clock.t)}).timeScale(speed);
+  });
+}
+
+
+// The portrait is a reusable vector symbol. Skin, hair, wardrobe and studio colors come from CONFIG.
+const P = CONFIG.presenter;
+const tone = P.palette;
+function studioParts() {
+  const shelf = Array.from({length:32},(_,i)=>{
+    const x=(i%16)*16+4, y=i<16?68:148, h=24+(i*17)%39;
+    return box(x,y-h,8+i%5,h,P.books[i%P.books.length],1)+box(x+1,y-h+5,6,2,tone.shelf);
+  }).join('');
+  const room=box(0,0,240,340,tone.wall)+shelf+
+    [68,149].map(y=>box(0,y,240,6,tone.shelf)).join('')+
+    [4,58,180,234].map(x=>box(x,0,4,160,tone.shelf)).join('');
+  const person=
+    path('M52 215 Q63 169 60 118 Q53 57 82 36 Q98 23 120 26 Q175 18 182 94 Q185 122 199 175 L214 218Z',tone.hair)+
+    path('M39 340 L43 222 Q46 193 76 185 L101 173 L105 143 L139 142 L145 173 L170 183 Q196 188 206 210 L227 340Z',tone.blouse)+
+    path('M103 144 L140 141 L145 174 L125 204 L99 174Z',tone.skin)+
+    path('M103 145 Q122 159 140 144 L140 155 Q123 168 102 157Z',tone.shade)+
+    path('M83 85 Q84 53 115 49 Q144 44 158 73 Q167 92 158 115 Q152 140 128 151 Q113 155 100 142 Q85 132 79 109 Q70 111 72 97 Q72 88 80 92Z',tone.skin)+
+    path('M75 91 Q68 60 85 42 Q117 16 145 37 Q166 43 169 79 Q155 76 149 62 Q143 53 128 50 Q114 59 96 64 Q85 70 83 97 L77 104Z',tone.hair)+
+    path('M144 52 Q167 76 160 111 Q155 144 177 164 Q186 174 187 188 Q207 166 189 134 Q177 108 177 80Z',tone.hair)+
+    path('M83 86 Q95 79 107 84 M128 81 Q142 77 151 84','none',`stroke="${tone.hair}" stroke-width="2.4" stroke-linecap="round"`)+
+    path('M85 94 Q95 85 105 93 Q96 100 85 94 M128 92 Q138 83 150 91 Q140 98 128 92','#f1dfd5')+
+    path('M85 94 Q95 85 105 93 M128 92 Q138 83 150 91','none',`stroke="${tone.hair}" stroke-width="1.7"`)+
+    `<circle cx="96" cy="93" r="3.3" fill="${tone.hair}"/><circle cx="139" cy="91" r="3.3" fill="${tone.hair}"/>`+
+    path('M119 93 Q118 102 115 111 Q119 113 123 111','none',`stroke="${tone.shade}" stroke-width="2"`)+
+    path('M105 124 Q116 120 122 122 Q129 119 137 121 Q122 135 105 124',tone.lip)+
+    path('M98 170 L123 201 L105 229 L83 182Z M144 169 L158 181 L135 204 L123 201Z',tone.collar)+
+    path('M121 201 L135 204 L160 252 L143 250 L125 218 L117 281 L102 271Z',tone.collar)+
+    path('M63 210 L53 305 M188 207 L197 307 M125 237 L123 340','none',`stroke="${tone.fold}" stroke-width="1.3"`);
+  const suited=group('',suitArt(P.palette.hair,'#364251','#896064',P.palette.skin),'transform="translate(10 10) scale(1.27 1.5)"');
+  return {room,person:P.art==='suit'?suited:person};
+}
+function suitArt(hair='#c69b64',jacket='#25344c',tie='#ac3531',skin='#d7a279',mood='neutral') {
+  return path('M8 220 L13 147 Q15 121 47 116 L72 108 L102 110 L135 120 Q160 128 162 153 L174 220Z',jacket)+
+    path('M65 111 L85 162 L111 112Z','#d8d3cc')+path('M82 123 L89 122 L96 151 L86 180 L80 151Z',tie)+
+    path('M65 111 L48 125 L58 137 L51 143 L84 183Z M109 110 L130 122 L119 135 L125 143 L89 179Z','#39424b')+
+    path('M65 91 L103 91 L103 112 Q88 125 68 109Z',skin)+
+    path('M48 52 Q49 17 83 16 Q117 15 120 48 L117 78 Q112 100 96 108 Q78 118 62 101 Q52 92 49 75 Q40 75 40 61 Q40 53 48 56Z',skin)+
+    path('M46 62 Q35 36 52 22 Q55 12 76 11 Q98 0 118 15 L109 19 Q123 23 123 47 L118 61 L110 38 Q80 47 55 39Z',hair)+
+    path('M52 61 Q62 55 71 61 M91 60 Q101 54 110 59 M58 67 L68 66 M94 65 L105 64 M82 66 L79 79 L87 79'+(mood==='treasury'||mood==='consumer'?' M70 94 Q83 82 99 94':' M71 90 Q84 99 99 87'),'none','stroke="#674d42" stroke-width="2.3" stroke-linecap="round"');
+}
+function sharedDefs() {
+  const stars=Array.from({length:32},(_,i)=>label(16+(i%8)*42+(Math.floor(i/8)%2)*10,30+Math.floor(i/8)*36,'★',21,'#8b8d91')).join('');
+  const flag=box(0,0,960,540,'#777274')+Array.from({length:7},(_,i)=>path(`M0 ${i*82} Q250 ${i*82-47} 490 ${i*82-3} T960 ${i*82-28} v40 Q730 ${i*82+86} 490 ${i*82+37} T0 ${i*82+40}Z`,'#6a2023')).join('')+box(0,0,355,282,'#252d42')+stars;
+  return `<symbol id="studio" viewBox="0 0 240 340">${studioParts().room+studioParts().person}</symbol><symbol id="states" viewBox="0 0 960 540">${flag}</symbol><symbol id="official" viewBox="0 0 175 220">${suitArt()}</symbol>
+  <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#85838c" opacity=".23"/></pattern>
+  <radialGradient id="shade"><stop offset="45%" stop-color="#040407" stop-opacity="0"/><stop offset="100%" stop-color="#040407" stop-opacity=".65"/></radialGradient>
+  <filter id="glow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#fff" flood-opacity=".55"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  `+grad('heading',[[0,C.titleLight],[48,C.title],[100,C.titleDark]],true)+grad('gold',[[0,C.goldLight],[100,C.gold]],true);
+}
+const use=(id,x,y,w,h,fit='xMidYMid slice')=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${id==='studio'?'0 0 240 340':id==='states'?'0 0 960 540':'0 0 175 220'}" preserveAspectRatio="${fit}" overflow="hidden"><use href="#${id}" width="${id==='studio'?240:id==='states'?960:175}" height="${id==='studio'?340:id==='states'?540:220}"/></svg>`;
+function portrait(id,x,y,w,h,circle=false) {
+  const r=circle?w/2:6;
+  return `<defs><clipPath id="${id}-crop">${box(x,y,w,h,'white',r)}</clipPath></defs>`+
+    group(id,(circle?'':[8,6,4,2].map((d,i)=>box(x-d,y-d,w+2*d,h+2*d,'#e2d8d0',r+d,`opacity="${[.035,.06,.095,.17][i]}"`)).join(''))+box(x,y,w,h,tone.wall,r)+
+      group('',circle?use('studio',x-w*.07,y-h*.06,w*1.14,h*1.37,'xMidYMin slice'):use('studio',x,y,w,h,'xMidYMin slice'),`clip-path="url(#${id}-crop)"`)+
+      box(x,y,w,h,'none',r,'stroke="#e1d4ca" stroke-opacity=".7"'),`aria-label="${esc(P.name)}"`);
+}
+function wideStudio() {
+  const {room,person}=studioParts();
+  return box(0,0,960,540,tone.wall)+group('',room,'transform="scale(4 2.1)"')+
+    box(0,330,960,210,'#392e29')+box(0,435,960,105,'#a9a29b')+
+    group('',person,'transform="translate(229 -45) scale(2.1)"');
+}
+function ornament(x,y,w=64) {
+  return group('',path('M-32 0H-6 Q-1 0 0 -5 Q1 0 6 0H32 M-9 0Q-8 -5 -4 -2L0 1L4 -2Q8 -5 9 0 M0 -7L2 -4L0 -2L-2 -4Z','none','stroke="#b1a697" stroke-width=".7"') ,`transform="translate(${x} ${y}) scale(${w/64})" opacity=".55"`);
+}
+function panel(x,y,w,h) {
+  const corner=path('M0 -22Q0 0 5 -2Q2 -12 9 -8Q12 -4 6 -4Q9 0 24 0 M2 -12L4 -15L5 -12L4 -10Z','none','stroke="#968f85" stroke-width=".6"');
+  return box(x,y,w,h,'#070707',9,`stroke="${C.border}" stroke-width="1.4"`)+
+    group('',corner,`transform="translate(${x+9} ${y+h-9})"`)+group('',corner,`transform="translate(${x+w-9} ${y+h-9}) scale(-1 1)"`);
+}
+function flagBackdrop() {
+  return box(0,0,960,540,'#030304')+group('',use('states',0,0,960,540),'opacity=".17" filter="url(#soft)"')+box(0,0,960,540,'@shade');
+}
+
+// Illustrative cutaways are kept separate from the measured graphics.
+function cutaway(item) {
+  const {kind,palette:[base,mid,light]}=item;
+  const rect=(x,y,w,h,c)=>box(x,y,w,h,c);
+  const figure=(x,y,s,i=0)=>group('',suitArt(i%2?'#4d4039':'#b7a088',[mid,'#353d4b','#313840'][i%3]),`transform="translate(${x} ${y}) scale(${s})"`);
+  let art='';
+  if(kind==='studio') return wideStudio();
+  if(kind==='decree'||kind==='podium') {
+    art=use('states',0,0,960,540)+figure(kind==='decree'?400:340,0,3)+
+      (kind==='decree'?group('',rect(0,0,235,276,light)+box(8,8,219,260,'none',1,'stroke="#8b8391"')+label(118,100,'✦',58,mid)+[135,147,160,175].map((y,i)=>rect(24,y,186-i*15,3,mid)).join(''),'transform="translate(126 16) rotate(32 100 120)"'):'')+
+      path('M593 536L578 291L556 264L569 249L597 278L615 536Z','#26272b');
+  } else if(kind==='factory'||kind==='office'||kind==='meeting') {
+    art=rect(0,0,960,270,light)+Array.from({length:8},(_,i)=>group('',rect(i*128,12,110,160,mid)+rect(i*128+6,20,98,144,light)+rect(i*128+46,20,3,144,mid))).join('')+
+      path('M0 267L960 225V540H0Z',base)+Array.from({length:5},(_,i)=>{
+        const x=i*207-50,y=200+i%2*74;
+        return rect(x,y+69,210,16,light)+rect(x+18,y,80,54,mid)+rect(x+23,y+5,70,43,'#78848b')+figure(x+60,y-44,1.05,i);
+      }).join('');
+  } else if(kind==='customs') {
+    art=rect(0,0,960,242,light)+rect(0,218,960,322,base)+[0,1,2,3,4].map((i)=>group('',path('M0 113L26 42L216 24L253 113Z',mid)+rect(18,112,240,116,light)+rect(33,135,195,12,base),`transform="translate(${i*172-62} ${i%2*36+86})"`)).join('');
+  } else if(kind==='steel'||kind==='auto'){
+    art=rect(0,0,960,540,base)+Array.from({length:8},(_,i)=>path(`M${i*150} 0l-100 540h20l100 -540Z`,mid)).join('')+
+      (kind==='steel'?[0,1,2].map(i=>path(`M${i*60-100} ${410+i*43}L750 ${153+i*41}l50 13L0 ${477+i*45}Z`,light)).join(''):
+        path('M80 373L157 327L288 230Q319 207 393 205L639 207L790 282L938 316L957 401L82 427Z',light)+path('M242 318L325 242L594 239L688 290Z',mid)+[245,762].map(x=>`<circle cx="${x}" cy="403" r="57" fill="${base}" stroke="${mid}" stroke-width="15"/>`).join(''));
+  } else if(kind==='money'||kind==='paper'){
+    art=Array.from({length:10},(_,i)=>group('',box(0,0,240,112,light,2,`stroke="${mid}" stroke-width="4"`)+box(8,8,224,96,'none',1,`stroke="${mid}"`)+`<ellipse cx="116" cy="54" rx="35" ry="42" fill="${mid}"/>`+label(24,40,'$',24,mid),`transform="translate(${i%4*245-57} ${Math.floor(i/4)*155}) rotate(-17) scale(1.3)"`)).join('');
+  } else if(kind==='keys'||kind==='screens'){
+    art=Array.from({length:kind==='keys'?55:6},(_,i)=>group('',box(0,0,kind==='keys'?68:270,kind==='keys'?40:157,mid,4,`stroke="${light}"`)+rect(10,10,kind==='keys'?18:170,3,light),`transform="translate(${kind==='keys'?(i%11)*90:30+(i%3)*307} ${kind==='keys'?Math.floor(i/11)*74+130:80+Math.floor(i/3)*205}) rotate(-12)"`)).join('');
+  } else if(kind==='court'){
+    art=path('M0 345L165 251L320 345Z',mid)+[35,89,143,197,251].map(x=>rect(x,341,24,100,mid)).join('')+
+      group('',box(0,0,320,82,mid,24)+box(38,-24,82,134,mid,16)+box(140,29,290,26,mid,10),'transform="translate(472 71) rotate(-25)"')+figure(423,201,1.6);
+  } else { art=figure(110,104,2)+figure(495,38,2.3,1); }
+  return group('',rect(0,0,960,540,base)+art+box(0,0,960,540,'@shade'),`aria-label="${esc(item.name)}"`);
+}
+
+
+const S=CONFIG;
+const defs=sharedDefs()+grad('blueCard',[[0,C.blueLight],[100,C.blue]],true)+grad('redCard',[[0,C.redLight],[100,C.red]],true)+
+  grad('amount',[[0,C.drawerTop],[100,C.drawerBottom]])+grad('rest',[[0,'#595959'],[100,'#424242']])+grad('funnel',[[0,'#091231'],[100,'#243963']]);
+function authority(i,active,empty=false,stamped=false) {
+  const a=S.authorities[i], color=active?'#776936':i?'#d2a0a4':'#91a3c4';
+  const ribbon=(x,y)=>group('',box(-150,-9,300,18,'#817147')+label(0,4,S.ribbon,10,'#d6c184',{spacing:1}),`transform="translate(${x} ${y}) rotate(-39)"`);
+  const info=label(114,31,a.tag,16,color,{spacing:2})+label(114,89,a.law,48,color,{face:'DIN Condensed, PingFang SC',width:i?130:96})+
+    box(20,110,189,84,active?'#806f40':'#110f16',4,'opacity=".30"')+
+    label(114,i?152:140,a.scope,21,color,{width:81})+label(114,i?175:156,a.note,11,color,{weight:450})+
+    (a.secondary?line(34,164,195,164,color,.5,'1 2')+label(114,184,a.secondary,15,color):'');
+  return box(0,0,229,213,active?'@gold':i?'@redCard':'@blueCard',7)+
+    group('',box(5,5,219,203,'none',5,`stroke="${color}" stroke-opacity=".44" stroke-dasharray="5 3"`)+
+      (empty?label(114,119,a.tag,40,color,{spacing:3}):info)+(active?ribbon(32,31)+ribbon(202,181):'')+
+      (stamped?group('',box(-30,-22,201,53,'none',7,`stroke="${C.stamp}" stroke-width="3"`)+label(64,21,S.stamp,48,C.stamp,{face:'Georgia,serif',weight:900,width:172,extra:'mask="url(#roughInk)"'}),'transform="translate(3 150) rotate(23)"'):''),
+      'clip-path="url(#tileClip)"');
+}
+const title=panel(325,39,580,386)+ornament(615,59)+label(615,114,S.title,32,'@heading',{width:312})+
+  label(615,138,S.english,10,'#915d61',{spacing:1.6,weight:800})+line(381,160,850,160,'#63555b',.7);
+const tiles=[0,1].map((i)=>group('',group('empty'+i,authority(i,false,true))+group('base'+i,authority(i,false))+
+  group('bright'+i,authority(i,true))+(!i?group('judge',authority(0,true,false,true)):''),`transform="translate(${376+i*250} 181)"`)).join('');
+const drawer=group('extension',path('M379 248H590C595 276 647 281 660 312H319C325 288 361 272 379 248Z','@funnel')+
+  path('M319 312H659L664 388H312Z','@amount','stroke="#4f6ca5"')+path('M659 312H892L905 388H664Z','@rest','stroke="#535358"')+
+  label(889,304,S.drawer.title,14,'#cfd0dd',{anchor:'end',spacing:2})+label(900,404,S.drawer.english,9,'#7f7a80',{anchor:'end',spacing:2})+
+  group('share',line(312,389,309,425,'#879bad')+line(664,389,666,425,'#879bad')+line(314,408,659,408,'#a9acba',.7,'2 3')+box(450,393,80,27,'#15141a')+label(488,419,S.drawer.share,28,'#a3b0c9',{weight:900}))+
+  group('amountLabel',label(487,372,S.drawer.amount,64,'#efe3a4',{width:99,face:'DIN Condensed'})+label(429,369,S.drawer.currency,24,'#f2eba3',{face:'DIN Condensed'})+label(545,370,S.drawer.unit,18,'#e9dfaa')+label(779,365,S.drawer.other,34,'#777577',{spacing:5})));
+const flecks=Array.from({length:135},(_,i)=>box(-23+(i*73)%177,-19+(i*37)%41,1+i%5,.8,'black')).join('');
+mount(defs+'<mask id="roughInk" maskUnits="userSpaceOnUse" x="-40" y="-40" width="240" height="100">'+box(-40,-40,240,100,'white')+flecks+'</mask><clipPath id="tileClip">'+box(0,0,229,213,'white',7)+'</clipPath>',
+  layer('background',S.footage.map((v,i)=>group('cut'+i,cutaway(v))).join('')+box(0,0,960,540,'#050407',0,'id="darken"'))+
+  layer('board',title+tiles)+layer('presenter',portrait('host',55,43,243,381))+
+  layer('drawer',drawer)+layer('detached',group('',authority(0,false),'transform="translate(41 252) scale(1.015)"')));
+function draw(f){
+  const broll=f>=69&&f<124, industry=f>=187&&f<221;
+  const which=f<95?0:f<187?1:f<199?2:f<206?3:f<221?4:5;
+  S.footage.forEach((_,i)=>show('cut'+i,i===which));
+  const intro=ease(f,6,10), tilt=ease(f,283,292), drift=ramp(f,292,344);
+  op('darken',broll||industry?0:intro*.84);
+  op('board',broll||industry?0:intro);op('presenter',broll||industry?0:intro);show('detached',broll);
+  for(const i of [0,1]){
+    const reveal=i?ease(f,125,129):ease(f,20,24);
+    op('base'+i,reveal);op('bright'+i,i?(f<187?reveal:0):(f<69?reveal:0));
+  }
+  op('judge',ease(f,242,246));
+  const base=[376,181,479,213], neutral=corners(...base);
+  project('board',base,f<282?neutral:sampled(f,S.boardCorners));
+  project('presenter',[55,43,243,381],blend(corners(55,43,243,381),blend([49,35,295,35,266,407,-33,407],[46,34,293,34,246,404,-43,404],drift),tilt));
+  const [edgeX,edgeY]=sampled(f,S.drawerEdge);
+  op('drawer',ease(f,282,286));tr('extension',`translate(${edgeX-312} ${edgeY-312})`);
+  op('share',ease(f,307,310));op('amountLabel',ease(f,327,332));
+}
+setup(23,draw);
+
+</script></body></html>
